@@ -19,8 +19,12 @@
 
                 <x-admin.sidebar-link :label="'Data Arsip'" :icon="'ti ti-archive'" :route="route('dashboard')"
                 :childs="[
-                    ['label' => 'Tambah Arsip', 'icon' => 'ti ti-file-plus', 'route' => route('dashboard'), 'childs' => false],
-                    ['label' => 'Lihat Arsip', 'icon' => 'ti ti-file-text', 'route' => route('dashboard'), 'childs' => false],
+                    ['label' => 'Tambah Arsip', 'route' => route('dashboard')],
+                    ['label' => 'Lihat Arsip', 'route' => route('dashboard'), 'childs' => [
+                        ['label' => 'Semua Arsip', 'route' => route('dashboard')],
+                        ['label' => 'Arsip Aktif', 'route' => route('dashboard')],
+                        ['label' => 'Arsip Nonaktif', 'route' => route('dashboard')],
+                    ]],
                 ]"/>
 
                 <x-admin.sidebar-link-caption label="Laporan" />
