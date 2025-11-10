@@ -23,6 +23,32 @@
                     ['label' => 'Lihat Arsip', 'icon' => 'ti ti-file-text', 'route' => route('dashboard'), 'childs' => false],
                 ]"/>
 
+                <x-admin.sidebar-link-caption label="Laporan" />
+
+
+                <x-admin.sidebar-link :label="'Katalog'" :icon="'ti ti-archive'" :route="route('dashboard')"
+                :childs="[
+                    ['label' => 'Laporan Katalog Per Kriteria', 'icon' => 'ti ti-file-plus', 'route' => route('dashboard'), 'childs' => false],
+
+                ]"/>
+
+                <x-admin.sidebar-link :label="'Koleksi'" :icon="'ti ti-archive'" :route="route('dashboard')"
+                :childs="[
+                    ['label' => 'Laporan Buku Induk', 'icon' => 'ti ti-file-plus', 'route' => route('dashboard'), 'childs' => false],
+                    ['label' => 'Laporan Koleksi Per Periodik', 'icon' => 'ti ti-file-text', 'route' => route('dashboard'), 'childs' => false],
+                ]"/>
+
+                <x-admin.sidebar-link-caption label="Impot Data" />
+
+                <x-admin.sidebar-link :label="'Data Catalog'" :icon="'ti ti-archive'" :route="route('dashboard')"
+                :childs="[
+                    ['label' => 'import CSV', 'icon' => 'ti ti-file-plus', 'route' => route('dashboard'), 'childs' => false],
+                ]"/>
+                <x-admin.sidebar-link :label="'Data Koleksi'" :icon="'ti ti-archive'" :route="route('dashboard')"
+                :childs="[
+                    ['label' => 'import CSV', 'icon' => 'ti ti-file-plus', 'route' => route('dashboard'), 'childs' => false],
+                ]"/>
+
 
 
                 <li class="pc-item pc-hasmenu">
