@@ -53,7 +53,25 @@
 
 
     <!-- [ Main Content ] start -->
-    @yield('content')
+    <div class="pc-container">
+        <div class="pc-content">
+            <!-- [ breadcrumb ] start -->
+            <div class="page-header">
+                <div class="page-block">
+                    <div class="row align-items-center">
+                        <div class="col-md-12">
+                            <div class="page-header-title">
+                                <h5 class="m-b-10">@yield('title', 'Dashboard')</h5>
+                            </div>
+                            <x-admin.breadcrumb />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- [ breadcrumb ] end -->
+            @yield('content')
+        </div>
+    </div>
     <!-- [ Main Content ] end -->
     <footer class="pc-footer">
         <div class="footer-wrapper container-fluid">

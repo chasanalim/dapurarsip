@@ -9,7 +9,7 @@
     @if ($childs)
     <ul class="pc-submenu">
         @foreach ($childs as $child)
-        <x-admin.sidebar-link :label="$child['label']" :icon="$child['icon'] ?? 'ti ti-circle'" :route="$child['route']"
+        <x-admin.sidebar-link :label="$child['label']" :route="$child['route']"
             :childs="$child['childs'] ?? []" />
         @endforeach
     </ul>
