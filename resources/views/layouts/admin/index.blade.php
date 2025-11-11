@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <!-- [Head] start -->
 
 <head>
@@ -15,7 +16,8 @@
     <meta name="author" content="CodedThemes">
 
     <!-- [Favicon] icon -->
-    <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/x-icon"> <!-- [Google Font] Family -->
+    <link rel="icon" href="{{ asset('assets/images/favicon.svg') }}" type="image/x-icon">
+    <!-- [Google Font] Family -->
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap"
         id="main-font-link">
@@ -30,9 +32,11 @@
     <!-- [Template CSS Files] -->
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" id="main-style-link">
     <link rel="stylesheet" href="{{ asset('assets/css/style-preset.css') }}">
+    @stack('styles')
 
 </head>
 <!-- [Head] end -->
+
 <!-- [Body] Start -->
 
 <body data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light">
@@ -43,14 +47,14 @@
         </div>
     </div>
     <!-- [ Pre-loader ] End -->
+
     <!-- [ Sidebar Menu ] start -->
     @include('layouts.admin.sidebar')
     <!-- [ Sidebar Menu ] end -->
+
     <!-- [ Header Topbar ] start -->
     @include('layouts.admin.header')
     <!-- [ Header ] end -->
-
-
 
     <!-- [ Main Content ] start -->
     <div class="pc-container">
@@ -72,6 +76,7 @@
             @yield('content')
         </div>
     </div>
+
     <!-- [ Main Content ] end -->
     <footer class="pc-footer">
         <div class="footer-wrapper container-fluid">
@@ -90,6 +95,8 @@
         </div>
     </footer>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
     <!-- [Page Specific JS] start -->
     <script src="{{ asset('assets/js/plugins/apexcharts.min.js') }}"></script>
     <script src="{{ asset('assets/js/pages/dashboard-default.js') }}"></script>
@@ -102,39 +109,15 @@
     <script src="{{ asset('assets/js/pcoded.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/feather.min.js') }}"></script>
 
-
-
-
-
     <script>
         layout_change('light');
-    </script>
-
-
-
-
-    <script>
         change_box_container('false');
-    </script>
-
-
-
-    <script>
         layout_rtl_change('false');
-    </script>
-
-
-    <script>
         preset_change("preset-1");
-    </script>
-
-
-    <script>
         font_change("Public-Sans");
     </script>
 
-
-
+    @stack('scripts')
 </body>
 <!-- [Body] end -->
 

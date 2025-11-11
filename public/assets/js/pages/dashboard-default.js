@@ -12,11 +12,11 @@ function floatchart() {
         height: 450,
         type: 'area',
         toolbar: {
-          show: false
+          show: true
         }
       },
       dataLabels: {
-        enabled: false
+        enabled: true
       },
       colors: ['#1890ff', '#13c2c2'],
       series: [{
