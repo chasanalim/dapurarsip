@@ -75,4 +75,41 @@ class ChartController extends Controller
             'collectionCounts' => $data->pluck('countCollections'),
         ]);
     }
+
+    public function catalogCollectionByLocation(Request $request)
+    {
+        $request->validate([
+            'month' => 'nullable|integer|min:1|max:12',
+        ]);
+
+        $month = $request->month ?? date('m');
+
+        $catalogs = DB::table('collections as c')
+            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
+            ->selectRaw('cat.Location, COUNT(*) as total')
+            ->whereMonth('c.CreateDate', $month)
+            ->groupBy('cat.Location')
+            ->pluck('total', 'cat.Location');
+
+        $collections = DB::table('collections as c')
+            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
+            ->selectRaw('cat.Location, COUNT(*) as total')
+            ->whereMonth('c.CreateDate', $month)
+            ->groupBy('cat.Location')
+            ->pluck('total', 'cat.Location');
+
+        // Gabungkan semua lokasi
+        $locations = $catalogs->keys()->merge($collections->keys())->unique();
+
+        // Siapkan data akhir
+        $data = $locations->map(function ($location) use ($catalogs, $collections) {
+            return [
+                'location' => $location,
+                'countCatalogs' => $catalogs[$location] ?? 0,
+                'countCollections' => $collections[$location] ?? 0,
+            ];
+        });
+
+        return response()->json($data);
+    }
 }
