@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -83,32 +84,15 @@ class ChartController extends Controller
         ]);
 
         $month = $request->month ?? date('m');
+        $year = $request->year ?? date('Y');
+        $date = Carbon::parse($year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01')->endOfMonth()->toDateString();
 
-        $catalogs = DB::table('collections as c')
-            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
-            ->selectRaw('cat.Location, COUNT(*) as total')
-            ->whereMonth('c.CreateDate', $month)
-            ->groupBy('cat.Location')
-            ->pluck('total', 'cat.Location');
-
-        $collections = DB::table('collections as c')
-            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
-            ->selectRaw('cat.Location, COUNT(*) as total')
-            ->whereMonth('c.CreateDate', $month)
-            ->groupBy('cat.Location')
-            ->pluck('total', 'cat.Location');
-
-        // Gabungkan semua lokasi
-        $locations = $catalogs->keys()->merge($collections->keys())->unique();
-
-        // Siapkan data akhir
-        $data = $locations->map(function ($location) use ($catalogs, $collections) {
-            return [
-                'location' => $location,
-                'countCatalogs' => $catalogs[$location] ?? 0,
-                'countCollections' => $collections[$location] ?? 0,
-            ];
-        });
+        $data = DB::table('location_library as ll')
+            ->join('collections as col', 'col.Location_Library_id', '=', 'll.ID')
+            ->selectRaw('ll.Name, COUNT(col.ID) as total_collections, COUNT(DISTINCT col.Catalog_id) as total_catalogs')
+            ->where('col.CreateDate', '<=', $date)
+            ->groupBy('ll.ID')
+            ->get();
 
         return response()->json($data);
     }

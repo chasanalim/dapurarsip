@@ -44,9 +44,7 @@
             <script>
                 $(document).ready(function() {
                     // Declare chart variable globally in this scope
-                    var catalogsCollectionsChart;
-
-                    var options = {
+                    var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catalogs-collections-chart"), {
                         chart: {
                             height: 450,
                             type: 'area',
@@ -74,10 +72,7 @@
                                 'Nov', 'Dec'
                             ]
                         },
-                    };
-
-                    catalogsCollectionsChart = new ApexCharts(document.querySelector("#catalogs-collections-chart"),
-                        options);
+                    });
 
                     catalogsCollectionsChart.render();
 
@@ -129,21 +124,144 @@
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="mb-0">Sebaran Katalog dan Eksemplar</h5>
                 <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="spr-cat-col-loc-month-select">
+                    <select class="form-control form-select form-select-sm" id="cat-col-loc-month-select">
                         @foreach ($month_range as $key => $month)
-                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>{{ $month }}</option>
+                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
+                                {{ $month }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
             </div>
             <div class="card">
                 <div class="card-body">
-                    <h6 class="mb-2 f-w-400 text-muted">Statistik Minggu Ini</h6>
-                    <h3 class="mb-3">$7,650</h3>
-                    <div id="income-overview-chart"></div>
+                    <div id="catalogs-collections-by-loc-chart"></div>
                 </div>
             </div>
         </div>
+
+        @push('scripts')
+            <script>
+                $(document).ready(function() {
+                    var catalogsCollectionsByLocChart = new ApexCharts(document.querySelector(
+                        "#catalogs-collections-by-loc-chart"), {
+                        colors: ['#1890ff', '#13c2c2'],
+                        series: [{
+                            name: 'Katalog Cetak',
+                            data: []
+                        }, {
+                            name: 'Eksemplar',
+                            data: []
+                        }],
+                        chart: {
+                            type: 'bar',
+                            height: 450,
+                            stacked: true,
+                            toolbar: {
+                                show: false
+                            }
+                        },
+                        plotOptions: {
+                            bar: {
+                                horizontal: true,
+                                barHeight: '50%',
+                                dataLabels: {
+                                    position: 'bottom'
+                                }
+                            }
+                        },
+                        dataLabels: {
+                            enabled: true,
+                            textAnchor: 'start', // ✅ anchor teks di awal bar
+                            offsetY: -18, // ✅ geser label naik agar di atas bar
+                            offsetX: 0,
+                            style: {
+                                colors: ['#333'],
+                                fontSize: '12px',
+                                fontWeight: 600
+                            },
+                            formatter: function(val, opt) {
+                                if (opt.seriesIndex === 0) {
+                                    const label = opt.w.globals.labels[opt.dataPointIndex];
+                                    const shortLabel = label.length > 50 ? label.substring(0, 50) + '…' : label;
+                                    return shortLabel;
+                                }
+
+                                return '';
+                            }
+                        },
+                        xaxis: {
+                            categories: [],
+                        },
+                        yaxis: {
+                            labels: {
+                                show: false
+                            }
+
+                        },
+                        grid: {
+                            borderColor: '#eee',
+                            xaxis: {
+                                lines: {
+                                    show: false
+                                }
+                            },
+                            yaxis: {
+                                lines: {
+                                    show: false
+                                }
+                            },
+                            padding: {
+                                left: 0,
+                                right: 0
+                            }
+                        },
+                        fill: {
+                            type: 'solid',
+                            opacity: 0.5
+                        },
+                    });
+                    catalogsCollectionsByLocChart.render();
+
+                    // Fetch data dari Laravel API 
+                    loadCatalogsCollectionsByLocChart();
+                    $('#cat-col-loc-month-select').on('change', function() {
+                        loadCatalogsCollectionsByLocChart();
+                    });
+
+                    function loadCatalogsCollectionsByLocChart() {
+                        var month = $('#cat-col-loc-month-select').val();
+                        getCatalogsCollectionsByLocData(month).done(function(response) {
+                            var categories = response.map(item => item.Name);
+                            var collectionCounts = response.map(item => parseInt(item.total_collections));
+                            var catalogCounts = response.map(item => parseInt(item.total_catalogs));
+                            catalogsCollectionsByLocChart.updateOptions({
+                                series: [{
+                                    name: 'Katalog Cetak',
+                                    data: catalogCounts
+                                }, {
+                                    name: 'Eksemplar',
+                                    data: collectionCounts
+                                }],
+                                xaxis: {
+                                    categories: categories
+                                }
+                            });
+                        });
+                    }
+
+                    function getCatalogsCollectionsByLocData(month) {
+                        return $.ajax({
+                            url: '/api/v1/charts/catalog-collection-by-location',
+                            method: 'GET',
+                            data: {
+                                month: month
+                            },
+                        });
+                    }
+                });
+            </script>
+        @endpush
 
         <div class="col-md-12 col-xl-8">
             <div class="d-flex align-items-center justify-content-between mb-3">
