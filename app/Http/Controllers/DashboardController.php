@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function catalogsAcquisition()
     {
         $summary = (object) [
             'catalogs' => Catalog::getSummary(),
@@ -35,7 +35,7 @@ class DashboardController extends Controller
 
         // dd($summary);
 
-        return view('pages.dashboard.index', [
+        return view('pages.dashboard.catalogs-acquisition', [
             'summary' => $summary,
             'year_range' => $year_range,
             'month_range' => $month_range,

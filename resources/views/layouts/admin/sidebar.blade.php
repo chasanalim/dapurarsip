@@ -15,6 +15,10 @@
                     </a>
                 </li>
 
+                <x-admin.sidebar-link :label="'Dashboard'" :icon="'ti ti-dashboard'" :route="'#'" :childs="[
+                    ['label' => 'Katalog Akuisisi', 'route' => route('dashboard.catalogs-acquisition'), 'childs' => false],
+                ]" />
+
                 <x-admin.sidebar-link-caption label="Laporan" />
 
 

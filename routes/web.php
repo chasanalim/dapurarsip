@@ -8,3 +8,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+Route::prefix('dashboard')->name('dashboard.')->group(function () {
+    Route::get('/catalogs-acquisition', [DashboardController::class, 'catalogsAcquisition'])->name('catalogs-acquisition');
+});
