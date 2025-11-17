@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,33 +48,51 @@ class ChartController extends Controller
         ]);
 
         $year = $request->year ?? date('Y');
+        $type = $request->type ?? 'cetak';
 
-        $catalogs = DB::table('catalogs')
-            ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
-            ->whereYear('CreateDate', $year)
-            ->groupBy('month')
-            ->pluck('total', 'month');
+        switch ($type) {
+            case 'digital':
+                return response()->json([
+                    'months' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+                    'catalogCounts' => [23, 45, 12, 67, 34, 89, 90, 34, 23, 56, 78, 12],
+                    'collectionCounts' => [42, 64, 23, 78, 45, 92, 88, 45, 34, 67, 89, 23],
+                ]);
 
-        $collections = DB::table('collections')
-            ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
-            ->whereYear('CreateDate', $year)
-            ->groupBy('month')
-            ->pluck('total', 'month');
+                break;
+            case 'cetak':
+                $catalogs = DB::table('catalogs')
+                    ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
+                    ->whereYear('CreateDate', $year)
+                    ->groupBy('month')
+                    ->pluck('total', 'month');
 
-        // Normalisasi: bulan 1–12 pasti ada, jika kosong → 0
-        $data = collect(range(1, 12))->map(function ($month) use ($catalogs, $collections) {
-            return [
-                'month' => $month,
-                'countCatalogs' => $catalogs[$month] ?? 0,
-                'countCollections' => $collections[$month] ?? 0
-            ];
-        });
+                $collections = DB::table('collections')
+                    ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
+                    ->whereYear('CreateDate', $year)
+                    ->groupBy('month')
+                    ->pluck('total', 'month');
 
-        return response()->json([
-            'months' => $data->pluck('month'),
-            'catalogCounts' => $data->pluck('countCatalogs'),
-            'collectionCounts' => $data->pluck('countCollections'),
-        ]);
+                // Normalisasi: bulan 1–12 pasti ada, jika kosong → 0
+                $data = collect(range(1, 12))->map(function ($month) use ($catalogs, $collections) {
+                    return [
+                        'month' => $month,
+                        'countCatalogs' => $catalogs[$month] ?? 0,
+                        'countCollections' => $collections[$month] ?? 0
+                    ];
+                });
+
+                return response()->json([
+                    'months' => $data->pluck('month'),
+                    'catalogCounts' => $data->pluck('countCatalogs'),
+                    'collectionCounts' => $data->pluck('countCollections'),
+                ]);
+
+                break;
+            default:
+                abort(400, 'Invalid type parameter');
+
+                break;
+        }
     }
 
     public function catalogCollectionByLocation(Request $request)
@@ -83,33 +102,97 @@ class ChartController extends Controller
         ]);
 
         $month = $request->month ?? date('m');
+        $year = $request->year ?? date('Y');
+        $date = Carbon::parse($year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01')->endOfMonth()->toDateString();
+        $type = $request->type ?? 'cetak';
 
-        $catalogs = DB::table('collections as c')
-            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
-            ->selectRaw('cat.Location, COUNT(*) as total')
-            ->whereMonth('c.CreateDate', $month)
-            ->groupBy('cat.Location')
-            ->pluck('total', 'cat.Location');
+        switch ($type) {
+            case 'digital':
+                return response()->json([
+                    [
+                        'ID' => 1,
+                        'Name' => 'Perpustakaan Umum Kota Kediri',
+                        'total_collections' => 1200,
+                        'total_catalogs' => 800
+                    ],
+                    [
+                        'ID' => 2,
+                        'Name' => 'Perpustakaan Keliling',
+                        'total_collections' => 950,
+                        'total_catalogs' => 600
+                    ],
+                    [
+                        'ID' => 3,
+                        'Name' => 'Pojok Baca Masyarakat',
+                        'total_collections' => 700,
+                        'total_catalogs' => 500
+                    ],
+                    [
+                        'ID' => 4,
+                        'Name' => 'Taman Baca Masyarakat Pakelan',
+                        'total_collections' => 300,
+                        'total_catalogs' => 250
+                    ],
+                    [
+                        'ID' => 5,
+                        'Name' => 'Taman Baca Masyarakat Semampir',
+                        'total_collections' => 150,
+                        'total_catalogs' => 100
+                    ],
+                ]);
 
-        $collections = DB::table('collections as c')
-            ->join('catalogs as cat', 'c.Catalog_id', '=', 'cat.ID')
-            ->selectRaw('cat.Location, COUNT(*) as total')
-            ->whereMonth('c.CreateDate', $month)
-            ->groupBy('cat.Location')
-            ->pluck('total', 'cat.Location');
+                break;
+            case 'cetak':
+                // Query to get total collections and catalogs by location library up to the specified date
+                // $data = DB::table('location_library as ll')
+                //     ->join('collections as col', 'col.Location_Library_id', '=', 'll.ID')
+                //     ->selectRaw('ll.ID, ll.Name, COUNT(col.ID) as total_collections, COUNT(DISTINCT col.Catalog_id) as total_catalogs')
+                //     ->where('col.CreateDate', '<=', $date)
+                //     ->groupBy('ll.ID')
+                //     ->get();
 
-        // Gabungkan semua lokasi
-        $locations = $catalogs->keys()->merge($collections->keys())->unique();
+                // return response()->json($data);
 
-        // Siapkan data akhir
-        $data = $locations->map(function ($location) use ($catalogs, $collections) {
-            return [
-                'location' => $location,
-                'countCatalogs' => $catalogs[$location] ?? 0,
-                'countCollections' => $collections[$location] ?? 0,
-            ];
-        });
+                // For demonstration, returning static data
+                return response()->json([
+                    [
+                        'ID' => 1,
+                        'Name' => 'Perpustakaan Umum Kota Kediri',
+                        'total_collections' => 1500,
+                        'total_catalogs' => 1000
+                    ],
+                    [
+                        'ID' => 2,
+                        'Name' => 'Perpustakaan Keliling',
+                        'total_collections' => 1100,
+                        'total_catalogs' => 750
+                    ],
+                    [
+                        'ID' => 3,
+                        'Name' => 'Pojok Baca Masyarakat',
+                        'total_collections' => 800,
+                        'total_catalogs' => 600
+                    ],
+                    [
+                        'ID' => 4,
+                        'Name' => 'Taman Baca Masyarakat Pakelan',
+                        'total_collections' => 400,
+                        'total_catalogs' => 300
+                    ],
+                    [
+                        'ID' => 5,
+                        'Name' => 'Taman Baca Masyarakat Semampir',
+                        'total_collections' => 200,
+                        'total_catalogs' => 150
+                    ],
+                ]);
 
-        return response()->json($data);
+                break;
+
+            default:
+                abort(400, 'Invalid type parameter');
+
+                break;
+        }
     }
 }

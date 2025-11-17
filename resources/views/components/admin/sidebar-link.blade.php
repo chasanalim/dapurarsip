@@ -1,9 +1,9 @@
-@props(['label', 'icon' => false, 'route' => 'javascript:void(0);', 'childs' => false])
+@props(['label', 'icon' => 'ti ti-circle', 'route' => 'javascript:void(0);', 'childs' => false])
 
 <li class="pc-item {{ !$childs ?: 'pc-hasmenu' }}">
-    <a href="{{ !$childs ? $route : 'javascript:void(0);' }}" class="pc-link">
+    <a href="{{ !$childs ? $route : 'javascript:void(0);' }}" class="d-flex pc-link">
         @if ($icon)<span class="pc-micon"><i class="{{ $icon }}"></i></span>@endif
-        <span class="pc-mtext">{{ $label }}</span>
+        <span class="pc-mtext flex-fill">{{ $label }}</span>
         @if ($childs)<span class="pc-arrow"><i data-feather="chevron-right"></i></span>@endif
     </a>
     @if ($childs)
