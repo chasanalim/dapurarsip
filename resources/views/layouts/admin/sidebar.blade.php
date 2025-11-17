@@ -15,8 +15,9 @@
                     </a>
                 </li>
 
-                <x-admin.sidebar-link-caption label="Laporan" />
+                <x-admin.sidebar-link :label="'Dashboard 2'" :icon="'ti ti-dashboard'" :route="route('dashboard2')" />
 
+                <x-admin.sidebar-link-caption label="Laporan" />
 
                 <x-admin.sidebar-link :label="'Katalog'" :icon="'ti ti-archive'" :route="'#'" :childs="[
                     ['label' => 'Laporan Katalog Per Kriteria', 'icon' => 'ti ti-file-plus', 'route' => '#', 'childs' => false],

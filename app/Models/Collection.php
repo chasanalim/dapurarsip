@@ -23,4 +23,30 @@ class Collection extends Model
             'increase_percentage' => $increase_percentage,
         ];
     }
+
+    public static function getSummaryLoan()
+    {
+        return self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->selectRaw('
+                COUNT(DISTINCT collections.Catalog_id) AS total_judul,
+                COUNT(collections.ID) AS total_eksemplar,
+                COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
+            ')
+            ->first();
+    }
+
+    public static function getSummaryReturn()
+    {
+        return self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            ->where('collectionloanitems.LoanStatus', 'Return')
+            ->selectRaw('
+                COUNT(DISTINCT collections.Catalog_id) AS total_judul,
+                COUNT(collections.ID) AS total_eksemplar,
+                COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
+            ')
+            ->first();
+    }
 }
