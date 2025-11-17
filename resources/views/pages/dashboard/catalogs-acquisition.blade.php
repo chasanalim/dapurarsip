@@ -1,5 +1,5 @@
 @extends('layouts.admin.index')
-@section('title', 'Catalogs Acquisition')
+@section('title', 'Katalog Akuisisi')
 @section('content')
     <!-- [ Main Content ] start -->
     <div class="row">

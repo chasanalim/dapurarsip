@@ -1,5 +1,5 @@
 @extends('layouts.admin.index')
-@section('title', 'Dashboard')
+@section('title', 'Katalog Sirkulasi')
 
 @section('content')
 <div class="row align-items-stretch">

@@ -4,7 +4,7 @@
 
 @if(count($breadcrumbs) > 0)
 <ul class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard.index') }}">Home</a></li>
     @foreach($breadcrumbs as $index => $breadcrumb)
         @if($breadcrumb->url)
             <li class="breadcrumb-item"><a href="{{ $breadcrumb->url }}">{{ $breadcrumb->label }}</a></li>
@@ -15,6 +15,6 @@
 </ul>
 @else
 <ul class="breadcrumb">
-    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('dashboard.index') }}">Home</a></li>
 </ul>
 @endif

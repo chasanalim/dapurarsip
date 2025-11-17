@@ -41,4 +41,23 @@ class DashboardController extends Controller
             'month_range' => $month_range,
         ]);
     }
+
+    public function catalogsCirculation() {
+        $summaryLoan = Collection::getSummaryLoan();
+        $summaryReturn = Collection::getSummaryReturn();
+
+        $summaryDataLoan = [
+            'total_judul' => $summaryLoan->total_judul ?? 0,
+            'total_eksemplar' => $summaryLoan->total_eksemplar ?? 0,
+            'total_anggota' => $summaryLoan->total_anggota ?? 0,
+        ];
+
+        $summaryDataReturn = [
+            'total_judul' => $summaryReturn->total_judul ?? 0,
+            'total_eksemplar' => $summaryReturn->total_eksemplar ?? 0,
+            'total_anggota' => $summaryReturn->total_anggota ?? 0,
+        ];
+
+        return view('pages.dashboard.catalogs-sirculation', compact('summaryDataLoan', 'summaryDataReturn'));
+    }
 }
