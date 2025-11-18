@@ -16027,7 +16027,7 @@ pre[class*=language-] > code {
   display: none;
 }
 .pc-sidebar .pc-micon {
-  margin-right: 12px;
+  margin-right: 15px;
   height: 24px;
   display: inline-block;
   vertical-align: middle;
@@ -16130,13 +16130,13 @@ pre[class*=language-] > code {
   background: var(--pc-sidebar-active-color);
 }
 .pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-link {
-  padding: 10px 24px 10px 50px;
+  padding: 10px 30px 10px 58px;
 }
 .pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-submenu .pc-link {
-  padding: 10px 24px 10px 75px;
+  padding: 10px 30px 10px 80px;
 }
 .pc-sidebar .pc-navbar > .pc-item .pc-submenu .pc-submenu .pc-submenu .pc-link {
-  padding: 10px 24px 10px 90px;
+  padding: 10px 30px 10px 95px;
 }
 .pc-sidebar .pc-item.disabled a {
   cursor: not-allowed;

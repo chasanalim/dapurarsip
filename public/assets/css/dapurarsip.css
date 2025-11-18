@@ -1,0 +1,26 @@
+.app-brand {
+    color: #2f2f2f !important; /* dark gray */
+}
+
+.app-logo {
+    height: 25px;
+    filter: brightness(0) saturate(0%) opacity(0.75); 
+    /* bikin logo jadi abu-abu gelap tanpa ubah file SVG */
+}
+
+.app-brand-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    line-height: 1;
+
+    color: #4b4b4b;
+    font-family: "Inter", sans-serif; /* opsional tapi recommended */
+}
+
+/* Mobile responsive */
+@media (max-width: 576px) {
+    .app-brand-text {
+        font-size: 1rem;
+    }
+}

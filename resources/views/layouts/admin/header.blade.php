@@ -57,7 +57,7 @@
                                 <a class="list-group-item list-group-item-action">
                                     <div class="d-flex">
                                         <div class="flex-shrink-0">
-                                            <img src="../assets/images/user/avatar-2.jpg" alt="user-image"
+                                            <img src="{{ asset('assets/images/user/avatar-2.jpg') }}" alt="user-image"
                                                 class="user-avtar">
                                         </div>
                                         <div class="flex-grow-1 ms-1">
@@ -71,7 +71,7 @@
                                 <a class="list-group-item list-group-item-action">
                                     <div class="d-flex">
                                         <div class="flex-shrink-0">
-                                            <img src="../assets/images/user/avatar-1.jpg" alt="user-image"
+                                            <img src="{{ asset('assets/images/user/avatar-1.jpg') }}" alt="user-image"
                                                 class="user-avtar">
                                         </div>
                                         <div class="flex-grow-1 ms-1">
@@ -84,7 +84,7 @@
                                 <a class="list-group-item list-group-item-action">
                                     <div class="d-flex">
                                         <div class="flex-shrink-0">
-                                            <img src="../assets/images/user/avatar-3.jpg" alt="user-image"
+                                            <img src="{{ asset('assets/images/user/avatar-3.jpg') }}" alt="user-image"
                                                 class="user-avtar">
                                         </div>
                                         <div class="flex-grow-1 ms-1">
@@ -97,7 +97,7 @@
                                 <a class="list-group-item list-group-item-action">
                                     <div class="d-flex">
                                         <div class="flex-shrink-0">
-                                            <img src="../assets/images/user/avatar-4.jpg" alt="user-image"
+                                            <img src="{{ asset('assets/images/user/avatar-4.jpg') }}" alt="user-image"
                                                 class="user-avtar">
                                         </div>
                                         <div class="flex-grow-1 ms-1">
@@ -119,14 +119,14 @@
                 <li class="dropdown pc-h-item header-user-profile">
                     <a class="pc-head-link dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown" href="#"
                         role="button" aria-haspopup="false" data-bs-auto-close="outside" aria-expanded="false">
-                        <img src="../assets/images/user/avatar-2.jpg" alt="user-image" class="user-avtar">
+                        <img src="{{ asset('assets/images/user/avatar-2.jpg') }}" alt="user-image" class="user-avtar">
                         <span>Stebin Ben</span>
                     </a>
                     <div class="dropdown-menu dropdown-user-profile dropdown-menu-end pc-h-dropdown">
                         <div class="dropdown-header">
                             <div class="d-flex mb-1">
                                 <div class="flex-shrink-0">
-                                    <img src="../assets/images/user/avatar-2.jpg" alt="user-image"
+                                    <img src="{{ asset('assets/images/user/avatar-2.jpg') }}" alt="user-image"
                                         class="user-avtar wid-35">
                                 </div>
                                 <div class="flex-grow-1 ms-3">
