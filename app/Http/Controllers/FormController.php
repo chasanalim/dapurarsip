@@ -51,9 +51,24 @@ class FormController extends Controller
      */
     public function show(string $id)
     {
+        $form = Form::with(['fields' => function ($q) {
+            $q->orderBy('section_index')->orderBy('order');
+        }])->findOrFail($id);
+
+        // Group fields by section
+        $grouped = $form->fields->groupBy('section_index')->map(function ($sectionFields) {
+            return $sectionFields->values(); // reset index
+        });
+
+        return response()->json([
+            'form' => $form,
+            'sections' => $grouped,
+        ]);
+
+
         $form = Form::findOrFail($id);
 
-        return view('pages.forms.list.' . $form->path);
+        return view('pages.forms.show', compact('form'));
     }
 
     /**

@@ -15,4 +15,11 @@ class Form extends Model
         'description',
         'is_active',
     ];
+
+    public function fields()
+    {
+        return $this->hasMany(FormField::class, 'form_id', 'id')
+            ->orderBy('section_index')
+            ->orderBy('order');
+    }
 }

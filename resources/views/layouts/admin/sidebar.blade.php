@@ -21,29 +21,7 @@
                     ['label' => 'Daftar', 'route' => '#'],
                     ['label' => 'Form', 'route' => route('survey.forms.index')],
                 ]" />
-
-
-                <x-admin.sidebar-link-caption label="Laporan" />
-
-                <x-admin.sidebar-link :label="'Katalog'" :icon="'ti ti-archive'" :route="'#'" :childs="[
-                    ['label' => 'Daftar', 'route' => '#'],
-                    ['label' => 'Form', 'route' => route('survey.forms.index')],
-                ]" />
-
-                <x-admin.sidebar-link :label="'Koleksi'" :icon="'ti ti-archive'" :route="'#'" :childs="[
-                    ['label' => 'Laporan Buku Induk', 'icon' => 'ti ti-file-plus', 'route' => '#', 'childs' => false],
-                    [
-                        'label' => 'Laporan Koleksi Per Periodik',
-                        'icon' => 'ti ti-file-text',
-                        'route' => '#',
-                        'childs' => false,
-                    ],
-                ]" />
-
-                <x-admin.sidebar-link-caption label="Impot Data" />
-
-                <x-admin.sidebar-link :label="'Data Catalog'" :icon="'ti ti-archive'" :route="'#'" :childs="[['label' => 'import CSV', 'icon' => 'ti ti-file-plus', 'route' => '#', 'childs' => false]]" />
-                <x-admin.sidebar-link :label="'Data Koleksi'" :icon="'ti ti-archive'" :route="'#'" :childs="[['label' => 'import CSV', 'icon' => 'ti ti-file-plus', 'route' => '#', 'childs' => false]]" />
+                
             </ul>
         </div>
     </div>
