@@ -22204,6 +22204,13 @@ select.form-control[data-multiselectsplitter-firstselect-selector], select.form-
   right: 0;
 }
 
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
 /**  =====================
   23. Icon layouts css end
 ==========================  **/

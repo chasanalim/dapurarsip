@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Auth;
+
+use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Contracts\Auth\Authenticatable;
+use App\Models\User;
+
+class YiiUserProvider implements UserProvider
+{
+    public function retrieveById($identifier)
+    {
+        return User::find($identifier);
+    }
+
+    public function retrieveByToken($identifier, $token)
+    {
+        return User::where('id', $identifier)
+            ->where('remember_token', $token)
+            ->first();
+    }
+
+    public function updateRememberToken(Authenticatable $user, $token)
+    {
+        $user->setRememberToken($token);
+        $user->save();
+    }
+
+    public function retrieveByCredentials(array $credentials)
+    {
+        if (!isset($credentials['username'])) {
+            return null;
+        }
+
+        return User::where('username', $credentials['username'])->first();
+    }
+
+    public function validateCredentials(Authenticatable $user, array $credentials)
+    {
+        $inputPassword = sha1($credentials['password']);
+
+        // Cocokkan dengan kolom password Yii (SHA1)
+        return $user->password === $inputPassword;
+    }
+
+    public function rehashPasswordIfRequired(Authenticatable $user, array $credentials, bool $force = false)
+    {
+        return null; // SHA1 tidak di-rehash
+    }
+}

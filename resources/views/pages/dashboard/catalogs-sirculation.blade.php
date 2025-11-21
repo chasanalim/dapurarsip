@@ -3,25 +3,36 @@
 
 @section('content')
 <div class="row align-items-stretch">
+
   <!-- ===================== KOLEKSI DIPINJAM ===================== -->
   <div class="col-xl-3">
     <h5 class="mb-3 text-danger">Koleksi yang Dipinjam</h5>
     <div class="d-flex flex-column gap-3">
-      <x-dashboard.card.simple 
-        title="Judul" 
-        :total="$summaryDataLoan['total_judul'] ?? 0" 
-        color="danger" 
-        icon="fa-book" />
-      <x-dashboard.card.simple 
-        title="Eksemplar" 
-        :total="$summaryDataLoan['total_eksemplar'] ?? 0" 
-        color="warning" 
-        icon="fa-layer-group" />
-      <x-dashboard.card.simple 
-        title="Anggota" 
-        :total="$summaryDataLoan['total_anggota'] ?? 0" 
-        color="primary" 
-        icon="fa-users" />
+      
+      <x-dashboard.card.summary
+        title="Judul"
+        :total="$summaryDataLoan['total_judul'] ?? 0"
+        :increaseCount="$summaryDataLoan['increase_judul'] ?? 0"
+        :increasePercentage="$summaryDataLoan['increase_judul_percentage'] ?? 0"
+        color="danger"
+      />
+
+      <x-dashboard.card.summary
+        title="Eksemplar"
+        :total="$summaryDataLoan['total_eksemplar'] ?? 0"
+        :increaseCount="$summaryDataLoan['increase_eksemplar'] ?? 0"
+        :increasePercentage="$summaryDataLoan['increase_eksemplar_percentage'] ?? 0"
+        color="warning"
+      />       
+
+      <x-dashboard.card.summary
+        title="Anggota"
+        :total="$summaryDataLoan['total_anggota'] ?? 0"
+        :increaseCount="$summaryDataLoan['increase_anggota'] ?? 0"
+        :increasePercentage="$summaryDataLoan['increase_anggota_percentage'] ?? 0"
+        color="primary"
+      />
+
     </div>
   </div>
 
@@ -29,7 +40,9 @@
   <div class="col-xl-6 d-flex flex-column justify-content-center">
     <div class="card h-100">
       <div class="card-body">
-        <h6 class="mb-3 f-w-400 text-muted text-center">Perbandingan Koleksi Dipinjam & Dikembalikan</h6>
+        <h6 class="mb-3 f-w-400 text-muted text-center">
+          Perbandingan Koleksi Dipinjam & Dikembalikan
+        </h6>
         <div id="loan-return-combined-chart" style="height: 320px;"></div>
       </div>
     </div>
@@ -39,23 +52,34 @@
   <div class="col-xl-3">
     <h5 class="mb-3 text-success">Koleksi yang Dikembalikan</h5>
     <div class="d-flex flex-column gap-3">
-      <x-dashboard.card.simple 
-        title="Judul" 
-        :total="$summaryDataReturn['total_judul'] ?? 0" 
-        color="success" 
-        icon="fa-book-open" />
-      <x-dashboard.card.simple 
-        title="Eksemplar" 
-        :total="$summaryDataReturn['total_eksemplar'] ?? 0" 
-        color="info" 
-        icon="fa-layer-group" />
-      <x-dashboard.card.simple 
-        title="Anggota" 
-        :total="$summaryDataReturn['total_anggota'] ?? 0" 
-        color="secondary" 
-        icon="fa-users" />
+
+      <x-dashboard.card.summary
+        title="Judul"
+        :total="$summaryDataReturn['total_judul'] ?? 0"
+        :increaseCount="$summaryDataReturn['increase_judul'] ?? 0"
+        :increasePercentage="$summaryDataReturn['increase_judul_percentage'] ?? 0"
+        color="success"
+      />
+
+      <x-dashboard.card.summary
+        title="Eksemplar"
+        :total="$summaryDataReturn['total_eksemplar'] ?? 0"
+        :increaseCount="$summaryDataReturn['increase_eksemplar'] ?? 0"
+        :increasePercentage="$summaryDataReturn['increase_eksemplar_percentage'] ?? 0"
+        color="info"
+      />
+
+      <x-dashboard.card.summary
+        title="Anggota"
+        :total="$summaryDataReturn['total_anggota'] ?? 0"
+        :increaseCount="$summaryDataReturn['increase_anggota'] ?? 0"
+        :increasePercentage="$summaryDataReturn['increase_anggota_percentage'] ?? 0"
+        color="secondary"
+      />
+
     </div>
   </div>
+
 </div>
 
 <div class="row align-items-stretch">

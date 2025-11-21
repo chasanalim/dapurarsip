@@ -20,7 +20,7 @@
         </div>
         <div>
             <h6 class="mb-1 text-white">{{ $title }}</h6>
-            <h3 class="mb-0 fw-bold">{{ number_format($total) }}</h3>
+            <h3 class="mb-0 text-white fw-bold">{{ number_format($total) }}</h3>
         </div>
     </div>
 </div>

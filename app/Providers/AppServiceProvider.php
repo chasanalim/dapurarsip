@@ -2,29 +2,34 @@
 
 namespace App\Providers;
 
+use App\Auth\YiiUserProvider;
 use App\Extensions\YiiDbSessionHandler;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
+        /**
+         * SESSION HANDLER (YII DB SESSION)
+         */
         Session::extend('yiidb', function ($app) {
-            return new YiiDbSessionHandler(
-                $app['config']['session.lifetime']
-            );
+            $lifetime = config('session.lifetime');
+            return new YiiDbSessionHandler($lifetime);
+        });
+
+        /**
+         * AUTH PROVIDER (YII USER PROVIDER)
+         */
+        Auth::provider('yii', function ($app, array $config) {
+            return new YiiUserProvider();
         });
     }
 }
