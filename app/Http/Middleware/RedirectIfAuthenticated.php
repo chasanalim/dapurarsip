@@ -16,12 +16,6 @@ class RedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // dd($request->auth);
-        // dd([
-        //     'auth_check' => Auth::check(),
-        //     'user' => Auth::user(),
-        //     'session' => session()->all(),
-        // ]);
         if (!Auth::check()) {
             return redirect()->route('login'); // arahkan ke halaman login
         }
