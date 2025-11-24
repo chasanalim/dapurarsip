@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Catalog;
 use App\Models\Collection;
 use App\Models\Member;
+use App\Helpers\DateHelper;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -42,22 +43,34 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function catalogsCirculation() {
-        $summaryLoan = Collection::getSummaryLoan();
-        $summaryReturn = Collection::getSummaryReturn();
+    public function catalogsCirculation(Request $request)
+    {
+        // kalau bulan kosong, = null (bukan otomatis bulan sekarang)
+        $month = $request->input('month'); // nullable
+        $year  = $request->input('year', date('Y')); // default tetap tahun ini
 
-        $summaryDataLoan = [
-            'total_judul' => $summaryLoan->total_judul ?? 0,
-            'total_eksemplar' => $summaryLoan->total_eksemplar ?? 0,
-            'total_anggota' => $summaryLoan->total_anggota ?? 0,
-        ];
+        // kita lempar null di bulan kalau kosong
+        $summaryLoan   = Collection::getSummaryLoan($month, $year);
+        $summaryReturn = Collection::getSummaryReturn($month, $year);
 
-        $summaryDataReturn = [
-            'total_judul' => $summaryReturn->total_judul ?? 0,
-            'total_eksemplar' => $summaryReturn->total_eksemplar ?? 0,
-            'total_anggota' => $summaryReturn->total_anggota ?? 0,
-        ];
+        return view('pages.dashboard.catalogs-sirculation', [
+            'summaryDataLoan' => [
+                'total_judul' => $summaryLoan->total_judul ?? 0,
+                'total_eksemplar' => $summaryLoan->total_eksemplar ?? 0,
+                'total_anggota' => $summaryLoan->total_anggota ?? 0,
+            ],
 
-        return view('pages.dashboard.catalogs-sirculation', compact('summaryDataLoan', 'summaryDataReturn'));
+            'summaryDataReturn' => [
+                'total_judul' => $summaryReturn->total_judul ?? 0,
+                'total_eksemplar' => $summaryReturn->total_eksemplar ?? 0,
+                'total_anggota' => $summaryReturn->total_anggota ?? 0,
+            ],
+
+            'month' => $month,
+            'year'  => $year,
+
+            'year_range' => DateHelper::yearList(),
+        ]);
     }
+
 }

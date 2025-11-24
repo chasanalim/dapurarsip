@@ -26,11 +26,6 @@ Route::get('/', function () {
 // DASHBOARD ROUTES (harus login)
 Route::prefix('dashboard')->name('dashboard.')->middleware('guard')->group(function () {
     Route::get('/', function () {
-        // dd([
-        //     'auth_check' => Auth::check(),
-        //     'user' => Auth::user(),
-        //     'session' => session()->all(),
-        // ]);
         return redirect()->route('dashboard.catalogs-acquisition');
     })->name('index');
 
@@ -39,34 +34,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('guard')->group(funct
 
     Route::get('/catalogs-sirculation', [DashboardController::class, 'catalogsCirculation'])
         ->name('catalogs-sirculation');
-});
-
-// Route::get('/debug-session', function () {
-//     session(['test' => 'OKE']);
-
-//     return session()->all();
-// });
-
-// Route::get('/debug-login', function () {
-//     $user = \App\Models\User::first();
-
-//     Auth::login($user);
-
-//     return session()->all();
-// });
-
-// Route::get('/debug-auth', function () {
-//     return Auth::user();
-// });
-
-// Route::get('/logout-test', function() {
-//     Auth::logout();
-//     session()->flush();
-//     return 'logout done';
-// });
-
-Route::get('/cek-session', function () {
-    return Auth::user();
 });
 
 Route::prefix('survey')->name('survey.')->group(function () {

@@ -5,35 +5,52 @@
 @endpush
 @section('content')
 <div class="row align-items-stretch">
+    <div class="d-flex gap-2 mb-3">
+        <select class="form-control form-select form-select-sm w-auto filter-trigger"
+                id="catcol-month-select">
+            <option value="">Semua Bulan</option>
+            @foreach (range(1, 12) as $m)
+                <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
+                    {{ date('F', mktime(0,0,0,$m,1)) }}
+                </option>
+            @endforeach
+        </select>
+
+        <select class="form-control form-select form-select-sm w-auto filter-trigger"
+                id="catcol-year-select">
+            @foreach (array_reverse($year_range) as $y)
+                <option value="{{ $y }}" {{ request('year', date('Y')) == $y ? 'selected' : '' }}>
+                    {{ $y }}
+                </option>
+            @endforeach
+        </select>
+    </div>
 
   <!-- ===================== KOLEKSI DIPINJAM ===================== -->
   <div class="col-xl-3">
     <h5 class="mb-3 text-danger">Koleksi yang Dipinjam</h5>
     <div class="d-flex flex-column gap-3">
       
-      <x-dashboard.card.summary
-        title="Judul"
-        :total="$summaryDataLoan['total_judul'] ?? 0"
-        :increaseCount="$summaryDataLoan['increase_judul'] ?? 0"
-        :increasePercentage="$summaryDataLoan['increase_judul_percentage'] ?? 0"
-        color="danger"
-      />
+        <x-dashboard.card.simple-summary
+            title="Judul"
+            :value="$summaryDataLoan['total_judul'] ?? 0"
+            icon="fa-solid fa-book"
+            color="danger"
+        />
 
-      <x-dashboard.card.summary
-        title="Eksemplar"
-        :total="$summaryDataLoan['total_eksemplar'] ?? 0"
-        :increaseCount="$summaryDataLoan['increase_eksemplar'] ?? 0"
-        :increasePercentage="$summaryDataLoan['increase_eksemplar_percentage'] ?? 0"
-        color="warning"
-      />       
+        <x-dashboard.card.simple-summary
+            title="Eksemplar"
+            :value="$summaryDataLoan['total_eksemplar'] ?? 0"
+            icon="fa-solid fa-layer-group"
+            color="warning"
+        />
 
-      <x-dashboard.card.summary
-        title="Anggota"
-        :total="$summaryDataLoan['total_anggota'] ?? 0"
-        :increaseCount="$summaryDataLoan['increase_anggota'] ?? 0"
-        :increasePercentage="$summaryDataLoan['increase_anggota_percentage'] ?? 0"
-        color="primary"
-      />
+        <x-dashboard.card.simple-summary
+            title="Anggota"
+            :value="$summaryDataLoan['total_anggota'] ?? 0"
+            icon="fa-solid fa-users"
+            color="primary"
+        />
 
     </div>
   </div>
@@ -54,30 +71,26 @@
   <div class="col-xl-3">
     <h5 class="mb-3 text-success">Koleksi yang Dikembalikan</h5>
     <div class="d-flex flex-column gap-3">
+        <x-dashboard.card.simple-summary
+            title="Judul"
+            :value="$summaryDataReturn['total_judul'] ?? 0"
+            icon="fa-solid fa-book"
+            color="success"
+        />
 
-      <x-dashboard.card.summary
-        title="Judul"
-        :total="$summaryDataReturn['total_judul'] ?? 0"
-        :increaseCount="$summaryDataReturn['increase_judul'] ?? 0"
-        :increasePercentage="$summaryDataReturn['increase_judul_percentage'] ?? 0"
-        color="success"
-      />
+        <x-dashboard.card.simple-summary
+            title="Eksemplar"
+            :value="$summaryDataReturn['total_eksemplar'] ?? 0"
+            icon="fa-solid fa-layer-group"
+            color="info"
+        />
 
-      <x-dashboard.card.summary
-        title="Eksemplar"
-        :total="$summaryDataReturn['total_eksemplar'] ?? 0"
-        :increaseCount="$summaryDataReturn['increase_eksemplar'] ?? 0"
-        :increasePercentage="$summaryDataReturn['increase_eksemplar_percentage'] ?? 0"
-        color="info"
-      />
-
-      <x-dashboard.card.summary
-        title="Anggota"
-        :total="$summaryDataReturn['total_anggota'] ?? 0"
-        :increaseCount="$summaryDataReturn['increase_anggota'] ?? 0"
-        :increasePercentage="$summaryDataReturn['increase_anggota_percentage'] ?? 0"
-        color="secondary"
-      />
+        <x-dashboard.card.simple-summary
+            title="Anggota"
+            :value="$summaryDataReturn['total_anggota'] ?? 0"
+            icon="fa-solid fa-users"
+            color="secondary"
+        />
 
     </div>
   </div>
@@ -85,186 +98,146 @@
 </div>
 
 <div class="row align-items-stretch">
-  <!-- ===================== KOLEKSI DIBACA DI TEMPAT ===================== -->
-   <div class="col-xl-12">
-    <div class="card shadow-sm border-0">
-      <div class="card-body">
-        <h5 class="mb-4 text-primary">
-          <i class="fa-solid fa-book-reader me-2"></i>
-          Koleksi yang Dibaca di Tempat
-        </h5>
-
-        <div class="row align-items-center">
-          <!-- Gunakan komponen stat-card -->
-          <div class="col-md-6 col-lg-4">
-            <div class="row g-3">
-              <div class="col-6">
-                <x-dashboard.card.stat-card 
-                  title="Judul" 
-                  :value="$summaryDataRead['total_judul'] ?? 0" 
-                  icon="fa-book"
-                  gradient="linear-gradient(135deg, #4facfe, #00f2fe)" />
-              </div>
-              <div class="col-6">
-                <x-dashboard.card.stat-card 
-                  title="Eksemplar" 
-                  :value="$summaryDataRead['total_eksemplar'] ?? 0"
-                  icon="fa-layer-group"
-                  gradient="linear-gradient(135deg, #43e97b, #38f9d7)" />
-              </div>
-            </div>
+    <!-- ===================== KOLEKSI DIBACA DI TEMPAT ===================== -->
+    <div class="col-xl-12">
+        <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="mb-4 text-primary">
+            <i class="fa-solid fa-book-reader me-2"></i>
+            Koleksi yang Dibaca di Tempat
+            </h5>
         </div>
     </div>
-
+</div>
 
 @endsection
 
+
 @push('scripts')
-    <script>
-        // CHART FOR LOAN & RETURN
-        document.addEventListener("DOMContentLoaded", function() {
-            const chartEl = document.querySelector("#loan-return-combined-chart");
-            if (!chartEl) return;
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
 
-            const options = {
-                chart: {
-                    type: 'bar',
-                    height: 320,
-                    toolbar: {
-                        show: false
-                    }
+        const chartEl = document.querySelector("#loan-return-combined-chart");
+        if (!chartEl) return;
+
+        const options = {
+            chart: {
+                height: 360,
+                type: 'line',
+                toolbar: { show: false },
+            },
+
+            series: [
+                {
+                    name: "Dipinjam",
+                    type: "column",
+                    data: [
+                        {{ $summaryDataLoan['total_judul'] ?? 0 }},
+                        {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
+                        {{ $summaryDataLoan['total_anggota'] ?? 0 }}
+                    ]
                 },
-                plotOptions: {
-                    bar: {
-                        borderRadius: 6,
-                        columnWidth: '40%',
-                        dataLabels: {
-                            position: 'top'
-                        }
-                    }
-                },
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        fontSize: '12px',
-                        colors: ['#333']
-                    }
-                },
-                series: [{
-                        name: 'Dipinjam',
-                        data: [
-                            {{ $summaryDataLoan['total_judul'] ?? 0 }},
-                            {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
-                            {{ $summaryDataLoan['total_anggota'] ?? 0 }}
-                        ]
-                    },
-                    {
-                        name: 'Dikembalikan',
-                        data: [
-                            {{ $summaryDataReturn['total_judul'] ?? 0 }},
-                            {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
-                            {{ $summaryDataReturn['total_anggota'] ?? 0 }}
-                        ]
-                    }
-                ],
-                xaxis: {
-                    categories: ['Judul', 'Eksemplar', 'Anggota'],
-                    labels: {
-                        style: {
-                            fontSize: '13px'
-                        }
-                    }
-                },
-                yaxis: {
-                    title: {
-                        text: 'Jumlah'
-                    },
-                    labels: {
-                        style: {
-                            fontSize: '12px'
-                        }
-                    },
-                    min: 0
-                },
-                grid: {
-                    borderColor: '#f1f1f1'
-                },
-                colors: ['#dc3545', '#198754'], // Merah & hijau
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shade: 'light',
-                        type: 'vertical',
-                        gradientToColors: ['#ff6f6f', '#34d399'],
-                        stops: [0, 100]
-                    }
-                },
-                legend: {
-                    position: 'top',
-                    horizontalAlign: 'center',
-                    markers: {
-                        width: 12,
-                        height: 12,
-                        radius: 4
-                    }
-                },
-                tooltip: {
-                    theme: 'light'
+                {
+                    name: "Dikembalikan",
+                    type: "line",
+                    data: [
+                        {{ $summaryDataReturn['total_judul'] ?? 0 }},
+                        {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
+                        {{ $summaryDataReturn['total_anggota'] ?? 0 }}
+                    ]
                 }
-            };
+            ],
 
-            new ApexCharts(chartEl, options).render();
+            yaxis: {
+                min: 0,
+                max: Math.max(
+                    {{ $summaryDataLoan['total_judul'] ?? 0 }},
+                    {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
+                    {{ $summaryDataLoan['total_anggota'] ?? 0 }},
+                    {{ $summaryDataReturn['total_judul'] ?? 0 }},
+                    {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
+                    {{ $summaryDataReturn['total_anggota'] ?? 0 }},
+                ) + 5,
+                tickAmount: 5,
+            },
+
+            stroke: {
+                width: [0,4],
+                curve: 'smooth'
+            },
+
+            plotOptions: {
+                bar: {
+                    borderRadius: 8,
+                    columnWidth: "45%"
+                }
+            },
+
+            dataLabels: {
+                enabled: true,
+                formatter: val => val,
+                style: {
+                    fontWeight: 600,
+                    fontSize: "13px",
+                    colors: ['#111']
+                },
+                offsetY: -8
+            },
+
+            markers: {
+                size: 6,
+                strokeWidth: 3,
+                hover: { size: 8 }
+            },
+
+            xaxis: {
+                categories: ["Judul", "Eksemplar", "Anggota"],
+            },
+
+            colors: ['#dc3545', '#198754'],
+
+            legend: {
+                position: "top",
+                horizontalAlign: "center"
+            },
+
+            grid: {
+                borderColor: "#e9e9e9"
+            },
+        };
+
+        new ApexCharts(chartEl, options).render();
+
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        function applyFilter(){
+            let month = document.getElementById('catcol-month-select').value;
+            let year = document.getElementById('catcol-year-select').value;
+
+            const url = new URL(window.location.href);
+
+            // bulan
+            if(month){
+                url.searchParams.set('month', month);
+            }else{
+                url.searchParams.delete('month');
+            }
+
+            // tahun selalu wajib
+            url.searchParams.set('year', year);
+
+            window.location.href = url.toString();
+        }
+
+        document.querySelectorAll('.filter-trigger').forEach(el => {
+            el.addEventListener('change', applyFilter);
         });
 
-
-        // DONUT CHART COLLECTION READ
-        const donutEl = document.querySelector("#reader-donut-chart");
-        if (donutEl) {
-            const donutOptions = {
-                chart: {
-                    type: 'donut',
-                    height: 280
-                },
-                series: [
-                    {{ $summaryDataRead['anggota'] ?? 0 }},
-                    {{ $summaryDataRead['non_anggota'] ?? 0 }}
-                ],
-                labels: ['Anggota', 'Non Anggota'],
-                colors: ['#0d6efd', '#6c757d'],
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        fontSize: '13px'
-                    }
-                },
-                legend: {
-                    position: 'bottom',
-                    horizontalAlign: 'center',
-                    labels: {
-                        colors: '#333'
-                    }
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '65%',
-                            labels: {
-                                show: true,
-                                total: {
-                                    show: true,
-                                    label: 'Total',
-                                    fontSize: '15px',
-                                    color: '#333',
-                                    formatter: function(w) {
-                                        return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-            new ApexCharts(donutEl, donutOptions).render();
-        }
-    </script>
+    });
+</script>
 @endpush
+
