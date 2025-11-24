@@ -1,6 +1,8 @@
 @extends('layouts.admin.index')
 @section('title', 'Katalog Sirkulasi')
-
+@push('scripts')
+    <script src="{{ asset('assets/js/plugins/apexcharts.min.js') }}"></script>
+@endpush
 @section('content')
 <div class="row align-items-stretch">
 
@@ -111,139 +113,158 @@
                   gradient="linear-gradient(135deg, #43e97b, #38f9d7)" />
               </div>
             </div>
-          </div>
-
-          <!-- Chart -->
-          <div class="col-md-6 col-lg-8">
-            <div id="reader-donut-chart" style="height: 300px;"></div>
-          </div>
         </div>
-      </div>
     </div>
-  </div>
-</div>
 
 
 @endsection
 
 @push('scripts')
-<script>
-// CHART FOR LOAN & RETURN
-document.addEventListener("DOMContentLoaded", function () {
-  const chartEl = document.querySelector("#loan-return-combined-chart");
-  if (!chartEl) return;
+    <script>
+        // CHART FOR LOAN & RETURN
+        document.addEventListener("DOMContentLoaded", function() {
+            const chartEl = document.querySelector("#loan-return-combined-chart");
+            if (!chartEl) return;
 
-  const options = {
-    chart: {
-      type: 'bar',
-      height: 320,
-      toolbar: { show: false }
-    },
-    plotOptions: {
-      bar: {
-        borderRadius: 6,
-        columnWidth: '40%',
-        dataLabels: { position: 'top' }
-      }
-    },
-    dataLabels: {
-      enabled: true,
-      style: { fontSize: '12px', colors: ['#333'] }
-    },
-    series: [
-      {
-        name: 'Dipinjam',
-        data: [
-          {{ $summaryDataLoan['total_judul'] ?? 0 }},
-          {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
-          {{ $summaryDataLoan['total_anggota'] ?? 0 }}
-        ]
-      },
-      {
-        name: 'Dikembalikan',
-        data: [
-          {{ $summaryDataReturn['total_judul'] ?? 0 }},
-          {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
-          {{ $summaryDataReturn['total_anggota'] ?? 0 }}
-        ]
-      }
-    ],
-    xaxis: {
-      categories: ['Judul', 'Eksemplar', 'Anggota'],
-      labels: { style: { fontSize: '13px' } }
-    },
-    yaxis: {
-      title: { text: 'Jumlah' },
-      labels: { style: { fontSize: '12px' } },
-      min: 0
-    },
-    grid: { borderColor: '#f1f1f1' },
-    colors: ['#dc3545', '#198754'], // Merah & hijau
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shade: 'light',
-        type: 'vertical',
-        gradientToColors: ['#ff6f6f', '#34d399'],
-        stops: [0, 100]
-      }
-    },
-    legend: {
-      position: 'top',
-      horizontalAlign: 'center',
-      markers: { width: 12, height: 12, radius: 4 }
-    },
-    tooltip: { theme: 'light' }
-  };
+            const options = {
+                chart: {
+                    type: 'bar',
+                    height: 320,
+                    toolbar: {
+                        show: false
+                    }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 6,
+                        columnWidth: '40%',
+                        dataLabels: {
+                            position: 'top'
+                        }
+                    }
+                },
+                dataLabels: {
+                    enabled: true,
+                    style: {
+                        fontSize: '12px',
+                        colors: ['#333']
+                    }
+                },
+                series: [{
+                        name: 'Dipinjam',
+                        data: [
+                            {{ $summaryDataLoan['total_judul'] ?? 0 }},
+                            {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
+                            {{ $summaryDataLoan['total_anggota'] ?? 0 }}
+                        ]
+                    },
+                    {
+                        name: 'Dikembalikan',
+                        data: [
+                            {{ $summaryDataReturn['total_judul'] ?? 0 }},
+                            {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
+                            {{ $summaryDataReturn['total_anggota'] ?? 0 }}
+                        ]
+                    }
+                ],
+                xaxis: {
+                    categories: ['Judul', 'Eksemplar', 'Anggota'],
+                    labels: {
+                        style: {
+                            fontSize: '13px'
+                        }
+                    }
+                },
+                yaxis: {
+                    title: {
+                        text: 'Jumlah'
+                    },
+                    labels: {
+                        style: {
+                            fontSize: '12px'
+                        }
+                    },
+                    min: 0
+                },
+                grid: {
+                    borderColor: '#f1f1f1'
+                },
+                colors: ['#dc3545', '#198754'], // Merah & hijau
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shade: 'light',
+                        type: 'vertical',
+                        gradientToColors: ['#ff6f6f', '#34d399'],
+                        stops: [0, 100]
+                    }
+                },
+                legend: {
+                    position: 'top',
+                    horizontalAlign: 'center',
+                    markers: {
+                        width: 12,
+                        height: 12,
+                        radius: 4
+                    }
+                },
+                tooltip: {
+                    theme: 'light'
+                }
+            };
 
-  new ApexCharts(chartEl, options).render();
-});
+            new ApexCharts(chartEl, options).render();
+        });
 
 
-// DONUT CHART COLLECTION READ
-const donutEl = document.querySelector("#reader-donut-chart");
-if (donutEl) {
-  const donutOptions = {
-    chart: {
-      type: 'donut',
-      height: 280
-    },
-    series: [
-      {{ $summaryDataRead['anggota'] ?? 0 }},
-      {{ $summaryDataRead['non_anggota'] ?? 0 }}
-    ],
-    labels: ['Anggota', 'Non Anggota'],
-    colors: ['#0d6efd', '#6c757d'],
-    dataLabels: {
-      enabled: true,
-      style: { fontSize: '13px' }
-    },
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'center',
-      labels: { colors: '#333' }
-    },
-    plotOptions: {
-      pie: {
-        donut: {
-          size: '65%',
-          labels: {
-            show: true,
-            total: {
-              show: true,
-              label: 'Total',
-              fontSize: '15px',
-              color: '#333',
-              formatter: function (w) {
-                return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
-              }
-            }
-          }
+        // DONUT CHART COLLECTION READ
+        const donutEl = document.querySelector("#reader-donut-chart");
+        if (donutEl) {
+            const donutOptions = {
+                chart: {
+                    type: 'donut',
+                    height: 280
+                },
+                series: [
+                    {{ $summaryDataRead['anggota'] ?? 0 }},
+                    {{ $summaryDataRead['non_anggota'] ?? 0 }}
+                ],
+                labels: ['Anggota', 'Non Anggota'],
+                colors: ['#0d6efd', '#6c757d'],
+                dataLabels: {
+                    enabled: true,
+                    style: {
+                        fontSize: '13px'
+                    }
+                },
+                legend: {
+                    position: 'bottom',
+                    horizontalAlign: 'center',
+                    labels: {
+                        colors: '#333'
+                    }
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '65%',
+                            labels: {
+                                show: true,
+                                total: {
+                                    show: true,
+                                    label: 'Total',
+                                    fontSize: '15px',
+                                    color: '#333',
+                                    formatter: function(w) {
+                                        return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            new ApexCharts(donutEl, donutOptions).render();
         }
-      }
-    }
-  };
-  new ApexCharts(donutEl, donutOptions).render();
-}
-</script>
+    </script>
 @endpush
