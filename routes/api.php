@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ChartController;
+use App\Http\Controllers\Api\V1\DataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -15,5 +16,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/collection-growth-monthly', [ChartController::class, 'collectionGrowthMonthly']);
         Route::get('/catalogs-collections-growth-monthly', [ChartController::class, 'catalogsCollectionsGrowthMonthly']);
         Route::get('/catalog-collection-by-location', [ChartController::class, 'catalogCollectionByLocation']);
+    });
+
+    Route::prefix('data')->group(function () {
+        Route::get('/location-libraries', [DataController::class, 'locationLibraries']);
     });
 });

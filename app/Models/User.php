@@ -35,4 +35,9 @@ class User extends Authenticatable
             // HAPUS password => hashed
         ];
     }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'Role_id', 'ID');
+    }
 }
