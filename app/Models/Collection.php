@@ -24,12 +24,21 @@ class Collection extends Model
         ];
     }
 
-    public static function getSummaryLoan()
+    public static function getSummaryLoan($month = null, $year = null)
     {
-        return self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+        $query = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Loan')
-            ->selectRaw('
+            ->where('collectionloanitems.LoanStatus', 'Loan');
+
+        if ($month) {
+            $query->whereMonth('collectionloanitems.LoanDate', $month);
+        }
+
+        if ($year) {
+            $query->whereYear('collectionloanitems.LoanDate', $year);
+        }
+
+        return $query->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
                 COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
@@ -37,12 +46,21 @@ class Collection extends Model
             ->first();
     }
 
-    public static function getSummaryReturn()
+    public static function getSummaryReturn($month = null, $year = null)
     {
-        return self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+        $query = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Return')
-            ->selectRaw('
+            ->where('collectionloanitems.LoanStatus', 'Return');
+
+        if ($month) {
+            $query->whereMonth('collectionloanitems.LoanDate', $month);
+        }
+
+        if ($year) {
+            $query->whereYear('collectionloanitems.LoanDate', $year);
+        }
+
+        return $query->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
                 COUNT(DISTINCT collectionloans.Member_id) AS total_anggota

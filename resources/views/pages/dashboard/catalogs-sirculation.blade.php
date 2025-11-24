@@ -5,6 +5,26 @@
 @endpush
 @section('content')
 <div class="row align-items-stretch">
+    <div class="d-flex gap-2 mb-3">
+        <select class="form-control form-select form-select-sm w-auto filter-trigger"
+                id="catcol-month-select">
+            <option value="">Semua Bulan</option>
+            @foreach (range(1, 12) as $m)
+                <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
+                    {{ date('F', mktime(0,0,0,$m,1)) }}
+                </option>
+            @endforeach
+        </select>
+
+        <select class="form-control form-select form-select-sm w-auto filter-trigger"
+                id="catcol-year-select">
+            @foreach (array_reverse($year_range) as $y)
+                <option value="{{ $y }}" {{ request('year', date('Y')) == $y ? 'selected' : '' }}>
+                    {{ $y }}
+                </option>
+            @endforeach
+        </select>
+    </div>
 
   <!-- ===================== KOLEKSI DIPINJAM ===================== -->
   <div class="col-xl-3">
@@ -187,6 +207,35 @@
         };
 
         new ApexCharts(chartEl, options).render();
+
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        function applyFilter(){
+            let month = document.getElementById('catcol-month-select').value;
+            let year = document.getElementById('catcol-year-select').value;
+
+            const url = new URL(window.location.href);
+
+            // bulan
+            if(month){
+                url.searchParams.set('month', month);
+            }else{
+                url.searchParams.delete('month');
+            }
+
+            // tahun selalu wajib
+            url.searchParams.set('year', year);
+
+            window.location.href = url.toString();
+        }
+
+        document.querySelectorAll('.filter-trigger').forEach(el => {
+            el.addEventListener('change', applyFilter);
+        });
 
     });
 </script>
