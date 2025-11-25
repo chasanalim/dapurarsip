@@ -20,7 +20,8 @@ class User extends Authenticatable
         'username',
         'password', // SHA1 dari Yii
         'email',
-        'name'
+        'name',
+        'Role_id',
     ];
 
     protected $hidden = [

@@ -43,33 +43,19 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function catalogsCirculation(Request $request)
+    public function catalogsCirculation()
     {
-        // kalau bulan kosong, = null (bukan otomatis bulan sekarang)
-        $month = $request->input('month'); // nullable
-        $year  = $request->input('year', date('Y')); // default tetap tahun ini
+        $year_range = DateHelper::yearList();
+        $month_range = DateHelper::monthList();
 
-        // kita lempar null di bulan kalau kosong
-        $summaryLoan   = Collection::getSummaryLoan($month, $year);
-        $summaryReturn = Collection::getSummaryReturn($month, $year);
+        $summaryLoan   = Collection::getSummaryLoan();
+        $summaryReturn = Collection::getSummaryReturn();
 
-        return view('pages.dashboard.catalogs-sirculation', [
-            'summaryDataLoan' => [
-                'total_judul' => $summaryLoan->total_judul ?? 0,
-                'total_eksemplar' => $summaryLoan->total_eksemplar ?? 0,
-                'total_anggota' => $summaryLoan->total_anggota ?? 0,
-            ],
-
-            'summaryDataReturn' => [
-                'total_judul' => $summaryReturn->total_judul ?? 0,
-                'total_eksemplar' => $summaryReturn->total_eksemplar ?? 0,
-                'total_anggota' => $summaryReturn->total_anggota ?? 0,
-            ],
-
-            'month' => $month,
-            'year'  => $year,
-
-            'year_range' => DateHelper::yearList(),
+       return view('pages.dashboard.catalogs-sirculation', [
+            'summaryLoan' => $summaryLoan,
+            'summaryReturn' => $summaryReturn,
+            'year_range' => $year_range,
+            'month_range' => $month_range
         ]);
     }
 

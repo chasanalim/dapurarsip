@@ -24,47 +24,92 @@ class Collection extends Model
         ];
     }
 
-    public static function getSummaryLoan($month = null, $year = null)
+    public static function getSummaryLoan()
     {
-        $query = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+        $thisYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Loan');
-
-        if ($month) {
-            $query->whereMonth('collectionloanitems.LoanDate', $month);
-        }
-
-        if ($year) {
-            $query->whereYear('collectionloanitems.LoanDate', $year);
-        }
-
-        return $query->selectRaw('
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
                 COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
-            ')
-            ->first();
-    }
+            ')->first();
 
-    public static function getSummaryReturn($month = null, $year = null)
-    {
-        $query = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+        $lastYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Return');
-
-        if ($month) {
-            $query->whereMonth('collectionloanitems.LoanDate', $month);
-        }
-
-        if ($year) {
-            $query->whereYear('collectionloanitems.LoanDate', $year);
-        }
-
-        return $query->selectRaw('
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->whereYear('collectionloanitems.CreateDate', '<=', now()->subYear()->year)
+            ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
                 COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
-            ')
-            ->first();
+            ')->first();
+
+        $increase_judul = ($thisYear->total_judul ?? 0) - ($lastYear->total_judul ?? 0);
+        $increase_eksemplar = ($thisYear->total_eksemplar ?? 0) - ($lastYear->total_eksemplar ?? 0);
+        $increase_anggota = ($thisYear->total_anggota ?? 0) - ($lastYear->total_anggota ?? 0);
+
+        return (object) [
+            'total_judul' => $thisYear->total_judul ?? 0,
+            'total_eksemplar' => $thisYear->total_eksemplar ?? 0,
+            'total_anggota' => $thisYear->total_anggota ?? 0,
+            'increase_judul' => $increase_judul,
+            'increase_eksemplar' => $increase_eksemplar,
+            'increase_anggota' => $increase_anggota,
+            'increase_judul_percentage' => $lastYear->total_judul > 0
+                ? round(($increase_judul / $lastYear->total_judul) * 100, 1)
+                : 0,
+            'increase_eksemplar_percentage' => $lastYear->total_eksemplar > 0
+                ? round(($increase_eksemplar / $lastYear->total_eksemplar) * 100, 1)
+                : 0,
+            'increase_anggota_percentage' => $lastYear->total_anggota > 0
+                ? round(($increase_anggota / $lastYear->total_anggota) * 100, 1)
+                : 0,
+        ];
     }
+
+    public static function getSummaryReturn()
+    {
+        $thisYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
+            ->selectRaw('
+                COUNT(DISTINCT collections.Catalog_id) AS total_judul,
+                COUNT(collections.ID) AS total_eksemplar,
+                COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
+            ')->first();
+
+        $lastYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
+            ->whereYear('collectionloanitems.CreateDate', '<=', now()->subYear()->year)
+            ->selectRaw('
+                COUNT(DISTINCT collections.Catalog_id) AS total_judul,
+                COUNT(collections.ID) AS total_eksemplar,
+                COUNT(DISTINCT collectionloans.Member_id) AS total_anggota
+            ')->first();
+
+        $increase_judul = ($thisYear->total_judul ?? 0) - ($lastYear->total_judul ?? 0);
+        $increase_eksemplar = ($thisYear->total_eksemplar ?? 0) - ($lastYear->total_eksemplar ?? 0);
+        $increase_anggota = ($thisYear->total_anggota ?? 0) - ($lastYear->total_anggota ?? 0);
+
+        return (object) [
+            'total_judul' => $thisYear->total_judul ?? 0,
+            'total_eksemplar' => $thisYear->total_eksemplar ?? 0,
+            'total_anggota' => $thisYear->total_anggota ?? 0,
+            'increase_judul' => $increase_judul,
+            'increase_eksemplar' => $increase_eksemplar,
+            'increase_anggota' => $increase_anggota,
+            'increase_judul_percentage' => $lastYear->total_judul > 0
+                ? round(($increase_judul / $lastYear->total_judul) * 100, 1)
+                : 0,
+            'increase_eksemplar_percentage' => $lastYear->total_eksemplar > 0
+                ? round(($increase_eksemplar / $lastYear->total_eksemplar) * 100, 1)
+                : 0,
+            'increase_anggota_percentage' => $lastYear->total_anggota > 0
+                ? round(($increase_anggota / $lastYear->total_anggota) * 100, 1)
+                : 0,
+        ];
+    }
+
 }

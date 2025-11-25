@@ -15,4 +15,9 @@ class LocationLibrary extends Model
             ->orWhere('Name', 'LIKE', '%' . $keyword . '%')
             ->get();
     }
+
+    public function collectionLoans()
+    {
+        return $this->hasMany(CollectionLoan::class, 'LocationLibrary_id', 'ID');
+    }
 }

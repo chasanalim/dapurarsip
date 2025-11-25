@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\CollectionLoanItem;
+use App\Models\LocationLibrary;
 
 class ChartController extends Controller
 {
@@ -194,5 +196,96 @@ class ChartController extends Controller
 
                 break;
         }
+    }
+
+    public function cetakLoanGrowthMonthly(Request $request)
+    {
+        $year = $request->input('year', date('Y'));
+
+        $dateColumn = 'collectionloanitems.LoanDate';
+        $returnDateColumn = 'collectionloanitems.ActualReturn';
+
+        // ===================== DIPINJAM =====================
+
+        // Jumlah katalog dipinjam
+        $catalogLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->whereYear($dateColumn, $year)  
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Jumlah eksemplar dipinjam
+        $collectionLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->whereYear($dateColumn, $year)
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(collections.ID) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+
+        // ===================== DIKEMBALIKAN =====================
+
+        // Jumlah katalog dikembalikan
+        $catalogReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
+            ->whereYear($returnDateColumn, $year)
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Jumlah eksemplar dikembalikan
+        $collectionReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
+            ->whereYear($returnDateColumn, $year)
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(collections.ID) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        $result = [
+            'catalogLoan'      => [],
+            'collectionLoan'   => [],
+            'catalogReturn'    => [],
+            'collectionReturn' => [],
+        ];
+
+        for ($m = 1; $m <= 12; $m++) {
+            $result['catalogLoan'][]      = $catalogLoan[$m] ?? 0;
+            $result['collectionLoan'][]   = $collectionLoan[$m] ?? 0;
+            $result['catalogReturn'][]    = $catalogReturn[$m] ?? 0;
+            $result['collectionReturn'][] = $collectionReturn[$m] ?? 0;
+        }
+
+        return response()->json($result);
+    }
+
+    public function loanCatalogCollectionByLocation(Request $request)
+    {
+        $month = $request->month ?? date('n');
+        $year = $request->year ?? date('Y');
+
+        $rows = DB::table('location_library AS l')
+            ->leftJoin('collectionloans AS cl', 'cl.LocationLibrary_id', '=', 'l.ID')
+            ->leftJoin('collectionloanitems AS cli', function($join) use ($year, $month) {
+                $join->on('cli.CollectionLoan_id', '=', 'cl.ID')
+                    // ->where('cli.LoanStatus', 'Loan')
+                    ->whereYear('cli.LoanDate', $year)
+                    ->whereMonth('cli.LoanDate', $month);
+            })
+            ->leftJoin('collections AS c', 'c.ID', '=', 'cli.Collection_id')
+            ->select(
+                'l.ID',
+                'l.Name',
+                DB::raw('COUNT(DISTINCT c.Catalog_id) AS total_catalogs'),
+                DB::raw('COUNT(c.ID) AS total_collections')
+            )
+            ->groupBy('l.ID', 'l.Name')
+            ->get();
+
+        return response()->json($rows);
     }
 }
