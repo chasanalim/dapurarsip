@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\CollectionLoanItem;
 
 class ChartController extends Controller
 {
@@ -194,5 +195,49 @@ class ChartController extends Controller
 
                 break;
         }
+    }
+
+    public function cetakLoanGrowthMonthly(Request $request)
+    {
+        $year = $request->input('year', date('Y'));
+
+        $dateColumn = 'collectionloanitems.LoanDate';
+
+        // Jumlah katalog per bulan
+        $catalogs = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->whereYear($dateColumn, $year)
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->groupBy(DB::raw('MONTH(' . $dateColumn . ')'))
+            ->orderBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Jumlah eksemplar per bulan
+        $collections = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+            ->where('collectionloanitems.LoanStatus', 'Loan')
+            ->whereYear($dateColumn, $year)
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(collections.ID) as count')
+            ->groupBy(DB::raw('MONTH(' . $dateColumn . ')'))
+            ->orderBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Pastikan semua bulan ada (1-12)
+        $catalogCounts = [];
+        $collectionCounts = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $catalogCounts[] = $catalogs[$m] ?? 0;
+            $collectionCounts[] = $collections[$m] ?? 0;
+        }
+
+        // dd($catalogCounts, $collectionCounts, $year);
+
+        return response()->json([
+            'catalogCounts' => $catalogCounts,
+            'collectionCounts' => $collectionCounts,
+        ]);
     }
 }

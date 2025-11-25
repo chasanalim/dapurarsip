@@ -20,7 +20,8 @@ class User extends Authenticatable
         'username',
         'password', // SHA1 dari Yii
         'email',
-        'name'
+        'name',
+        'Role_id',
     ];
 
     protected $hidden = [
@@ -34,5 +35,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             // HAPUS password => hashed
         ];
+    }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class, 'Role_id', 'id');
     }
 }

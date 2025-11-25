@@ -3,241 +3,183 @@
 @push('scripts')
     <script src="{{ asset('assets/js/plugins/apexcharts.min.js') }}"></script>
 @endpush
+
 @section('content')
-<div class="row align-items-stretch">
-    <div class="d-flex gap-2 mb-3">
-        <select class="form-control form-select form-select-sm w-auto filter-trigger"
-                id="catcol-month-select">
-            <option value="">Semua Bulan</option>
-            @foreach (range(1, 12) as $m)
-                <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
-                    {{ date('F', mktime(0,0,0,$m,1)) }}
-                </option>
-            @endforeach
-        </select>
 
-        <select class="form-control form-select form-select-sm w-auto filter-trigger"
-                id="catcol-year-select">
-            @foreach (array_reverse($year_range) as $y)
-                <option value="{{ $y }}" {{ request('year', date('Y')) == $y ? 'selected' : '' }}>
-                    {{ $y }}
-                </option>
-            @endforeach
-        </select>
+<div class="row g-4 mb-4">
+
+    <!-- ================= CETAK DIPINJAM ================= -->
+    <div class="col-xl-6">
+        <h5 class="mb-3 text-danger">Koleksi Cetak Dipinjam</h5>
+
+        <div class="row g-3">
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Judul"
+                    :total="number_format($summaryLoan->total_judul ?? 0)"
+                    :increaseCount="number_format($summaryLoan->increase_judul ?? 0)"
+                    :increasePercentage="$summaryLoan->increase_judul_percentage ?? 0"
+                    color="danger"
+                    :trend="($summaryLoan->increase_judul_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Eksemplar"
+                    :total="number_format($summaryLoan->total_eksemplar ?? 0)"
+                    :increaseCount="number_format($summaryLoan->increase_eksemplar ?? 0)"
+                    :increasePercentage="$summaryLoan->increase_eksemplar_percentage ?? 0"
+                    color="warning"
+                    :trend="($summaryLoan->increase_eksemplar_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+        </div>
     </div>
 
-  <!-- ===================== KOLEKSI DIPINJAM ===================== -->
-  <div class="col-xl-3">
-    <h5 class="mb-3 text-danger">Koleksi yang Dipinjam</h5>
-    <div class="d-flex flex-column gap-3">
-      
-        <x-dashboard.card.simple-summary
-            title="Judul"
-            :value="$summaryDataLoan['total_judul'] ?? 0"
-            icon="fa-solid fa-book"
-            color="danger"
-        />
+    <!-- ================= CETAK DIKEMBALIKAN ================= -->
+    <div class="col-xl-6">
+        <h5 class="mb-3 text-success">Koleksi Cetak Dikembalikan</h5>
 
-        <x-dashboard.card.simple-summary
-            title="Eksemplar"
-            :value="$summaryDataLoan['total_eksemplar'] ?? 0"
-            icon="fa-solid fa-layer-group"
-            color="warning"
-        />
+        <div class="row g-3">
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Judul"
+                    :total="number_format($summaryReturn->total_judul ?? 0)"
+                    :increaseCount="number_format($summaryReturn->increase_judul ?? 0)"
+                    :increasePercentage="$summaryReturn->increase_judul_percentage ?? 0"
+                    color="success"
+                    :trend="($summaryReturn->increase_judul_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
 
-        <x-dashboard.card.simple-summary
-            title="Anggota"
-            :value="$summaryDataLoan['total_anggota'] ?? 0"
-            icon="fa-solid fa-users"
-            color="primary"
-        />
-
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Eksemplar"
+                    :total="number_format($summaryReturn->total_eksemplar ?? 0)"
+                    :increaseCount="number_format($summaryReturn->increase_eksemplar ?? 0)"
+                    :increasePercentage="$summaryReturn->increase_eksemplar_percentage ?? 0"
+                    color="info"
+                    :trend="($summaryReturn->increase_eksemplar_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- ===================== CHART TENGAH ===================== -->
-  <div class="col-xl-6 d-flex flex-column justify-content-center">
-    <div class="card h-100">
-      <div class="card-body">
-        <h6 class="mb-3 f-w-400 text-muted text-center">
-          Perbandingan Koleksi Dipinjam & Dikembalikan
-        </h6>
-        <div id="loan-return-combined-chart" style="height: 320px;"></div>
-      </div>
+    <!-- ================= DIGITAL DIPINJAM ================= -->
+    <div class="col-xl-6">
+        <h5 class="mb-3 text-danger">Koleksi Digital Dipinjam</h5>
+
+        <div class="row g-3">
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Judul"
+                    :total="number_format($summaryDataLoanDigital->total ?? 0)"
+                    :increaseCount="number_format($summaryDataLoanDigital->increase_count ?? 0)"
+                    :increasePercentage="$summaryDataLoanDigital->increase_percentage ?? 0"
+                    color="danger"
+                    :trend="($summaryDataLoanDigital->increase_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Eksemplar"
+                    :total="number_format($summaryDataLoanDigital->total ?? 0)"
+                    :increaseCount="number_format($summaryDataLoanDigital->increase_count ?? 0)"
+                    :increasePercentage="$summaryDataLoanDigital->increase_percentage ?? 0"
+                    color="warning"
+                    :trend="($summaryDataLoanDigital->increase_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- ===================== KOLEKSI DIKEMBALIKAN ===================== -->
-  <div class="col-xl-3">
-    <h5 class="mb-3 text-success">Koleksi yang Dikembalikan</h5>
-    <div class="d-flex flex-column gap-3">
-        <x-dashboard.card.simple-summary
-            title="Judul"
-            :value="$summaryDataReturn['total_judul'] ?? 0"
-            icon="fa-solid fa-book"
-            color="success"
-        />
+    <!-- ================= DIGITAL DIKEMBALIKAN ================= -->
+    <div class="col-xl-6">
+        <h5 class="mb-3 text-success">Koleksi Digital Dikembalikan</h5>
 
-        <x-dashboard.card.simple-summary
-            title="Eksemplar"
-            :value="$summaryDataReturn['total_eksemplar'] ?? 0"
-            icon="fa-solid fa-layer-group"
-            color="info"
-        />
+        <div class="row g-3">
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Judul"
+                    :total="number_format($summaryDataReturnDigital->total ?? 0)"
+                    :increaseCount="number_format($summaryDataReturnDigital->increase_count ?? 0)"
+                    :increasePercentage="$summaryDataReturnDigital->increase_percentage ?? 0"
+                    color="success"
+                    :trend="($summaryDataReturnDigital->increase_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
 
-        <x-dashboard.card.simple-summary
-            title="Anggota"
-            :value="$summaryDataReturn['total_anggota'] ?? 0"
-            icon="fa-solid fa-users"
-            color="secondary"
-        />
-
+            <div class="col-6">
+                <x-dashboard.card.summary
+                    title="Eksemplar"
+                    :total="number_format($summaryDataReturnDigital->total ?? 0)"
+                    :increaseCount="number_format($summaryDataReturnDigital->increase_count ?? 0)"
+                    :increasePercentage="$summaryDataReturnDigital->increase_percentage ?? 0"
+                    color="info"
+                    :trend="($summaryDataReturnDigital->increase_percentage ?? 0) > 0 ? 'up' : 'down'"
+                />
+            </div>
+        </div>
     </div>
-  </div>
 
-</div>
-
-<div class="row align-items-stretch">
-    <!-- ===================== KOLEKSI DIBACA DI TEMPAT ===================== -->
-    <div class="col-xl-12">
-        <div class="card shadow-sm border-0">
-        <div class="card-body">
-            <h5 class="mb-4 text-primary">
-            <i class="fa-solid fa-book-reader me-2"></i>
-            Koleksi yang Dibaca di Tempat
-            </h5>
+    <div class="col-md-12 col-xl-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Populasi Katalog dan Eksemplar Cetak Dipinjam</h5>
+            <div class="form-group mb-0">
+                <select class="form-control form-select form-select-sm" id="catcol-cetak-year-select">
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div id="catcol-cetak-chart"></div>
+            </div>
         </div>
     </div>
 </div>
 
-@endsection
-
-
 @push('scripts')
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        const chartEl = document.querySelector("#loan-return-combined-chart");
-        if (!chartEl) return;
-
-        const options = {
-            chart: {
-                height: 360,
-                type: 'line',
-                toolbar: { show: false },
-            },
-
-            series: [
-                {
-                    name: "Dipinjam",
-                    type: "column",
-                    data: [
-                        {{ $summaryDataLoan['total_judul'] ?? 0 }},
-                        {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
-                        {{ $summaryDataLoan['total_anggota'] ?? 0 }}
-                    ]
-                },
-                {
-                    name: "Dikembalikan",
-                    type: "line",
-                    data: [
-                        {{ $summaryDataReturn['total_judul'] ?? 0 }},
-                        {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
-                        {{ $summaryDataReturn['total_anggota'] ?? 0 }}
-                    ]
-                }
-            ],
-
-            yaxis: {
-                min: 0,
-                max: Math.max(
-                    {{ $summaryDataLoan['total_judul'] ?? 0 }},
-                    {{ $summaryDataLoan['total_eksemplar'] ?? 0 }},
-                    {{ $summaryDataLoan['total_anggota'] ?? 0 }},
-                    {{ $summaryDataReturn['total_judul'] ?? 0 }},
-                    {{ $summaryDataReturn['total_eksemplar'] ?? 0 }},
-                    {{ $summaryDataReturn['total_anggota'] ?? 0 }},
-                ) + 5,
-                tickAmount: 5,
-            },
-
-            stroke: {
-                width: [0,4],
-                curve: 'smooth'
-            },
-
-            plotOptions: {
-                bar: {
-                    borderRadius: 8,
-                    columnWidth: "45%"
-                }
-            },
-
-            dataLabels: {
-                enabled: true,
-                formatter: val => val,
-                style: {
-                    fontWeight: 600,
-                    fontSize: "13px",
-                    colors: ['#111']
-                },
-                offsetY: -8
-            },
-
-            markers: {
-                size: 6,
-                strokeWidth: 3,
-                hover: { size: 8 }
-            },
-
-            xaxis: {
-                categories: ["Judul", "Eksemplar", "Anggota"],
-            },
-
-            colors: ['#dc3545', '#198754'],
-
-            legend: {
-                position: "top",
-                horizontalAlign: "center"
-            },
-
-            grid: {
-                borderColor: "#e9e9e9"
-            },
-        };
-
-        new ApexCharts(chartEl, options).render();
-
-    });
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-
-        function applyFilter(){
-            let month = document.getElementById('catcol-month-select').value;
-            let year = document.getElementById('catcol-year-select').value;
-
-            const url = new URL(window.location.href);
-
-            // bulan
-            if(month){
-                url.searchParams.set('month', month);
-            }else{
-                url.searchParams.delete('month');
-            }
-
-            // tahun selalu wajib
-            url.searchParams.set('year', year);
-
-            window.location.href = url.toString();
-        }
-
-        document.querySelectorAll('.filter-trigger').forEach(el => {
-            el.addEventListener('change', applyFilter);
+    $(document).ready(function() {
+        var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-cetak-chart"), {
+            chart: { height: 450, type: 'area', toolbar: { show: false } },
+            dataLabels: { enabled: true },
+            colors: ['#1890ff', '#13c2c2'],
+            series: [{ name: 'Katalog Cetak', data: [] }, { name: 'Eksemplar Cetak', data: [] }],
+            stroke: { curve: 'smooth', width: 2 },
+            xaxis: { categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
         });
 
+        catalogsCollectionsChart.render();
+
+        function loadCatalogsCollectionsChart() {
+            var year = $('#catcol-cetak-year-select').val();
+
+            $.get('/api/v1/charts/cetak-loan-growth-monthly', { year: year }, function(res) {
+                var totalCatalogs = res.catalogCounts.reduce((a,b) => a+b, 0);
+                var totalCollections = res.collectionCounts.reduce((a,b) => a+b, 0);
+
+                catalogsCollectionsChart.updateSeries([
+                    { name: 'Katalog Cetak (' + totalCatalogs.toLocaleString() + ')', data: res.catalogCounts },
+                    { name: 'Eksemplar Cetak (' + totalCollections.toLocaleString() + ')', data: res.collectionCounts }
+                ]);
+            });
+        }
+
+        // Load initial chart
+        loadCatalogsCollectionsChart();
+
+        // Handle year change
+        $('#catcol-cetak-year-select').on('change', function() {
+            loadCatalogsCollectionsChart();
+        });
     });
 </script>
 @endpush
-
+@endsection

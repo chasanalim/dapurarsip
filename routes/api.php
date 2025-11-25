@@ -15,5 +15,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/collection-growth-monthly', [ChartController::class, 'collectionGrowthMonthly']);
         Route::get('/catalogs-collections-growth-monthly', [ChartController::class, 'catalogsCollectionsGrowthMonthly']);
         Route::get('/catalog-collection-by-location', [ChartController::class, 'catalogCollectionByLocation']);
+        Route::get('/cetak-loan-growth-monthly', [ChartController::class, 'cetakLoanGrowthMonthly']);
     });
 });

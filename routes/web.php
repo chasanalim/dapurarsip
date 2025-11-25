@@ -11,13 +11,6 @@ Route::middleware('web')->group(function () {
     require __DIR__.'/auth.php';
 });
 
-// ROUTE PROFILE (harus auth)
-Route::middleware(['web', 'auth'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
 // HOME REDIRECT
 Route::get('/', function () {
     return redirect()->route('dashboard.catalogs-acquisition');
@@ -30,7 +23,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('guard')->group(funct
     })->name('index');
 
     Route::get('/catalogs-acquisition', [DashboardController::class, 'catalogsAcquisition'])
-        ->name('catalogs-acquisition');
+        ->middleware('role:3')->name('catalogs-acquisition');
 
     Route::get('/catalogs-sirculation', [DashboardController::class, 'catalogsCirculation'])
         ->name('catalogs-sirculation');
