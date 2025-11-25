@@ -14,10 +14,17 @@ return new class extends Migration
         Schema::create('forms', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('path');
+            $table->string('path'); // ex: forms.survey_catalog
             $table->text('description')->nullable();
-            $table->tinyInteger('is_active')->default(1);
-            
+            $table->boolean('is_active')->default(true);
+
+            // auditing
+            $table->integer('created_by')->nullable();
+            $table->integer('updated_by')->nullable();
+
+            $table->foreign('created_by')->references('ID')->on('users')->doNothingOnDelete();
+            $table->foreign('updated_by')->references('ID')->on('users')->doNothingOnDelete();
+
             $table->softDeletes();
             $table->timestamps();
         });

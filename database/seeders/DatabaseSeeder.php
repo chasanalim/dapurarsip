@@ -16,8 +16,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            FormsTableSeeder::class,
-            FormFieldsTableSeeder::class,
+            FrequencySeeder::class,
         ]);
     }
 }

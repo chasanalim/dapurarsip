@@ -63,7 +63,6 @@
 
             // Update code/NPP when library selected
             $('#location_library').on('select2:select', function(e) {
-                console.log(e);
                 const data = e.params.data;
                 $('#code_npp').text(data.code || '-');
             });

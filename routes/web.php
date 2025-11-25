@@ -24,20 +24,23 @@ Route::get('/', function () {
 })->name('home');
 
 // DASHBOARD ROUTES (harus login)
-Route::prefix('dashboard')->name('dashboard.')->middleware('guard')->group(function () {
-    Route::get('/', function () {
-        return redirect()->route('dashboard.catalogs-acquisition');
-    })->name('index');
-
-    Route::get('/catalogs-acquisition', [DashboardController::class, 'catalogsAcquisition'])
-        ->name('catalogs-acquisition');
-
-    Route::get('/catalogs-sirculation', [DashboardController::class, 'catalogsCirculation'])
-        ->name('catalogs-sirculation');
+Route::middleware('guard')->group(function () {
+    Route::prefix('dashboard')->name('dashboard.')->group(function () {
+        Route::get('/', function () {
+            return redirect()->route('dashboard.catalogs-acquisition');
+        })->name('index');
+    
+        Route::get('/catalogs-acquisition', [DashboardController::class, 'catalogsAcquisition'])
+            ->name('catalogs-acquisition');
+    
+        Route::get('/catalogs-sirculation', [DashboardController::class, 'catalogsCirculation'])
+            ->name('catalogs-sirculation');
+    });
+    
+    Route::prefix('survey')->name('survey.')->group(function () {
+        Route::resource('/forms', FormController::class);
+    });
 });
 
-Route::prefix('survey')->name('survey.')->group(function () {
-    Route::resource('/forms', FormController::class);
-});
 
 
