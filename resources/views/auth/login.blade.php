@@ -30,13 +30,12 @@
                 <div class="card-body">
 
                     <div class="d-flex justify-content-center align-items-end mb-4">
-                        <h3 class="mb-0"><b>Login</b></h3>
+                        <h3 class="mb-0"><b><center>Login</center></b></h3>
                     </div>
-
+                    <br>
                     <!-- FORM LOGIN -->
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
-
                         <div class="form-group mb-3">
                             <label class="form-label">Username</label>
                             <input 
@@ -48,7 +47,7 @@
                                 autofocus
                             >
                         </div>
-
+                        <br>
                         <div class="form-group mb-3">
                             <label class="form-label">Password</label>
                             <input 
@@ -59,7 +58,7 @@
                                 required
                             >
                         </div>
-
+                        <br>
                         <div class="d-grid mt-4">
                             <button type="submit" class="btn btn-primary">Login</button>
                         </div>

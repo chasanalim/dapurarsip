@@ -8,4 +8,9 @@ class CollectionLoanItem extends Model
 {
     protected $primaryKey = 'ID';
     protected $table = 'collectionloanitems';
+
+    public function loan()
+    {
+        return $this->belongsTo(CollectionLoan::class, 'CollectionLoan_id', 'ID');
+    }
 }

@@ -28,7 +28,7 @@ class Collection extends Model
     {
         $thisYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Loan')
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
@@ -37,7 +37,7 @@ class Collection extends Model
 
         $lastYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Loan')
+            // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear('collectionloanitems.CreateDate', '<=', now()->subYear()->year)
             ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
@@ -72,7 +72,7 @@ class Collection extends Model
     {
         $thisYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Return')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
             ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
                 COUNT(collections.ID) AS total_eksemplar,
@@ -81,7 +81,7 @@ class Collection extends Model
 
         $lastYear = self::join('collectionloanitems', 'collectionloanitems.Collection_id', '=', 'collections.ID')
             ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
-            ->where('collectionloanitems.LoanStatus', 'Return')
+            // ->where('collectionloanitems.LoanStatus', 'Return')
             ->whereYear('collectionloanitems.CreateDate', '<=', now()->subYear()->year)
             ->selectRaw('
                 COUNT(DISTINCT collections.Catalog_id) AS total_judul,
