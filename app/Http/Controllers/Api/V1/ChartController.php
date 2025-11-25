@@ -202,42 +202,64 @@ class ChartController extends Controller
         $year = $request->input('year', date('Y'));
 
         $dateColumn = 'collectionloanitems.LoanDate';
+        $returnDateColumn = 'collectionloanitems.ActualReturn';
 
-        // Jumlah katalog per bulan
-        $catalogs = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
-            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+        // ===================== DIPINJAM =====================
+
+        // Jumlah katalog dipinjam
+        $catalogLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
             ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
-            ->groupBy(DB::raw('MONTH(' . $dateColumn . ')'))
-            ->orderBy('month')
+            ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
 
-        // Jumlah eksemplar per bulan
-        $collections = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
-            ->join('collectionloans', 'collectionloans.ID', '=', 'collectionloanitems.CollectionLoan_id')
+        // Jumlah eksemplar dipinjam
+        $collectionLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
             ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(collections.ID) as count')
-            ->groupBy(DB::raw('MONTH(' . $dateColumn . ')'))
-            ->orderBy('month')
+            ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
 
-        // Pastikan semua bulan ada (1-12)
-        $catalogCounts = [];
-        $collectionCounts = [];
+
+        // ===================== DIKEMBALIKAN =====================
+
+        // Jumlah katalog dikembalikan
+        $catalogReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            ->where('collectionloanitems.LoanStatus', 'Return')
+            ->whereYear($returnDateColumn, $year)
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        // Jumlah eksemplar dikembalikan
+        $collectionReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
+            ->where('collectionloanitems.LoanStatus', 'Return')
+            ->whereYear($returnDateColumn, $year)
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(collections.ID) as count')
+            ->groupBy('month')
+            ->pluck('count', 'month')
+            ->toArray();
+
+        $result = [
+            'catalogLoan'      => [],
+            'collectionLoan'   => [],
+            'catalogReturn'    => [],
+            'collectionReturn' => [],
+        ];
+
         for ($m = 1; $m <= 12; $m++) {
-            $catalogCounts[] = $catalogs[$m] ?? 0;
-            $collectionCounts[] = $collections[$m] ?? 0;
+            $result['catalogLoan'][]      = $catalogLoan[$m] ?? 0;
+            $result['collectionLoan'][]   = $collectionLoan[$m] ?? 0;
+            $result['catalogReturn'][]    = $catalogReturn[$m] ?? 0;
+            $result['collectionReturn'][] = $collectionReturn[$m] ?? 0;
         }
 
-        // dd($catalogCounts, $collectionCounts, $year);
-
-        return response()->json([
-            'catalogCounts' => $catalogCounts,
-            'collectionCounts' => $collectionCounts,
-        ]);
+        return response()->json($result);
     }
+
 }

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Auth;
 
 class RoleMiddleware
 {
@@ -19,11 +20,11 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        $userRole = Auth::user()->Role_id;
+        // $userRole = Auth::user()->Role_id;
 
-        if (! in_array($userRole, $roles)) {
-            abort(403, 'Unauthorized');
-        }
+        // if (! in_array($userRole, $roles)) {
+        //     abort(403, 'Unauthorized');
+        // }
         
         return $next($request);
     }

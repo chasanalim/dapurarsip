@@ -67,7 +67,7 @@
     </div>
 
     <!-- ================= DIGITAL DIPINJAM ================= -->
-    <div class="col-xl-6">
+    <!-- <div class="col-xl-6">
         <h5 class="mb-3 text-danger">Koleksi Digital Dipinjam</h5>
 
         <div class="row g-3">
@@ -93,10 +93,10 @@
                 />
             </div>
         </div>
-    </div>
+    </div> -->
 
     <!-- ================= DIGITAL DIKEMBALIKAN ================= -->
-    <div class="col-xl-6">
+    <!-- <div class="col-xl-6">
         <h5 class="mb-3 text-success">Koleksi Digital Dikembalikan</h5>
 
         <div class="row g-3">
@@ -122,16 +122,18 @@
                 />
             </div>
         </div>
-    </div>
+    </div> -->
 
+    <!-- ================= Populasi Katalog dan Eksemplar Cetak Dipinjam dan Dikembalikan ================= -->
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0">Populasi Katalog dan Eksemplar Cetak Dipinjam</h5>
+            <h5 class="mb-0">Populasi Katalog dan Eksemplar Cetak Dipinjam dan Dikembalikan</h5>
             <div class="form-group mb-0">
                 <select class="form-control form-select form-select-sm" id="catcol-cetak-year-select">
                     @foreach (array_reverse($year_range) as $year)
                         <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}</option>
+                            {{ $year }}
+                        </option>
                     @endforeach
                 </select>
             </div>
@@ -142,44 +144,83 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+        <script>
+            $(document).ready(function() {
+
+                var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-cetak-chart"), {
+                    chart: { height: 450, type: 'area', toolbar: { show: false } },
+                    dataLabels: { enabled: true },
+                    colors: [
+                        '#1890ff', // katalog loan
+                        '#13c2c2', // eksemplar loan
+                        '#52c41a', // katalog return
+                        '#fa8c16', // eksemplar return
+                    ],
+                    series: [
+                        { name: 'Katalog Dipinjam', data: [] },
+                        { name: 'Eksemplar Dipinjam', data: [] },
+                        { name: 'Katalog Dikembalikan', data: [] },
+                        { name: 'Eksemplar Dikembalikan', data: [] },
+                    ],
+                    stroke: { curve: 'smooth', width: 2 },
+                    xaxis: { categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
+                });
+
+                catalogsCollectionsChart.render();
+
+
+                function loadCatalogsCollectionsChart() {
+                    var year = $('#catcol-cetak-year-select').val();
+
+                    $.get('/api/v1/charts/cetak-loan-growth-monthly', { year: year }, function(res) {
+                        
+                        let totalCatLoan      = res.catalogLoan.reduce((a,b)=>a+b,0);
+                        let totalColLoan      = res.collectionLoan.reduce((a,b)=>a+b,0);
+                        let totalCatReturn    = res.catalogReturn.reduce((a,b)=>a+b,0);
+                        let totalColReturn    = res.collectionReturn.reduce((a,b)=>a+b,0);
+
+                        catalogsCollectionsChart.updateSeries([
+                            { name: 'Katalog Dipinjam (' + totalCatLoan.toLocaleString() + ')', data: res.catalogLoan },
+                            { name: 'Eksemplar Dipinjam (' + totalColLoan.toLocaleString() + ')', data: res.collectionLoan },
+                            { name: 'Katalog Dikembalikan (' + totalCatReturn.toLocaleString() + ')', data: res.catalogReturn },
+                            { name: 'Eksemplar Dikembalikan (' + totalColReturn.toLocaleString() + ')', data: res.collectionReturn }
+                        ]);
+                    });
+                }
+
+
+                loadCatalogsCollectionsChart();
+
+                $('#catcol-cetak-year-select').on('change', function () {
+                    loadCatalogsCollectionsChart();
+                });
+
+            });
+        </script>
+    @endpush
+
+    <!-- ================= Sebaran Katalog dan Eksemplar Cetak Dipinjam dan Dikembalikan ================= -->
+    <div class="col-md-12 col-xl-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Sebaran Katalog dan Eksemplar Cetak Dipinjam dan Dikembalikan</h5>
+            <div class="form-group mb-0">
+                <select class="form-control form-select form-select-sm" id="catcolloc-digital-month-select">
+                    @foreach ($month_range as $key => $month)
+                        <option value="{{ $key }}" {{ $key == date('n') ? 'selected' : '' }}>
+                            {{ $month }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div id="catcolloc-digital-chart"></div>
+            </div>
+        </div>
+    </div>
 </div>
 
-@push('scripts')
-<script>
-    $(document).ready(function() {
-        var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-cetak-chart"), {
-            chart: { height: 450, type: 'area', toolbar: { show: false } },
-            dataLabels: { enabled: true },
-            colors: ['#1890ff', '#13c2c2'],
-            series: [{ name: 'Katalog Cetak', data: [] }, { name: 'Eksemplar Cetak', data: [] }],
-            stroke: { curve: 'smooth', width: 2 },
-            xaxis: { categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
-        });
-
-        catalogsCollectionsChart.render();
-
-        function loadCatalogsCollectionsChart() {
-            var year = $('#catcol-cetak-year-select').val();
-
-            $.get('/api/v1/charts/cetak-loan-growth-monthly', { year: year }, function(res) {
-                var totalCatalogs = res.catalogCounts.reduce((a,b) => a+b, 0);
-                var totalCollections = res.collectionCounts.reduce((a,b) => a+b, 0);
-
-                catalogsCollectionsChart.updateSeries([
-                    { name: 'Katalog Cetak (' + totalCatalogs.toLocaleString() + ')', data: res.catalogCounts },
-                    { name: 'Eksemplar Cetak (' + totalCollections.toLocaleString() + ')', data: res.collectionCounts }
-                ]);
-            });
-        }
-
-        // Load initial chart
-        loadCatalogsCollectionsChart();
-
-        // Handle year change
-        $('#catcol-cetak-year-select').on('change', function() {
-            loadCatalogsCollectionsChart();
-        });
-    });
-</script>
-@endpush
 @endsection

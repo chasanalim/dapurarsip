@@ -45,7 +45,8 @@ class DashboardController extends Controller
 
     public function catalogsCirculation()
     {
-        $year_range = range(2014, date('Y'));
+        $year_range = DateHelper::yearList();
+        $month_range = DateHelper::monthList();
 
         $summaryLoan   = Collection::getSummaryLoan();
         $summaryReturn = Collection::getSummaryReturn();
@@ -54,6 +55,7 @@ class DashboardController extends Controller
             'summaryLoan' => $summaryLoan,
             'summaryReturn' => $summaryReturn,
             'year_range' => $year_range,
+            'month_range' => $month_range
         ]);
     }
 
