@@ -1,85 +1,221 @@
 @extends('layouts.admin.index')
 @section('title', 'Form Berkala')
 
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+@endpush
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#location_library').select2({
+                theme: 'bootstrap-5',
+                placeholder: "-- Pilih Instansi --",
+                allowClear: true,
+                width: '100%',
+                responsive: true,
+                ajax: {
+                    url: "{{ url('api/v1/data/location-libraries') }}",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function(params) {
+                        return {
+                            keyword: params.term,
+                        };
+                    },
+                    processResults: function(data) {
+
+                        return {
+                            results: data.map(function(item) {
+                                return {
+                                    id: item.ID,
+                                    text: item.Name,
+                                    code: item.Code,
+                                    name: item.Name
+                                };
+                            }),
+                            pagination: {
+                                more: false
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                templateResult: function(data) {
+                    if (data.loading) {
+                        return data.text;
+                    }
+
+                    return $('<div class="row">' +
+                        '<div class="col-3 text-truncate"><small class="text-muted">' + (data.code || '') + '</small></div>' +
+                        '<div class="col-9">' + data.name + '</div>' +
+                        '</div>'
+                    );
+                },
+                templateSelection: function(data) {
+                    return data.name || data.text;
+                },
+                minimumInputLength: 1
+            });
+
+            // Update code/NPP when library selected
+            $('#location_library').on('select2:select', function(e) {
+                console.log(e);
+                const data = e.params.data;
+                $('#code_npp').text(data.code || '-');
+            });
+
+            // Clear code/NPP when selection cleared
+            $('#location_library').on('select2:clear', function() {
+                $('#code_npp').text('-');
+            });
+        });
+    </script>
+@endpush
+
 @section('content')
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body p-3">
-                    <ul class="nav nav-pills nav-justified" role="tablist">
-                        <li class="nav-item" data-target-form="#contactDetailForm" role="presentation">
-                            <a href="#contactDetail" data-bs-toggle="tab" class="d-flex nav-link"
-                                aria-selected="false" role="tab" tabindex="-1">
-                                <i class="ph-duotone ph-user-circle"></i>
-                                <span class="d-none d-sm-inline">About me</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+    <div>
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h3 class="mb-0">{{ $form->name }}</h3>
             </div>
-            <div id="basicwizard" class="form-wizard">
-                <ul class="nav nav-pills nav-justified" role="tablist">
-                    <li class="nav-item">
-                        <a href="#step1" data-bs-toggle="tab" class="nav-link active" role="tab">
-                            <div>1</div><small>Account</small>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#step2" data-bs-toggle="tab" class="nav-link" role="tab">
-                            <div>2</div><small>Personal</small>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#step3" data-bs-toggle="tab" class="nav-link" role="tab">
-                            <div>3</div><small>Social</small>
-                        </a>
-                    </li>
-                </ul>
+        </div>
 
-                <div class="tab-content">
-                    <div id="bar" class="progress mb-3" style="height:7px">
-                        <div class="bar progress-bar bg-success" style="width:33%"></div>
-                    </div>
-
-                    <div class="tab-pane active" id="step1" role="tabpanel">
-                        <form id="form1" class="p-2">
-                            <input type="text" class="form-control" placeholder="Username" required>
-                        </form>
-                    </div>
-
-                    <div class="tab-pane" id="step2" role="tabpanel">
-                        <form id="form2" class="p-2">
-                            <input type="text" class="form-control" placeholder="First name">
-                        </form>
-                    </div>
-
-                    <div class="tab-pane" id="step3" role="tabpanel">
-                        <form id="form3" class="p-2">
-                            <input type="url" class="form-control" placeholder="Twitter">
-                        </form>
-                    </div>
-
-                    <div class="d-flex wizard justify-content-between mt-3">
-                        <div class="first"><a href="javascript:void(0);" class="btn btn-secondary disabled">First</a></div>
-                        <div class="d-flex">
-                            <div class="previous me-2"><a href="javascript:void(0);"
-                                    class="btn btn-secondary disabled">Back</a></div>
-                            <div class="next"><a href="javascript:void(0);" class="btn btn-secondary">Next</a></div>
+        <div class="row">
+            {{-- Section Biodata Instansi --}}
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header section-header">
+                        <div class="section-number">1</div>
+                        <div class="section-content">
+                            <h5 class="section-title">Biodata Instansi</h5>
+                            <p class="section-subtitle">Biodata Instansi & Responden</p>
                         </div>
-                        <div class="last"><a href="javascript:void(0);" class="btn btn-secondary">Finish</a></div>
+                    </div>
+
+                    <div class="card-body row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Instansi</label>
+                                <select name="location_library" id="location_library" class="form-select form-select-sm">
+                                    <option value="" selected disabled>-- Pilih Instansi --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Code / NPP</label>
+                                <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">-</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Responden</label>
+                                <p class="form-control-plaintext form-control-sm fw-bold">{{ auth()->user()->Fullname }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="mb-3">
+                                <label class="form-label">Role Responden</label>
+                                <p class="form-control-plaintext form-control-sm fw-bold">{{ auth()->user()->role->Name }}
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            {{-- End Section Biodata Instansi --}}
+
+            {{-- Section Penambahan Katalog Koleksi --}}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header section-header">
+                        <div class="section-number">2</div>
+                        <div class="section-content">
+                            <h5 class="section-title">Penambahan Katalog Koleksi</h5>
+                            <p class="section-subtitle">Total Penambahan Katalog & Koleksi</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Katalog Cetak</label>
+                                <input type="number" name="addition_catalog_print" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Eksemplar Cetak</label>
+                                <input type="number" name="addition_exemplar_print" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Katalog Digital</label>
+                                <input type="number" name="addition_catalog_digital" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Eksemplar Digital</label>
+                                <input type="number" name="addition_exemplar_digital" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{-- End Section Penambahan Katalog Koleksi --}}
+
+            {{-- Section Pemanfaatan Katalog Koleksi --}}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header section-header">
+                        <div class="section-number">3</div>
+                        <div class="section-content">
+                            <h5 class="section-title">Pemanfaatan Katalog Koleksi</h5>
+                            <p class="section-subtitle">Total Pemanfaatan Katalog & Koleksi</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Katalog Cetak</label>
+                                <input type="number" name="utilization_catalog_print" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Eksemplar Cetak</label>
+                                <input type="number" name="utilization_exemplar_print"
+                                    class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Katalog Digital</label>
+                                <input type="number" name="utilization_catalog_digital"
+                                    class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Eksemplar Digital</label>
+                                <input type="number" name="utilization_exemplar_digital"
+                                    class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{-- End Section Pemanfaatan Katalog Koleksi --}}
         </div>
     </div>
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/plugins/wizard.min.js') }}"></script>
-    <script>
-        new Wizard('#basicwizard', {
-            validate: true,
-            progress: true
-        });
-    </script>
 @endpush
