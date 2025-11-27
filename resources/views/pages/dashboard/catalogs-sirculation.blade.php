@@ -19,7 +19,7 @@
                     :total="number_format($summaryLoan->total_judul ?? 0)"
                     :increaseCount="number_format($summaryLoan->increase_judul ?? 0)"
                     :increasePercentage="$summaryLoan->increase_judul_percentage ?? 0"
-                    color="danger"
+                    color="success"
                     :trend="($summaryLoan->increase_judul_percentage ?? 0) > 0 ? 'up' : 'down'"
                 />
             </div>
@@ -44,18 +44,18 @@
         <div class="row g-3">
             <div class="col-6">
                 <x-dashboard.card.summary
-                    title="Total Katalog Digital Dipinjam"
+                    title="Total Pemanfaatan Katalog Digital"
                     :total="number_format($summaryDataLoanDigital->total ?? 0)"
                     :increaseCount="number_format($summaryDataLoanDigital->increase_count ?? 0)"
                     :increasePercentage="$summaryDataLoanDigital->increase_percentage ?? 0"
-                    color="danger"
+                    color="success"
                     :trend="($summaryDataLoanDigital->increase_percentage ?? 0) > 0 ? 'up' : 'down'"
                 />
             </div>
 
             <div class="col-6">
                 <x-dashboard.card.summary
-                    title="Total Eksemplar Digital Dipinjam"
+                    title="Total Pemanfaatan Eksemplar Digital"
                     :total="number_format($summaryDataLoanDigital->total ?? 0)"
                     :increaseCount="number_format($summaryDataLoanDigital->increase_count ?? 0)"
                     :increasePercentage="$summaryDataLoanDigital->increase_percentage ?? 0"
@@ -129,7 +129,7 @@
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Populasi Pemanfaatan Katalog dan Eksemplar Cetak</h5>
             <div class="form-group mb-0">
-                <select class="form-control form-select form-select-sm" id="catcol-cetak-year-select">
+                <select class="form-control form-select form-select-sm" id="population-cetak-year-select">
                     @foreach (array_reverse($year_range) as $year)
                         <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
                             {{ $year }}
@@ -140,7 +140,8 @@
         </div>
         <div class="card">
             <div class="card-body">
-                <div id="catcol-cetak-chart"></div>
+                <div id="manual-return-legend" class="mb-2"></div>
+                <div id="population-catcol-cetak-chart"></div>
             </div>
         </div>
     </div>
@@ -149,20 +150,16 @@
     <script>
         $(document).ready(function() {
 
-            var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-cetak-chart"), {
+            var catalogsCollectionsChart = new ApexCharts(document.querySelector("#population-catcol-cetak-chart"), {
                 chart: { height: 450, type: 'area', toolbar: { show: false } },
                 dataLabels: { enabled: true },
                 colors: [
-                    '#FF4D4F',
-                    '#FF8C00',
-                    '#1890ff', // katalog loan
-                    '#13c2c2', // eksemplar loan
-                    '#52c41a', // katalog return
-                    '#fa8c16', // eksemplar return
+                    window.COLORS.green,
+                    window.COLORS.yellow,
                 ],
                 series: [
-                    { name: 'Katalog Dipinjam', data: [] },
-                    { name: 'Eksemplar Dipinjam', data: [] },
+                    { name: 'Katalog Cetak', data: [] },
+                    { name: 'Eksemplar Cetak', data: [] },
                     // { name: 'Katalog Dikembalikan', data: [] },
                     // { name: 'Eksemplar Dikembalikan', data: [] },
                 ],
@@ -174,28 +171,36 @@
 
 
             function loadCatalogsCollectionsChart() {
-                var year = $('#catcol-cetak-year-select').val();
+                var year = $('#population-cetak-year-select').val();
 
                 $.get('/api/v1/charts/cetak-loan-growth-monthly', { year: year }, function(res) {
                     
                     let totalCatLoan      = res.catalogLoan.reduce((a,b)=>a+b,0);
                     let totalColLoan      = res.collectionLoan.reduce((a,b)=>a+b,0);
-                    // let totalCatReturn    = res.catalogReturn.reduce((a,b)=>a+b,0);
-                    // let totalColReturn    = res.collectionReturn.reduce((a,b)=>a+b,0);
 
                     catalogsCollectionsChart.updateSeries([
-                        { name: 'Katalog Cetak (' + totalCatLoan.toLocaleString() + ')', data: res.catalogLoan },
-                        { name: 'Eksemplar Cetak (' + totalColLoan.toLocaleString() + ')', data: res.collectionLoan },
-                        // { name: 'Katalog Dikembalikan (' + totalCatReturn.toLocaleString() + ')', data: res.catalogReturn },
-                        // { name: 'Eksemplar Dikembalikan (' + totalColReturn.toLocaleString() + ')', data: res.collectionReturn }
+                        { name: 'Katalog Cetak', data: res.catalogLoan },
+                        { name: 'Eksemplar Cetak', data: res.collectionLoan },
                     ]);
+
+                    // Legend manual total dipinjam
+                    $("#manual-return-legend").html(`
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:${window.COLORS.green}"></span>
+                            <span><b>Katalog Cetak</b> (${totalCatLoan.toLocaleString()})</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:${window.COLORS.yellow}"></span>
+                            <span><b>Eksemplar Cetak</b> (${totalColLoan.toLocaleString()})</span>
+                        </div>
+                    `);
                 });
             }
 
 
             loadCatalogsCollectionsChart();
 
-            $('#catcol-cetak-year-select').on('change', function () {
+            $('#population-cetak-year-select').on('change', function () {
                 loadCatalogsCollectionsChart();
             });
 
@@ -207,8 +212,16 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Sebaran Pemanfaatan Katalog dan Eksemplar Cetak</h5>
-            <div class="form-group mb-0">
-                <select class="form-control form-select form-select-sm" id="catcolloc-cetak-month-select">
+            <div class="d-flex align-items-center gap-2">
+                <select class="form-control form-select form-select-sm" id="distribution-cetak-year-select" style="width: 90px;">
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select class="form-control form-select form-select-sm" id="distribution-cetak-month-select">
                     @foreach ($month_range as $key => $month)
                         <option value="{{ $key }}" {{ $key == date('n') ? 'selected' : '' }}>
                             {{ $month }}
@@ -219,7 +232,7 @@
         </div>
         <div class="card">
             <div class="card-body">
-                <div id="catcolloc-cetak-chart"></div>
+                <div id="distribution-catcol-cetak-chart"></div>
             </div>
         </div>
     </div>
@@ -228,19 +241,17 @@
         <script>
             $(document).ready(function() {
                 var catalogsCollectionsByLocChart = new ApexCharts(document.querySelector(
-                    "#catcolloc-cetak-chart"), {
+                    "#distribution-catcol-cetak-chart"), {
                     colors: [
-                        // '#1890ff', // blue
-                        // '#13c2c2', // cyan
-                        '#FF4D4F',
-                        '#FF8C00',
+                        window.COLORS.green,
+                        window.COLORS.yellow,
                     ],
                     series: [{
                         name: 'Katalog Cetak',
-                        data: [30, 40, 25, 50, 49, 21, 70]
+                        // data: [30, 40, 25, 50, 49, 21, 70]
                     }, {
                         name: 'Eksemplar Cetak',
-                        data: [20, 30, 15, 40, 39, 11, 60]
+                        // data: [20, 30, 15, 40, 39, 11, 60]
                     }],
                     chart: {
                         type: 'bar',
@@ -313,14 +324,15 @@
 
                 // Fetch data dari Laravel API 
                 loadCatalogsCollectionsByLocChart();
-                $('#catcolloc-cetak-month-select').on('change', function() {
+                $('#distribution-cetak-year-select, #distribution-cetak-month-select').on('change', function() {
                     loadCatalogsCollectionsByLocChart();
                 });
 
                 function loadCatalogsCollectionsByLocChart() {
-                    var month = $('#catcolloc-cetak-month-select').val();
+                    var year = $('#distribution-cetak-year-select').val();
+                    var month = $('#distribution-cetak-month-select').val();
 
-                    getCatalogsCollectionsByLocData(month, 'cetak').done(function(cetakResponse) {
+                    getCatalogsCollectionsByLocData(year, month, 'cetak').done(function(cetakResponse) {
                         console.log(cetakResponse);
                         var cetakCategories = cetakResponse.map(item => item.Name);
                         var cetakCollectionCounts = cetakResponse.map(item => parseInt(item
@@ -342,11 +354,12 @@
                     });
                 }
 
-                function getCatalogsCollectionsByLocData(month, type = 'cetak') {
+                function getCatalogsCollectionsByLocData(year, month, type = 'cetak') {
                     return $.ajax({
                         url: '/api/v1/charts/loan-catalog-collection-by-location',
                         method: 'GET',
                         data: {
+                            year: year,
                             month: month,
                             type: type,
                         },

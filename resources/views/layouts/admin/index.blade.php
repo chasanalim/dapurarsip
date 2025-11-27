@@ -43,6 +43,28 @@
     <link rel="stylesheet" href="{{ asset('assets/css/dapurarsip.css') }}">
     @vite('resources/css/app.scss')
     @stack('styles')
+    <style>
+        #manual-return-legend {
+            display: flex;
+            gap: 20px; /* jarak antar legend */
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        #manual-return-legend .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        #manual-return-legend .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+    </style>
 </head>
 <!-- [Head] end -->
 
@@ -104,6 +126,10 @@
         </div>
     </footer>
 
+    <script>
+        window.COLORS = @json(config('colors'));
+    </script>
+
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
         integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
     <!-- Required Js -->
@@ -126,6 +152,7 @@
         preset_change("preset-1");
         font_change("Public-Sans");
     </script>
+
 
     @stack('scripts')
 </body>

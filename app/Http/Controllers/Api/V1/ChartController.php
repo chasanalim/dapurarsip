@@ -272,7 +272,6 @@ class ChartController extends Controller
             ->leftJoin('collectionloans AS cl', 'cl.LocationLibrary_id', '=', 'l.ID')
             ->leftJoin('collectionloanitems AS cli', function($join) use ($year, $month) {
                 $join->on('cli.CollectionLoan_id', '=', 'cl.ID')
-                    // ->where('cli.LoanStatus', 'Loan')
                     ->whereYear('cli.LoanDate', $year)
                     ->whereMonth('cli.LoanDate', $month);
             })
@@ -284,8 +283,9 @@ class ChartController extends Controller
                 DB::raw('COUNT(c.ID) AS total_collections')
             )
             ->groupBy('l.ID', 'l.Name')
+            ->havingRaw('COUNT(DISTINCT c.Catalog_id) > 0 OR COUNT(c.ID) > 0') // ⬅ filter hasil kosong
             ->get();
-
+        
         return response()->json($rows);
     }
 }
