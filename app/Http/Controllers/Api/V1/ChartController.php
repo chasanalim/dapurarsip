@@ -18,13 +18,46 @@ class ChartController extends Controller
         ]);
 
         $year = $request->year ?? date('Y');
-        $data = DB::table('catalogs')
-            ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as count')
+
+        // 1️⃣ Ambil jumlah katalog sampai AKHIR tahun sebelumnya
+        $baseTotal = DB::table('catalogs')
+            ->whereYear('CreateDate', '<', $year)
+            ->count();
+
+        // 2️⃣ Ambil data pertambahan per bulan di tahun berjalan
+
+        $monthlyRows = DB::table('catalogs')
+            ->selectRaw('MONTH(CreateDate) AS month_num, DATE_FORMAT(CreateDate, "%b") AS month, COUNT(*) as monthly_count')
             ->whereYear('CreateDate', $year)
-            ->groupByRaw('MONTH(CreateDate)')
+            ->groupBy('month_num', 'month')
             ->get();
 
-        return response()->json($data->pluck('count')->toArray());
+        // 3️⃣ Bangun data kumulatif Jan–Des
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        $totals = [];
+        $growth = [];
+
+        $runningTotal = $baseTotal;
+        $prevTotal = $baseTotal;
+
+        $monthlyMap = $monthlyRows->keyBy('month_num');
+
+        foreach (range(1, 12) as $m) {
+            $monthlyAdd = $monthlyMap[$m]->monthly_count ?? 0;
+            $runningTotal += $monthlyAdd;
+
+            $totals[] = $runningTotal;
+            $growth[] = $monthlyAdd;
+
+            $prevTotal = $runningTotal;
+        }
+
+        return response()->json([
+            'months' => $months,
+            'totals' => $totals,
+            'growth' => $growth
+        ]);
     }
 
     public function collectionGrowthMonthly(Request $request)
@@ -210,7 +243,7 @@ class ChartController extends Controller
         // Jumlah katalog dipinjam
         $catalogLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Loan')
-            ->whereYear($dateColumn, $year)  
+            ->whereYear($dateColumn, $year)
             ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
@@ -270,7 +303,7 @@ class ChartController extends Controller
 
         $rows = DB::table('location_library AS l')
             ->leftJoin('collectionloans AS cl', 'cl.LocationLibrary_id', '=', 'l.ID')
-            ->leftJoin('collectionloanitems AS cli', function($join) use ($year, $month) {
+            ->leftJoin('collectionloanitems AS cli', function ($join) use ($year, $month) {
                 $join->on('cli.CollectionLoan_id', '=', 'cl.ID')
                     ->whereYear('cli.LoanDate', $year)
                     ->whereMonth('cli.LoanDate', $month);
@@ -285,7 +318,7 @@ class ChartController extends Controller
             ->groupBy('l.ID', 'l.Name')
             ->havingRaw('COUNT(DISTINCT c.Catalog_id) > 0 OR COUNT(c.ID) > 0') // ⬅ filter hasil kosong
             ->get();
-        
+
         return response()->json($rows);
     }
 }

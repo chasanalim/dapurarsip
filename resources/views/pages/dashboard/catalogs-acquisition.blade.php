@@ -9,19 +9,19 @@
         <!-- [ sample-page ] start -->
         <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Katalog Cetak" :total="number_format($summary->catalogs->total)" :increaseCount="number_format($summary->catalogs->increase_count)" :increasePercentage="$summary->catalogs->increase_percentage"
-                color="primary" :trend="$summary->catalogs->increase_percentage > 0 ? 'up' : 'down'" />
+                color="success" :trend="$summary->catalogs->increase_percentage > 0 ? 'up' : 'down'" />
         </div>
         <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Eksemplar Cetak" :total="number_format($summary->collections->total)" :increaseCount="number_format($summary->collections->increase_count)" :increasePercentage="$summary->collections->increase_percentage"
-                color="success" :trend="$summary->collections->increase_percentage > 0 ? 'up' : 'down'" />
+                color="warning" :trend="$summary->collections->increase_percentage > 0 ? 'up' : 'down'" />
         </div>
         <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Katalog Digital" :total="number_format(14302)" :increaseCount="number_format(1250)" :increasePercentage="8.5"
-                color="primary" :trend="'up'" />
+                color="success" :trend="'up'" />
         </div>
         <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Eksemplar Digital" :total="number_format(18233)" :increaseCount="number_format(4200)"
-                :increasePercentage="13.5" color="success" :trend="'up'" />
+                :increasePercentage="13.5" color="warning" :trend="'up'" />
         </div>
 
         <div class="col-md-12 col-xl-6">
@@ -59,8 +59,8 @@
                             enabled: true
                         },
                         colors: [
-                            '#1890ff', // blue
-                            '#13c2c2', // cyan
+                            window.COLORS.green,
+                            window.COLORS.yellow,
                         ],
                         series: [{
                             name: 'Katalog Cetak',
@@ -154,8 +154,8 @@
                     var catalogsCollectionsByLocChart = new ApexCharts(document.querySelector(
                         "#catcolloc-cetak-chart"), {
                         colors: [
-                            '#1890ff', // blue
-                            '#13c2c2', // cyan
+                            window.COLORS.green,
+                            window.COLORS.yellow,
                         ],
                         series: [{
                             name: 'Katalog Cetak',
@@ -279,6 +279,196 @@
 
         <div class="col-md-12 col-xl-6">
             <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0">Sebaran Katalog dan Eksemplar Cetak</h5>
+                <div class="form-group mb-0">
+                    <select class="form-control form-select form-select-sm" id="catcolloc-cetak-month-select">
+                        @foreach ($month_range as $key => $month)
+                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
+                                {{ $month }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div id="catalogs-monthly-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        @push('scripts')
+            <script>
+                $(document).ready(function() {
+
+                    var catalogsMonthlyChart = new ApexCharts(
+                        document.querySelector("#catalogs-monthly-chart"), {
+                            chart: {
+                                height: 450,
+                                type: 'bar',
+                                toolbar: {
+                                    show: false
+                                },
+                                animations: {
+                                    enabled: true,
+                                    easing: 'easeinout',
+                                    speed: 800
+                                }
+                            },
+
+                            colors: [
+                                window.COLORS.green, // Total
+                                window.COLORS.yellow // Growth
+                            ],
+
+                            series: [{
+                                    name: 'Total Katalog',
+                                    type: 'area',
+                                    data: []
+                                },
+                                {
+                                    name: 'Growth (%)',
+                                    type: 'line',
+                                    data: []
+                                }
+                            ],
+
+                            stroke: {
+                                curve: 'smooth',
+                                width: [3, 4]
+                            },
+
+                            fill: {
+                                type: ['gradient', 'solid'],
+                                gradient: {
+                                    shadeIntensity: 0.4,
+                                    opacityFrom: 0.45,
+                                    opacityTo: 0.05,
+                                    stops: [0, 90, 100]
+                                }
+                            },
+
+                            markers: {
+                                size: [0, 6],
+                                strokeWidth: 3,
+                                strokeOpacity: 1,
+                                hover: {
+                                    size: 8
+                                }
+                            },
+
+                            dataLabels: {
+                                enabled: true,
+                                enabledOnSeries: [1], // 🔥 hanya growth
+                                formatter: function(val) {
+                                    return val + '%';
+                                },
+                                style: {
+                                    fontSize: '11px',
+                                    colors: ['#000']
+                                },
+                                background: {
+                                    enabled: true,
+                                    borderRadius: 4
+                                }
+                            },
+
+                            xaxis: {
+                                categories: [
+                                    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+                                ]
+                            },
+
+                            yaxis: [{
+                                    title: {
+                                        text: 'Total Katalog'
+                                    },
+                                    labels: {
+                                        formatter: val => val.toLocaleString()
+                                    }
+                                },
+                                {
+                                    opposite: true,
+                                    title: {
+                                        text: 'Growth (%)'
+                                    },
+                                    labels: {
+                                        formatter: val => `${val}%`
+                                    }
+                                }
+                            ],
+
+                            grid: {
+                                borderColor: '#eee',
+                                strokeDashArray: 3
+                            },
+
+                            tooltip: {
+                                shared: true,
+                                intersect: false,
+                                y: {
+                                    formatter: function(value, {
+                                        seriesIndex
+                                    }) {
+                                        if (seriesIndex === 1) {
+                                            return value + '%';
+                                        }
+                                        return value.toLocaleString();
+                                    }
+                                }
+                            },
+
+                            legend: {
+                                position: 'bottom',
+                                markers: {
+                                    radius: 12
+                                }
+                            }
+                        }
+                    );
+
+                    catalogsMonthlyChart.render();
+
+                    loadCatalogsMonthlyChart();
+
+                    $('#catcol-cetak-year-select').on('change', function() {
+                        loadCatalogsMonthlyChart();
+                    });
+
+                    function loadCatalogsMonthlyChart() {
+                        var year = $('#catcol-cetak-year-select').val();
+
+                        getCatalogsMonthlyData(year).done(function(response) {
+                            catalogsMonthlyChart.updateSeries([{
+                                    name: 'Total Katalog',
+                                    type: 'bar',
+                                    data: response.totals
+                                },
+                                {
+                                    name: 'Growth (%)',
+                                    type: 'line',
+                                    data: response.growth
+                                }
+                            ]);
+                        });
+                    }
+
+                    function getCatalogsMonthlyData(year) {
+                        return $.ajax({
+                            url: '/api/v1/charts/catalog-growth-monthly',
+                            method: 'GET',
+                            data: {
+                                year
+                            }
+                        });
+                    }
+                });
+            </script>
+        @endpush
+
+        <div class="col-md-12 col-xl-6">
+            <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="mb-0">Populasi Katalog dan Eksemplar Digital</h5>
                 <div class="form-group mb-0">
                     <select class="form-control form-select form-select-sm" id="catcol-digital-year-select">
@@ -312,8 +502,8 @@
                             enabled: true
                         },
                         colors: [
-                            '#52c41a', // green
-                            '#faad14' // yellow/gold
+                            window.COLORS.green,
+                            window.COLORS.yellow,
                         ],
                         series: [{
                                 name: 'Katalog Digital',
@@ -358,12 +548,11 @@
                             var totalCollectionsDigital = digitalCollectionCounts.reduce((a, b) => a + b, 0);
 
                             catalogsCollectionsChart.updateSeries([{
-                                    name: 'Katalog Digital (' + totalCatalogsDigital.toLocaleString() + ')',
+                                    name: 'Katalog Digital',
                                     data: digitalCatalogCounts
                                 },
                                 {
-                                    name: 'Eksemplar Digital (' + totalCollectionsDigital.toLocaleString() +
-                                        ')',
+                                    name: 'Eksemplar Digital',
                                     data: digitalCollectionCounts
                                 }
                             ]);
