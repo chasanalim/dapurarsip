@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\SurveyController;
 use Illuminate\Support\Facades\Route;
 
 // ROUTE LOGIN + REGISTER (guest) dan logout (auth)
@@ -31,6 +32,7 @@ Route::middleware('guard')->group(function () {
     });
     
     Route::prefix('survey')->name('survey.')->group(function () {
+        Route::resource('/', SurveyController::class);
         Route::resource('/forms', FormController::class);
     });
 });

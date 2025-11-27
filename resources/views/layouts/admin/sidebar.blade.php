@@ -18,7 +18,7 @@
                 <x-admin.sidebar-link-caption label="Survei" />
 
                 <x-admin.sidebar-link :label="'Survei'" :icon="'ti ti-message'" :route="''" :childs="[
-                    ['label' => 'Daftar', 'route' => '#'],
+                    ['label' => 'Daftar', 'route' => route('survey.index')],
                     ['label' => 'Form', 'route' => route('survey.forms.index')],
                 ]" />
                 

@@ -10,8 +10,9 @@ class Form extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'id',
         'name',
-        'view_path',
+        'path',
         'description',
         'is_active',
     ];

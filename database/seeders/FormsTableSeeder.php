@@ -15,8 +15,8 @@ class FormsTableSeeder extends Seeder
     {
         Form::create([
             'name'        => 'Survei Perpustakaan Kota Kediri',
-            'path'        => 'survei-perpustakaan-kediri',
-            'description' => 'Form survei untuk pendataan koleksi, kegiatan, dan pemustaka perpustakaan.',
+            'path'        => 'periodic',
+            'description' => 'Form survei untuk pendataan koleksi, pemanfaatan, dan pemustakaan perpustakaan di Kota Kediri.',
             'is_active'   => 1,
         ]);
     }
