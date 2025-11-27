@@ -103,12 +103,11 @@
                             var totalCollectionsCetak = cetakCollectionCounts.reduce((a, b) => a + b, 0);
 
                             catalogsCollectionsChart.updateSeries([{
-                                    name: 'Katalog Cetak (' + totalCatalogsCetak.toLocaleString() + ')',
+                                    name: 'Katalog Cetak',
                                     data: cetakCatalogCounts
                                 },
                                 {
-                                    name: 'Eksemplar Cetak (' + totalCollectionsCetak.toLocaleString() +
-                                        ')',
+                                    name: 'Eksemplar Cetak',
                                     data: cetakCollectionCounts
                                 }
                             ]);
