@@ -29,6 +29,9 @@ Route::middleware('guard')->group(function () {
     
         Route::get('/catalogs-sirculation', [DashboardController::class, 'catalogsCirculation'])
             ->name('catalogs-sirculation');
+        
+        Route::get('/guest-book', [DashboardController::class, 'guestBook'])
+            ->name('guest-book');
     });
     
     Route::prefix('survey')->name('survey.')->group(function () {

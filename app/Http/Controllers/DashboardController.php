@@ -59,4 +59,9 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function guestBook()
+    {
+        return view('pages.dashboard.guest-book');
+    }
+
 }

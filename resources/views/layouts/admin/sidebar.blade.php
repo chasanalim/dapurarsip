@@ -13,6 +13,7 @@
                 <x-admin.sidebar-link :label="'Dashboard'" :icon="'ti ti-dashboard'" :childs="[
                     ['label' => 'Katalog Akuisisi', 'route' => route('dashboard.catalogs-acquisition')],
                     ['label' => 'Katalog Sirkulasi', 'route' => route('dashboard.catalogs-sirculation')],
+                    ['label' => 'Statistik Pengunjung', 'route' => route('dashboard.guest-book')],
                 ]" />
 
                 <x-admin.sidebar-link-caption label="Survei" />
