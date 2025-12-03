@@ -18,13 +18,20 @@ class ChartController extends Controller
         ]);
 
         $year = $request->year ?? date('Y');
+        $type = $request->type ?? 'cetak';
 
-        // 1️⃣ Ambil jumlah katalog sampai AKHIR tahun sebelumnya
+        if ($type === 'digital') {
+            return response()->json([
+                'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                'totals' => [12500, 13250, 14100, 14950, 15800, 16650, 17600, 18650, 19500, 20400, 21250, 22100],
+                'growth' => [750, 750, 850, 850, 850, 850, 950, 1050, 850, 900, 850, 850],
+                'allTotal' => 22100
+            ]);
+        }
+
         $baseTotal = DB::table('catalogs')
             ->whereYear('CreateDate', '<', $year)
             ->count();
-
-        // 2️⃣ Ambil data pertambahan per bulan di tahun berjalan
 
         $monthlyRows = DB::table('catalogs')
             ->selectRaw('MONTH(CreateDate) AS month_num, DATE_FORMAT(CreateDate, "%b") AS month, COUNT(*) as monthly_count')
@@ -32,15 +39,9 @@ class ChartController extends Controller
             ->groupBy('month_num', 'month')
             ->get();
 
-        // 3️⃣ Bangun data kumulatif Jan–Des
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-        $totals = [];
-        $growth = [];
-
+        $totals = $growth = [];
         $runningTotal = $baseTotal;
-        $prevTotal = $baseTotal;
-
         $monthlyMap = $monthlyRows->keyBy('month_num');
 
         foreach (range(1, 12) as $m) {
@@ -49,14 +50,13 @@ class ChartController extends Controller
 
             $totals[] = $runningTotal;
             $growth[] = $monthlyAdd;
-
-            $prevTotal = $runningTotal;
         }
 
         return response()->json([
             'months' => $months,
             'totals' => $totals,
-            'growth' => $growth
+            'growth' => $growth,
+            'allTotal' => $runningTotal
         ]);
     }
 
@@ -67,67 +67,46 @@ class ChartController extends Controller
         ]);
 
         $year = $request->year ?? date('Y');
-        $data = DB::table('collections')
-            ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as count')
-            ->whereYear('CreateDate', $year)
-            ->groupByRaw('MONTH(CreateDate)')
-            ->get();
-
-        return response()->json($data->pluck('count')->toArray());
-    }
-
-    public function catalogsCollectionsGrowthMonthly(Request $request)
-    {
-        $request->validate([
-            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
-        ]);
-
-        $year = $request->year ?? date('Y');
         $type = $request->type ?? 'cetak';
 
-        switch ($type) {
-            case 'digital':
-                return response()->json([
-                    'months' => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-                    'catalogCounts' => [23, 45, 12, 67, 34, 89, 90, 34, 23, 56, 78, 12],
-                    'collectionCounts' => [42, 64, 23, 78, 45, 92, 88, 45, 34, 67, 89, 23],
-                ]);
-
-                break;
-            case 'cetak':
-                $catalogs = DB::table('catalogs')
-                    ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
-                    ->whereYear('CreateDate', $year)
-                    ->groupBy('month')
-                    ->pluck('total', 'month');
-
-                $collections = DB::table('collections')
-                    ->selectRaw('MONTH(CreateDate) as month, COUNT(*) as total')
-                    ->whereYear('CreateDate', $year)
-                    ->groupBy('month')
-                    ->pluck('total', 'month');
-
-                // Normalisasi: bulan 1–12 pasti ada, jika kosong → 0
-                $data = collect(range(1, 12))->map(function ($month) use ($catalogs, $collections) {
-                    return [
-                        'month' => $month,
-                        'countCatalogs' => $catalogs[$month] ?? 0,
-                        'countCollections' => $collections[$month] ?? 0
-                    ];
-                });
-
-                return response()->json([
-                    'months' => $data->pluck('month'),
-                    'catalogCounts' => $data->pluck('countCatalogs'),
-                    'collectionCounts' => $data->pluck('countCollections'),
-                ]);
-
-                break;
-            default:
-                abort(400, 'Invalid type parameter');
-
-                break;
+        if ($type === 'digital') {
+            return response()->json([
+                'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                'totals' => [85000, 87200, 89500, 91800, 94000, 96300, 98800, 101500, 103800, 106200, 108500, 110800],
+                'growth' => [2200, 2200, 2300, 2300, 2200, 2300, 2500, 2700, 2300, 2400, 2300, 2300],
+                'allTotal' => 110800
+            ]);
         }
+
+        $baseTotal = DB::table('collections')
+            ->whereYear('CreateDate', '<', $year)
+            ->count();
+
+        $monthlyRows = DB::table('collections')
+            ->selectRaw('MONTH(CreateDate) AS month_num, DATE_FORMAT(CreateDate, "%b") AS month, COUNT(*) as monthly_count')
+            ->whereYear('CreateDate', $year)
+            ->groupBy('month_num', 'month')
+            ->get();
+
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $totals = $growth = [];
+        $runningTotal = $baseTotal;
+        $monthlyMap = $monthlyRows->keyBy('month_num');
+
+        foreach (range(1, 12) as $m) {
+            $monthlyAdd = $monthlyMap[$m]->monthly_count ?? 0;
+            $runningTotal += $monthlyAdd;
+
+            $totals[] = $runningTotal;
+            $growth[] = $monthlyAdd;
+        }
+
+        return response()->json([
+            'months' => $months,
+            'totals' => $totals,
+            'growth' => $growth,
+            'allTotal' => $runningTotal
+        ]);
     }
 
     public function catalogCollectionByLocation(Request $request)
