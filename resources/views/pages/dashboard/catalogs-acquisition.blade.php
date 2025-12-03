@@ -24,146 +24,93 @@
                 :increasePercentage="13.5" color="warning" :trend="'up'" />
         </div>
 
-        <div class="col-md-12 col-xl-6">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="mb-0">Populasi Katalog dan Eksemplar Cetak</h5>
-                <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="catcol-cetak-year-select">
-                        @foreach (array_reverse($year_range) as $year)
-                            <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                                {{ $year }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <div id="catcol-cetak-chart"></div>
-                </div>
-            </div>
-        </div>
 
         @push('scripts')
             <script>
-                $(document).ready(function() {
-                    // Declare chart variable globally in this scope
-                    var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-cetak-chart"), {
+                const chartGrowthOptions = (options = {}) => {
+                    return {
                         chart: {
                             height: 450,
                             type: 'area',
                             toolbar: {
                                 show: false
+                            },
+                            animations: {
+                                easing: 'easeinout',
+                                speed: 800
                             }
                         },
-                        dataLabels: {
-                            enabled: true
-                        },
-                        colors: [
-                            window.COLORS.green,
-                            window.COLORS.yellow,
-                        ],
-                        series: [{
-                            name: 'Katalog Cetak',
-                            data: []
-                        }, {
-                            name: 'Eksemplar Cetak',
-                            data: []
-                        }, ],
+
                         stroke: {
                             curve: 'smooth',
-                            width: 2
+                            width: [3, 4]
                         },
+
+                        fill: {
+                            type: ['gradient', 'solid'],
+                            gradient: {
+                                shadeIntensity: 0.35,
+                                opacityFrom: 0.45,
+                                opacityTo: 0.1,
+                                stops: [0, 90, 100]
+                            }
+                        },
+
+                        markers: {
+                            size: [0, 6],
+                            strokeWidth: 3,
+                            hover: {
+                                size: 8
+                            }
+                        },
+
+                        dataLabels: {
+                            enabled: true,
+                            enabledOnSeries: [1], // ✅ hanya growth
+                            formatter: val => `${val}`,
+                            background: {
+                                enabled: true,
+                                borderRadius: 4
+                            }
+                        },
+
                         xaxis: {
-                            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct',
-                                'Nov', 'Dec'
+                            categories: [
+                                'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
                             ]
                         },
-                    });
 
-                    catalogsCollectionsChart.render();
+                        grid: {
+                            strokeDashArray: 4
+                        },
 
-                    // Load initial data
-                    loadCatalogsCollectionsChart();
+                        tooltip: {
+                            shared: true,
+                            intersect: false,
+                            y: {
+                                formatter: (value, {
+                                        seriesIndex
+                                    }) =>
+                                    seriesIndex === 1 ?
+                                    `${value}` : value.toLocaleString()
+                            }
+                        },
 
-                    // Handle year change
-                    $('#catcol-cetak-year-select').on('change', function() {
-                        loadCatalogsCollectionsChart();
-                    });
+                        legend: {
+                            position: 'bottom'
+                        },
 
-                    function loadCatalogsCollectionsChart() {
-                        var year = $('#catcol-cetak-year-select').val();
-
-                        getCatalogsCollectionsData(year, 'cetak').done(function(cetakResponse) {
-                            var {
-                                catalogCounts: cetakCatalogCounts,
-                                collectionCounts: cetakCollectionCounts
-                            } = cetakResponse;
-
-                            var totalCatalogsCetak = cetakCatalogCounts.reduce((a, b) => a + b, 0);
-                            var totalCollectionsCetak = cetakCollectionCounts.reduce((a, b) => a + b, 0);
-
-                            catalogsCollectionsChart.updateSeries([{
-                                    name: 'Katalog Cetak',
-                                    data: cetakCatalogCounts
-                                },
-                                {
-                                    name: 'Eksemplar Cetak',
-                                    data: cetakCollectionCounts
-                                }
-                            ]);
-                        });
+                        ...options,
                     }
+                }
 
-                    function getCatalogsCollectionsData(year, type = 'cetak') {
-                        return $.ajax({
-                            url: '/api/v1/charts/catalogs-collections-growth-monthly',
-                            method: 'GET',
-                            data: {
-                                year: year,
-                                type: type,
-                            },
-                        });
-                    }
-                });
-            </script>
-        @endpush
-
-        <div class="col-md-12 col-xl-6">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="mb-0">Sebaran Katalog dan Eksemplar Cetak</h5>
-                <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="catcolloc-cetak-month-select">
-                        @foreach ($month_range as $key => $month)
-                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
-                                {{ $month }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <div id="catcolloc-cetak-chart"></div>
-                </div>
-            </div>
-        </div>
-
-        @push('scripts')
-            <script>
-                $(document).ready(function() {
-                    var catalogsCollectionsByLocChart = new ApexCharts(document.querySelector(
-                        "#catcolloc-cetak-chart"), {
+                const chartLocationOptions = (options = {}) => {
+                    return {
                         colors: [
                             window.COLORS.green,
                             window.COLORS.yellow,
                         ],
-                        series: [{
-                            name: 'Katalog Cetak',
-                            data: [30, 40, 25, 50, 49, 21, 70]
-                        }, {
-                            name: 'Eksemplar Cetak',
-                            data: [20, 30, 15, 40, 39, 11, 60]
-                        }],
                         chart: {
                             type: 'bar',
                             height: 450,
@@ -230,17 +177,194 @@
                             type: 'solid',
                             opacity: 0.5
                         },
-                    });
-                    catalogsCollectionsByLocChart.render();
+                        ...options,
+                    }
+                }
+            </script>
+        @endpush
 
-                    // Fetch data dari Laravel API 
-                    loadCatalogsCollectionsByLocChart();
-                    $('#catcolloc-cetak-month-select').on('change', function() {
-                        loadCatalogsCollectionsByLocChart();
-                    });
+        <div class="col-md-12 col-xl-6">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0">Populasi Katalog Cetak</h5>
+                <div class="form-group mb-0">
+                    <select class="form-control form-select form-select-sm" id="type-chart-select">
+                        <option value="0" selected>Katalog</option>
+                        <option value="1">Eksemplar</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div id="monthly-growth-cetak-legend" class="chart-legend mb-2"></div>
+                    <div id="monthly-growth-cetak-chart"></div>
+                </div>
+            </div>
+        </div>
 
-                    function loadCatalogsCollectionsByLocChart() {
-                        var month = $('#catcolloc-cetak-month-select').val();
+        @push('scripts')
+            <script>
+                $(document).ready(function() {
+                    let monthlyGrowthCetakChart = new ApexCharts(
+                        document.querySelector("#monthly-growth-cetak-chart"), chartGrowthOptions({
+                            colors: [
+                                window.COLORS.green,
+                                window.COLORS.yellow,
+                            ],
+                            series: [{
+                                    name: 'Total Katalog',
+                                    type: 'area',
+                                    data: []
+                                },
+                                {
+                                    name: 'Growth Katalog',
+                                    type: 'line',
+                                    data: []
+                                },
+                            ],
+                            yaxis: [{
+                                    title: {
+                                        text: 'Total Katalog'
+                                    },
+                                    labels: {
+                                        formatter: v => v.toLocaleString()
+                                    },
+                                    min: 0,
+                                    max: 1000,
+                                    tickAmount: 5,
+                                },
+                                {
+                                    opposite: true,
+                                    title: {
+                                        text: 'Growth'
+                                    },
+                                    labels: {
+                                        formatter: v => `${v}`
+                                    },
+                                    min: 0,
+                                    max: 100,
+                                    tickAmount: 5,
+                                }
+                            ]
+                        })
+                    );
+
+                    monthlyGrowthCetakChart.render();
+
+                    const typeText = ['Katalog', 'Eksemplar'];
+                    const typeUrl = ['catalog-growth-monthly', 'collection-growth-monthly'];
+
+
+                    loadMonthlyGrowthCetakChart();
+                    $('#type-chart-select').on('change', loadMonthlyGrowthCetakChart);
+
+                    function loadMonthlyGrowthCetakChart() {
+                        const type = $('#type-chart-select').val();
+
+                        $.ajax({
+                            url: `/api/v1/charts/${typeUrl[type]}`,
+                            method: 'GET',
+                        }).done(function(response) {
+                            const totals = response.totals;
+                            const growth = response.growth;
+                            const allTotal = response.allTotal;
+
+                            // ✅ update series
+                            monthlyGrowthCetakChart.updateSeries([{
+                                    name: `Total ${typeText[type]}`,
+                                    type: 'area',
+                                    data: totals
+                                },
+                                {
+                                    name: `Growth ${typeText[type]}`,
+                                    type: 'line',
+                                    data: growth
+                                },
+                            ]);
+
+                            let maxGrowth = Math.max(...growth);
+                            let yMaxGrowth = Math.ceil(maxGrowth * 1.5);
+
+                            let minTotal = Math.floor(Math.min(...totals) / 100) * 95;
+                            let maxTotal = Math.ceil(Math.max(...totals) / 100) * 100;
+                            // ✅ update normalization axis
+                            monthlyGrowthCetakChart.updateOptions({
+                                yaxis: [{
+                                        title: {
+                                            text: `Total ${typeText[type]}`
+                                        },
+                                        labels: {
+                                            formatter: v => v.toLocaleString()
+                                        },
+                                        min: minTotal,
+                                        max: maxTotal,
+                                        tickAmount: 5,
+                                    },
+                                    {
+                                        opposite: true,
+                                        title: {
+                                            text: 'Growth'
+                                        },
+                                        labels: {
+                                            formatter: v => `${v}`
+                                        },
+                                        min: 0,
+                                        max: yMaxGrowth,
+                                        tickAmount: 5,
+                                    }
+                                ]
+                            });
+
+                            $("#monthly-growth-cetak-legend").html(`
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:${window.COLORS.green}"></span>
+                                    <span><b>${typeText[type]} Cetak</b> (${allTotal.toLocaleString()})</span>
+                                </div>`);
+                        });
+                    }
+                });
+            </script>
+        @endpush
+
+        <div class="col-md-12 col-xl-6">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0">Sebaran Katalog dan Eksemplar Cetak</h5>
+                <div class="form-group mb-0">
+                    <select class="form-control form-select form-select-sm" id="location-cetak-month-select">
+                        @foreach ($month_range as $key => $month)
+                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
+                                {{ $month }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div id="location-cetak-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        @push('scripts')
+            <script>
+                $(document).ready(function() {
+
+                    var locationCetakChart = new ApexCharts(document.querySelector(
+                        "#location-cetak-chart"), chartLocationOptions({
+                        series: [{
+                            name: 'Katalog Cetak',
+                            data: []
+                        }, {
+                            name: 'Eksemplar Cetak',
+                            data: []
+                        }],
+                    }));
+                    locationCetakChart.render();
+                    loadLocationCetakChart();
+                    $('#location-cetak-month-select').on('change', loadLocationCetakChart)
+
+                    function loadLocationCetakChart() {
+                        var month = $('#location-cetak-month-select').val();
 
                         getCatalogsCollectionsByLocData(month, 'cetak').done(function(cetakResponse) {
                             var cetakCategories = cetakResponse.map(item => item.Name);
@@ -248,7 +372,7 @@
                                 .total_collections));
                             var cetakCatalogCounts = cetakResponse.map(item => parseInt(item.total_catalogs));
 
-                            catalogsCollectionsByLocChart.updateOptions({
+                            locationCetakChart.updateOptions({
                                 series: [{
                                     name: 'Katalog Cetak',
                                     data: cetakCatalogCounts
@@ -279,20 +403,18 @@
 
         <div class="col-md-12 col-xl-6">
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="mb-0">Sebaran Katalog dan Eksemplar Cetak</h5>
+                <h5 class="mb-0">Populasi Katalog Digital</h5>
                 <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="catcolloc-cetak-month-select">
-                        @foreach ($month_range as $key => $month)
-                            <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
-                                {{ $month }}
-                            </option>
-                        @endforeach
+                    <select class="form-control form-select form-select-sm" id="type-digital-chart-select">
+                        <option value="0" selected>Katalog</option>
+                        <option value="1">Eksemplar</option>
                     </select>
                 </div>
             </div>
             <div class="card">
                 <div class="card-body">
-                    <div id="catalogs-monthly-chart"></div>
+                    <div id="monthly-growth-digital-legend" class="chart-legend mb-2"></div>
+                    <div id="monthly-growth-digital-chart"></div>
                 </div>
             </div>
         </div>
@@ -300,273 +422,127 @@
         @push('scripts')
             <script>
                 $(document).ready(function() {
-
-                    var catalogsMonthlyChart = new ApexCharts(
-                        document.querySelector("#catalogs-monthly-chart"), {
-                            chart: {
-                                height: 450,
-                                type: 'bar',
-                                toolbar: {
-                                    show: false
-                                },
-                                animations: {
-                                    enabled: true,
-                                    easing: 'easeinout',
-                                    speed: 800
-                                }
-                            },
-
+                    let monthlyGrowthDigitalChart = new ApexCharts(
+                        document.querySelector("#monthly-growth-digital-chart"), chartGrowthOptions({
                             colors: [
-                                window.COLORS.green, // Total
-                                window.COLORS.yellow // Growth
+                                window.COLORS.green,
+                                window.COLORS.yellow,
                             ],
-
                             series: [{
                                     name: 'Total Katalog',
                                     type: 'area',
                                     data: []
                                 },
                                 {
-                                    name: 'Growth (%)',
+                                    name: 'Growth Katalog',
                                     type: 'line',
                                     data: []
-                                }
+                                },
                             ],
-
-                            stroke: {
-                                curve: 'smooth',
-                                width: [3, 4]
-                            },
-
-                            fill: {
-                                type: ['gradient', 'solid'],
-                                gradient: {
-                                    shadeIntensity: 0.4,
-                                    opacityFrom: 0.45,
-                                    opacityTo: 0.05,
-                                    stops: [0, 90, 100]
-                                }
-                            },
-
-                            markers: {
-                                size: [0, 6],
-                                strokeWidth: 3,
-                                strokeOpacity: 1,
-                                hover: {
-                                    size: 8
-                                }
-                            },
-
-                            dataLabels: {
-                                enabled: true,
-                                enabledOnSeries: [1], // 🔥 hanya growth
-                                formatter: function(val) {
-                                    return val + '%';
-                                },
-                                style: {
-                                    fontSize: '11px',
-                                    colors: ['#000']
-                                },
-                                background: {
-                                    enabled: true,
-                                    borderRadius: 4
-                                }
-                            },
-
-                            xaxis: {
-                                categories: [
-                                    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-                                ]
-                            },
-
                             yaxis: [{
                                     title: {
                                         text: 'Total Katalog'
                                     },
                                     labels: {
-                                        formatter: val => val.toLocaleString()
-                                    }
+                                        formatter: v => v.toLocaleString()
+                                    },
+                                    min: 0,
+                                    max: 1000,
+                                    tickAmount: 5,
                                 },
                                 {
                                     opposite: true,
                                     title: {
-                                        text: 'Growth (%)'
+                                        text: 'Growth'
                                     },
                                     labels: {
-                                        formatter: val => `${val}%`
-                                    }
+                                        formatter: v => `${v}`
+                                    },
+                                    min: 0,
+                                    max: 100,
+                                    tickAmount: 5,
                                 }
-                            ],
-
-                            grid: {
-                                borderColor: '#eee',
-                                strokeDashArray: 3
-                            },
-
-                            tooltip: {
-                                shared: true,
-                                intersect: false,
-                                y: {
-                                    formatter: function(value, {
-                                        seriesIndex
-                                    }) {
-                                        if (seriesIndex === 1) {
-                                            return value + '%';
-                                        }
-                                        return value.toLocaleString();
-                                    }
-                                }
-                            },
-
-                            legend: {
-                                position: 'bottom',
-                                markers: {
-                                    radius: 12
-                                }
-                            }
-                        }
+                            ]
+                        })
                     );
 
-                    catalogsMonthlyChart.render();
+                    monthlyGrowthDigitalChart.render();
 
-                    loadCatalogsMonthlyChart();
+                    const typeText = ['Katalog', 'Eksemplar'];
+                    const typeUrl = ['catalog-growth-monthly', 'collection-growth-monthly'];
 
-                    $('#catcol-cetak-year-select').on('change', function() {
-                        loadCatalogsMonthlyChart();
-                    });
 
-                    function loadCatalogsMonthlyChart() {
-                        var year = $('#catcol-cetak-year-select').val();
+                    loadMonthlyGrowthDigitalChart();
+                    $('#type-digital-chart-select').on('change', loadMonthlyGrowthDigitalChart);
 
-                        getCatalogsMonthlyData(year).done(function(response) {
-                            catalogsMonthlyChart.updateSeries([{
-                                    name: 'Total Katalog',
-                                    type: 'bar',
-                                    data: response.totals
+                    function loadMonthlyGrowthDigitalChart() {
+                        const type = $('#type-digital-chart-select').val();
+
+                        $.ajax({
+                            url: `/api/v1/charts/${typeUrl[type]}`,
+                            data: {
+                                type: 'digital'
+                            },
+                            method: 'GET',
+                        }).done(function(response) {
+                            const totals = response.totals;
+                            const growth = response.growth;
+                            const allTotal = response.allTotal;
+
+                            // ✅ update series
+                            monthlyGrowthDigitalChart.updateSeries([{
+                                    name: `Total ${typeText[type]}`,
+                                    type: 'area',
+                                    data: totals
                                 },
                                 {
-                                    name: 'Growth (%)',
+                                    name: `Growth ${typeText[type]}`,
                                     type: 'line',
-                                    data: response.growth
-                                }
-                            ]);
-                        });
-                    }
-
-                    function getCatalogsMonthlyData(year) {
-                        return $.ajax({
-                            url: '/api/v1/charts/catalog-growth-monthly',
-                            method: 'GET',
-                            data: {
-                                year
-                            }
-                        });
-                    }
-                });
-            </script>
-        @endpush
-
-        <div class="col-md-12 col-xl-6">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="mb-0">Populasi Katalog dan Eksemplar Digital</h5>
-                <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="catcol-digital-year-select">
-                        @foreach (array_reverse($year_range) as $year)
-                            <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                                {{ $year }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <div id="catcol-digital-chart"></div>
-                </div>
-            </div>
-        </div>
-
-        @push('scripts')
-            <script>
-                $(document).ready(function() {
-                    // Declare chart variable globally in this scope
-                    var catalogsCollectionsChart = new ApexCharts(document.querySelector("#catcol-digital-chart"), {
-                        chart: {
-                            height: 450,
-                            type: 'area',
-                            toolbar: {
-                                show: false
-                            }
-                        },
-                        dataLabels: {
-                            enabled: true
-                        },
-                        colors: [
-                            window.COLORS.green,
-                            window.COLORS.yellow,
-                        ],
-                        series: [{
-                                name: 'Katalog Digital',
-                                data: []
-                            },
-                            {
-                                name: 'Eksemplar Digital',
-                                data: []
-                            },
-                        ],
-                        stroke: {
-                            curve: 'smooth',
-                            width: 2
-                        },
-                        xaxis: {
-                            categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct',
-                                'Nov', 'Dec'
-                            ]
-                        },
-                    });
-
-                    catalogsCollectionsChart.render();
-
-                    // Load initial data
-                    loadCatalogsCollectionsChart();
-
-                    // Handle year change
-                    $('#catcol-digital-year-select').on('change', function() {
-                        loadCatalogsCollectionsChart();
-                    });
-
-                    function loadCatalogsCollectionsChart() {
-                        var year = $('#catcol-digital-year-select').val();
-
-                        getCatalogsCollectionsData(year, 'digital').done(function(digitalResponse) {
-                            var {
-                                catalogCounts: digitalCatalogCounts,
-                                collectionCounts: digitalCollectionCounts
-                            } = digitalResponse;
-
-                            var totalCatalogsDigital = digitalCatalogCounts.reduce((a, b) => a + b, 0);
-                            var totalCollectionsDigital = digitalCollectionCounts.reduce((a, b) => a + b, 0);
-
-                            catalogsCollectionsChart.updateSeries([{
-                                    name: 'Katalog Digital',
-                                    data: digitalCatalogCounts
+                                    data: growth
                                 },
-                                {
-                                    name: 'Eksemplar Digital',
-                                    data: digitalCollectionCounts
-                                }
                             ]);
-                        });
-                    }
 
-                    function getCatalogsCollectionsData(year, type = 'cetak') {
-                        return $.ajax({
-                            url: '/api/v1/charts/catalogs-collections-growth-monthly',
-                            method: 'GET',
-                            data: {
-                                year: year,
-                                type: type,
-                            },
+                            let maxGrowth = Math.max(...growth);
+                            let yMaxGrowth = Math.ceil(maxGrowth * 1.5);
+
+                            let minTotal = Math.floor(Math.min(...totals) / 100) * 70;
+                            let maxTotal = Math.ceil(Math.max(...totals) / 100) * 100;
+
+                            let minGrowth = Math.floor(Math.min(...growth) / 100) * 80;
+
+                            // ✅ update normalization axis
+                            monthlyGrowthDigitalChart.updateOptions({
+                                yaxis: [{
+                                        title: {
+                                            text: `Total ${typeText[type]}`
+                                        },
+                                        labels: {
+                                            formatter: v => v.toLocaleString()
+                                        },
+                                        min: minTotal,
+                                        max: maxTotal,
+                                        tickAmount: 5,
+                                    },
+                                    {
+                                        opposite: true,
+                                        title: {
+                                            text: 'Growth'
+                                        },
+                                        labels: {
+                                            formatter: v => `${v}`
+                                        },
+                                        min: minGrowth,
+                                        max: yMaxGrowth,
+                                        tickAmount: 5,
+                                    }
+                                ]
+                            });
+
+                            $("#monthly-growth-digital-legend").html(`
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background:${window.COLORS.green}"></span>
+                                    <span><b>${typeText[type]} Digital</b> (${allTotal.toLocaleString()})</span>
+                                </div>`);
                         });
                     }
                 });
@@ -577,7 +553,7 @@
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="mb-0">Sebaran Katalog dan Eksemplar Digital</h5>
                 <div class="form-group mb-0">
-                    <select class="form-control form-select form-select-sm" id="catcolloc-digital-month-select">
+                    <select class="form-control form-select form-select-sm" id="location-digital-month-select">
                         @foreach ($month_range as $key => $month)
                             <option value="{{ $key }}" {{ $key == date('m') ? 'selected' : '' }}>
                                 {{ $month }}
@@ -588,7 +564,7 @@
             </div>
             <div class="card">
                 <div class="card-body">
-                    <div id="catcolloc-digital-chart"></div>
+                    <div id="location-digital-chart"></div>
                 </div>
             </div>
         </div>
@@ -596,102 +572,23 @@
         @push('scripts')
             <script>
                 $(document).ready(function() {
-                    var catalogsCollectionsByLocChart = new ApexCharts(document.querySelector(
-                        "#catcolloc-digital-chart"), {
-                        colors: [
-                            '#52c41a', // green
-                            '#faad14' // yellow/gold
-                        ],
+                    var locationDigitalChart = new ApexCharts(document.querySelector(
+                        "#location-digital-chart"), chartLocationOptions({
                         series: [{
-                            name: 'Katalog Cetak',
-                            data: [30, 40, 25, 50, 49, 21, 70]
-                        }, {
-                            name: 'Eksemplar Cetak',
-                            data: [20, 30, 15, 40, 39, 11, 60]
-                        }, {
                             name: 'Katalog Digital',
-                            data: [10, 20, 10, 30, 29, 5, 50]
+                            data: []
                         }, {
                             name: 'Eksemplar Digital',
-                            data: [5, 15, 8, 25, 19, 3, 40]
+                            data: []
                         }],
-                        chart: {
-                            type: 'bar',
-                            height: 450,
-                            stacked: true,
-                            toolbar: {
-                                show: false
-                            }
-                        },
-                        plotOptions: {
-                            bar: {
-                                horizontal: true,
-                                barHeight: '50%',
-                                dataLabels: {
-                                    position: 'bottom'
-                                }
-                            }
-                        },
-                        dataLabels: {
-                            enabled: true,
-                            textAnchor: 'start', // ✅ anchor teks di awal bar
-                            offsetY: 0, // ✅ geser label naik agar di atas bar
-                            offsetX: 0,
-                            style: {
-                                colors: ['#333'],
-                                fontSize: '12px',
-                                fontWeight: 600
-                            },
-                            formatter: function(val, opt) {
-                                if (opt.seriesIndex === 0) {
-                                    const label = opt.w.globals.labels[opt.dataPointIndex];
-                                    const shortLabel = label.length > 50 ? label.substring(0, 50) + '…' : label;
-                                    return shortLabel;
-                                }
+                    }));
+                    locationDigitalChart.render();
 
-                                return '';
-                            }
-                        },
-                        xaxis: {
-                            categories: [2008, 2009, 2010, 2011, 2012, 2013, 2014],
-                        },
-                        yaxis: {
-                            labels: {
-                                show: false
-                            }
-                        },
-                        grid: {
-                            borderColor: '#eee',
-                            xaxis: {
-                                lines: {
-                                    show: false
-                                }
-                            },
-                            yaxis: {
-                                lines: {
-                                    show: false
-                                }
-                            },
-                            padding: {
-                                left: 0,
-                                right: 0
-                            }
-                        },
-                        fill: {
-                            type: 'solid',
-                            opacity: 0.5
-                        },
-                    });
-                    catalogsCollectionsByLocChart.render();
-
-                    // Fetch data dari Laravel API 
                     loadCatalogsCollectionsByLocChart();
-                    $('#catcolloc-digital-month-select').on('change', function() {
-                        loadCatalogsCollectionsByLocChart();
-                    });
+                    $('#location-digital-month-select').on('change', loadCatalogsCollectionsByLocChart);
 
                     function loadCatalogsCollectionsByLocChart() {
-                        var month = $('#catcolloc-digital-month-select').val();
+                        var month = $('#location-digital-month-select').val();
 
                         getCatalogsCollectionsByLocData(month, 'digital').done(function(digitalResponse) {
                             var digitalCategories = digitalResponse.map(item => item.Name);
@@ -699,7 +596,7 @@
                                 .total_collections));
                             var digitalCatalogCounts = digitalResponse.map(item => parseInt(item.total_catalogs));
 
-                            catalogsCollectionsByLocChart.updateOptions({
+                            locationDigitalChart.updateOptions({
                                 series: [{
                                     name: 'Katalog Digital',
                                     data: digitalCatalogCounts
