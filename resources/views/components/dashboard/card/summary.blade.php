@@ -1,4 +1,4 @@
-@props(['title', 'total', 'increaseCount' => null, 'increasePercentage' => null, 'color' => 'primary', 'trend' => 'up'])
+@props(['title', 'total', 'increaseCount' => null, 'increasePercentage' => null, 'color' => 'primary', 'trend' => 'up', 'period' => 'tahun ini'])
 
 <div class="card">
     <div class="card-body">
@@ -12,7 +12,7 @@
         <p class="mb-0 text-muted text-sm">
             Terdapat peningkatan
             <span class="text-{{ $color }}">{{ $increaseCount }}</span>
-            tahun ini
+            {{ $period }}
         </p>
     </div>
 </div>
