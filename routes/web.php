@@ -33,11 +33,13 @@ Route::middleware('guard')->group(function () {
         Route::get('/guest-book', [DashboardController::class, 'guestBook'])
             ->name('guest-book');
     });
-    
+
     Route::prefix('survey')->name('survey.')->group(function () {
-        Route::resource('/', SurveyController::class);
         Route::resource('/forms', FormController::class);
     });
+    
+    Route::resource('/survey', SurveyController::class);
+    
 });
 
 

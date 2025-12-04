@@ -58,7 +58,9 @@ class SurveyController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $survey = Survey::findOrFail($id);
+        
+        return view('pages.forms.list.periodic', ['survey' => $survey]);
     }
 
     /**
