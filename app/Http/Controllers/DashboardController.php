@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Catalog;
 use App\Models\Collection;
 use App\Models\Member;
+use App\Models\MemberGuesses;
 use App\Helpers\DateHelper;
 use Illuminate\Http\Request;
 
@@ -61,7 +62,21 @@ class DashboardController extends Controller
 
     public function guestBook()
     {
-        return view('pages.dashboard.guest-book');
+        $year_range = DateHelper::yearList();
+        $month_range = DateHelper::monthList();
+
+        $dailyGuest = MemberGuesses::getDailySummary();
+        $monthlyGuest = MemberGuesses::getMonthlySummary(); 
+        $yearlyGuest = MemberGuesses::getYearlySummary();
+        // dd($dailyGuest);
+
+        return view('pages.dashboard.guest-book', [
+            'year_range' => $year_range,
+            'month_range' => $month_range,
+            'dailyGuest' => $dailyGuest,
+            'monthlyGuest' => $monthlyGuest,
+            'yearlyGuest' => $yearlyGuest
+        ]);
     }
 
 }

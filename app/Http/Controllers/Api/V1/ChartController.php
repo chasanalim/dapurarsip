@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\CollectionLoanItem;
 use App\Models\LocationLibrary;
+use App\Models\MemberGuesses;
+
 
 class ChartController extends Controller
 {
@@ -300,4 +302,45 @@ class ChartController extends Controller
 
         return response()->json($rows);
     }
+
+    public function visitTrend(Request $request)
+    {
+        $year = $request->year ?? date('Y');
+
+        // Inisialisasi array 12 bulan
+        $anggota = array_fill(0, 12, 0);
+        $nonanggota = array_fill(0, 12, 0);
+        $rombongan = array_fill(0, 12, 0); // placeholder rombongan (belum ada data)
+
+        // Ambil data kunjungan berdasarkan tahun
+        $data = MemberGuesses::selectRaw("
+                MONTH(CreateDate) AS month,
+                NoAnggota,
+                COUNT(*) AS total
+            ")
+            ->whereYear('CreateDate', $year)
+            ->groupBy('month', 'NoAnggota')
+            ->get();
+
+        foreach ($data as $row) {
+            $index = $row->month - 1;
+
+            if ($row->NoAnggota) {
+                // Jika NO ANGGOTA TIDAK NULL → Anggota
+                $anggota[$index] += $row->total;
+            } else {
+                // Jika NULL → Non-Anggota
+                $nonanggota[$index] += $row->total;
+            }
+        }
+
+        return response()->json([
+            'anggota'      => $anggota,
+            'nonanggota'   => $nonanggota,
+            'rombongan'    => $rombongan, // 0 semua (sementara)
+            'year'         => $year
+        ]);
+    }
+
+
 }
