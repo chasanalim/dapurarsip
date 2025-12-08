@@ -18,6 +18,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/cetak-loan-growth-monthly', [ChartController::class, 'cetakLoanGrowthMonthly']);
         Route::get('/loan-catalog-collection-by-location', [ChartController::class, 'loanCatalogCollectionByLocation']);
         Route::get('/visit-trend', [ChartController::class, 'visitTrend']);
+        Route::get('/visitor-distribution', [ChartController::class, 'visitorDistribution']);
     });
 
     Route::prefix('data')->group(function () {
