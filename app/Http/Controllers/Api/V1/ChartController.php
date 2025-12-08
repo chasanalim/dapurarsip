@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\CollectionLoanItem;
 use App\Models\LocationLibrary;
 use App\Models\MemberGuesses;
+use App\Models\GroupGuesses;
 
 
 class ChartController extends Controller
@@ -212,6 +213,7 @@ class ChartController extends Controller
         }
     }
 
+    // PEMANFAATAN KATALOG CETAK DAN DIGITAL
     public function cetakLoanGrowthMonthly(Request $request)
     {
         $year = $request->input('year', date('Y'));
@@ -277,6 +279,7 @@ class ChartController extends Controller
         return response()->json($result);
     }
 
+    // TREN KUNJUNGAN PERPUSTAKAAN
     public function loanCatalogCollectionByLocation(Request $request)
     {
         $month = $request->month ?? date('n');
@@ -303,17 +306,17 @@ class ChartController extends Controller
         return response()->json($rows);
     }
 
+    // Tren Kunjungan Perpustakaan
     public function visitTrend(Request $request)
     {
         $year = $request->year ?? date('Y');
 
-        // Inisialisasi array 12 bulan
+        // Inisialisasi 12 bulan
         $anggota = array_fill(0, 12, 0);
         $nonanggota = array_fill(0, 12, 0);
-        $rombongan = array_fill(0, 12, 0); // placeholder rombongan (belum ada data)
+        $rombongan = array_fill(0, 12, 0);
 
-        // Ambil data kunjungan berdasarkan tahun
-        $data = MemberGuesses::selectRaw("
+        $dataMember = MemberGuesses::selectRaw("
                 MONTH(CreateDate) AS month,
                 NoAnggota,
                 COUNT(*) AS total
@@ -322,25 +325,59 @@ class ChartController extends Controller
             ->groupBy('month', 'NoAnggota')
             ->get();
 
-        foreach ($data as $row) {
+        foreach ($dataMember as $row) {
             $index = $row->month - 1;
 
             if ($row->NoAnggota) {
-                // Jika NO ANGGOTA TIDAK NULL → Anggota
+                // Anggota
                 $anggota[$index] += $row->total;
             } else {
-                // Jika NULL → Non-Anggota
+                // Non Anggota
                 $nonanggota[$index] += $row->total;
             }
+        }
+
+        $dataGroup = GroupGuesses::selectRaw("
+                MONTH(CreateDate) AS month,
+                COUNT(*) AS total
+            ")
+            ->whereYear('CreateDate', $year)
+            ->groupBy('month')
+            ->get();
+
+        foreach ($dataGroup as $row) {
+            $index = $row->month - 1;
+            $rombongan[$index] += $row->total;
         }
 
         return response()->json([
             'anggota'      => $anggota,
             'nonanggota'   => $nonanggota,
-            'rombongan'    => $rombongan, // 0 semua (sementara)
+            'rombongan'    => $rombongan,
             'year'         => $year
         ]);
     }
 
+    // Distribusi Pengunjung Anggota, Non Anggota, Rombongan
+    public function visitorDistribution(Request $request)
+    {
+        $year = $request->year ?? date('Y');
 
+        $query = MemberGuesses::whereYear('CreateDate', $year)->get();
+
+        // Anggota
+        $anggota = (clone $query)->whereNotNull('NoAnggota')->count();
+
+        // Non Anggota
+        $nonanggota = (clone $query)->whereNull('NoAnggota')->count();
+
+        // Rombongan
+        $rombongan = GroupGuesses::whereYear('CreateDate', $year)->count();
+
+        return response()->json([
+            'anggota' => $anggota,
+            'nonanggota' => $nonanggota,
+            'rombongan' => $rombongan
+        ]);
+    }
 }
