@@ -6,10 +6,6 @@
             <!-- Header -->
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Daftar Form</h5>
-                <a href="{{ route('survey.forms.create') }}" class="btn btn-primary">
-                    <i class="ti ti-plus me-2"></i>
-                    Tambah Form
-                </a>
             </div>
 
             <!-- DataTable -->
@@ -53,6 +49,7 @@
                         {
                             data: 'is_active',
                             name: 'is_active',
+                            className: 'text-center',
                             render: function(data) {
                                 if (data) {
                                     return '<span class="badge bg-success">Aktif</span>';
@@ -63,6 +60,7 @@
                         {
                             data: 'action',
                             name: 'action',
+                            className: 'text-center',
                             orderable: false,
                             searchable: false
                         }

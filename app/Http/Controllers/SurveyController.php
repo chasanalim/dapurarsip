@@ -15,10 +15,18 @@ class SurveyController extends Controller
     public function index()
     {
         if (!request()->ajax()) {
-            return view('pages.survey.index');
+            $frequencies = DB::table('refferenceitems')
+                ->where('Refference_id', 151)
+                ->pluck('Name', 'Code');
+            
+            $forms = DB::table('forms')
+                ->where('is_active', 1)
+                ->get();
+                
+            return view('pages.survey.index', ['frequencies' => $frequencies, 'forms' => $forms]);
         }
         
-        $surveys = DB::table('surveys as s')->select('s.id', 's.name', 's.description', 's.frequency_code', 'freq.Name as frequency', 's.periode as period', 's.is_active')
+        $surveys = DB::table('surveys as s')->select('s.id', 's.name', 's.description', 's.frequency_code', 'freq.Name as frequency', 's.periode as period', 's.open_date', 's.close_date', 's.is_active')
         ->join('refferenceitems as freq', function ($join) {
             $join->on('s.frequency_code', '=', 'freq.Code')
                  ->where('freq.Refference_id', 151);
@@ -59,7 +67,7 @@ class SurveyController extends Controller
     public function show(string $id)
     {
         $survey = Survey::findOrFail($id);
-        
+
         return view('pages.forms.list.periodic', ['survey' => $survey]);
     }
 
