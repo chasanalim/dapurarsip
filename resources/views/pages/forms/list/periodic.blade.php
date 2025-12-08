@@ -50,7 +50,8 @@
                     }
 
                     return $('<div class="row">' +
-                        '<div class="col-3 text-truncate"><small class="text-muted">' + (data.code || '') + '</small></div>' +
+                        '<div class="col-3 text-truncate"><small class="text-muted">' + (data
+                            .code || '') + '</small></div>' +
                         '<div class="col-9">' + data.name + '</div>' +
                         '</div>'
                     );
@@ -78,14 +79,58 @@
 @section('content')
     <div>
         <div class="card">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                <h3 class="mb-0">{{ $form->name }}</h3>
+            <div class="card-header bg-white py-3">
+                @php
+                    $title = $form->name ?? $survey->name ?? '-';
+                    $subtitle = $form->description ?? $survey->description ?? null;
+                    $frequency = $form->frequency_code ?? $survey->frequency->Name ?? '-';
+                    $periode = $form->periode ?? $survey->periode ?? '-';
+                    $openDate = $form->open_date ?? $survey->open_date ?? null;
+                    $closeDate = $form->close_date ?? $survey->close_date ?? null;
+                @endphp
+
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h3 class="mb-0">{{ $title }}</h3>
+                        @if($subtitle)
+                            <h5 class="text-muted">{{ $subtitle }}</h5>
+                        @endif
+                    </div>
+
+                    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                        <div class="d-inline-flex align-items-center gap-3 flex-wrap justify-content-md-end">
+                            <div class="text-start text-md-end">
+                                <small class="text-muted d-block">Frekuensi</small>
+                                <div class="fw-bold">{{ $frequency }}</div>
+                            </div>
+
+                            <div class="text-start text-md-end">
+                                <small class="text-muted d-block">Periode</small>
+                                <div class="fw-bold">{{ $periode }}</div>
+                            </div>
+
+                            <div class="text-start text-md-end">
+                                <small class="text-muted d-block">Open</small>
+                                <div class="fw-bold">
+                                    {{ $openDate ? \Carbon\Carbon::parse($openDate)->locale('id')->translatedFormat('d F Y') : '-' }}
+                                </div>
+                            </div>
+
+                            <div class="text-start text-md-end">
+                                <small class="text-muted d-block">Close</small>
+                                <div class="fw-bold">
+                                    {{ $closeDate ? \Carbon\Carbon::parse($closeDate)->locale('id')->translatedFormat('d F Y') : '-' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="row">
             {{-- Section Biodata Instansi --}}
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="card">
                     <div class="card-header section-header">
                         <div class="section-number">1</div>
@@ -93,10 +138,14 @@
                             <h5 class="section-title">Biodata Instansi</h5>
                             <p class="section-subtitle">Biodata Instansi & Responden</p>
                         </div>
+                        <div class="ms-auto text-end">
+                            <h5>{{ auth()->user()->Fullname }}</h5>
+                            <p class="text-muted">{{ auth()->user()->role->Name }}</p>
+                        </div>
                     </div>
 
                     <div class="card-body row">
-                        <div class="col-md-4">
+                        <div class="col-md-8">
                             <div class="mb-3">
                                 <label class="form-label">Nama Instansi</label>
                                 <select name="location_library" id="location_library" class="form-select form-select-sm">
@@ -104,23 +153,10 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Code / NPP</label>
                                 <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">-</p>
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <div class="mb-3">
-                                <label class="form-label">Nama Responden</label>
-                                <p class="form-control-plaintext form-control-sm fw-bold">{{ auth()->user()->Fullname }}</p>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="mb-3">
-                                <label class="form-label">Role Responden</label>
-                                <p class="form-control-plaintext form-control-sm fw-bold">{{ auth()->user()->role->Name }}
-                                </p>
                             </div>
                         </div>
                     </div>
@@ -128,11 +164,48 @@
             </div>
             {{-- End Section Biodata Instansi --}}
 
-            {{-- Section Penambahan Katalog Koleksi --}}
+            {{-- Section Pemustaka Katalog Koleksi --}}
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header section-header">
                         <div class="section-number">2</div>
+                        <div class="section-content">
+                            <h5 class="section-title">Pemustaka Katalog Koleksi</h5>
+                            <p class="section-subtitle">Total Pemustaka Katalog & Koleksi</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Peserta Kegiatan</label>
+                                <input type="number" name="activity_participants" class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Pemustaka Luring/Daring</label>
+                                <input type="number" name="library_users_online_offline"
+                                    class="form-control form-control-sm">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">Pemustaka Fasilitas TIK</label>
+                                <input type="number" name="library_users_tik_facilities"
+                                    class="form-control form-control-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{-- End Section Pemustaka Katalog Koleksi --}}
+
+            {{-- Section Penambahan Katalog Koleksi --}}
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header section-header">
+                        <div class="section-number">3</div>
                         <div class="section-content">
                             <h5 class="section-title">Penambahan Katalog Koleksi</h5>
                             <p class="section-subtitle">Total Penambahan Katalog & Koleksi</p>
@@ -161,7 +234,8 @@
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
-                                <input type="number" name="addition_exemplar_digital" class="form-control form-control-sm">
+                                <input type="number" name="addition_exemplar_digital"
+                                    class="form-control form-control-sm">
                             </div>
                         </div>
                     </div>
@@ -173,7 +247,7 @@
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header section-header">
-                        <div class="section-number">3</div>
+                        <div class="section-number">4</div>
                         <div class="section-content">
                             <h5 class="section-title">Pemanfaatan Katalog Koleksi</h5>
                             <p class="section-subtitle">Total Pemanfaatan Katalog & Koleksi</p>
@@ -184,7 +258,8 @@
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
-                                <input type="number" name="utilization_catalog_print" class="form-control form-control-sm">
+                                <input type="number" name="utilization_catalog_print"
+                                    class="form-control form-control-sm">
                             </div>
                         </div>
                         <div class="col-md-3">

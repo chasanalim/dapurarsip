@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Form extends Model
@@ -17,10 +18,8 @@ class Form extends Model
         'is_active',
     ];
 
-    public function fields()
+    public function surveys(): HasMany
     {
-        return $this->hasMany(FormField::class, 'form_id', 'id')
-            ->orderBy('section_index')
-            ->orderBy('order');
+        return $this->hasMany(Survey::class);
     }
 }
