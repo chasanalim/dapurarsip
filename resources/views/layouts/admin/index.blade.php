@@ -144,6 +144,7 @@
     <script src="{{ asset('assets/js/plugins/jquery.dataTables.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/dataTables.bootstrap5.min.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/dataTables.responsive.min.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         layout_change('light');

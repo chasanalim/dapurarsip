@@ -24,7 +24,7 @@ class FormController extends Controller
                 return view('pages.forms.partials.actions', compact('form'))->render();
             })
             ->editColumn('description', function ($form) {
-                return $form->description ? str($form->description)->limit(50) : '-';
+                return $form->description ? str($form->description)->limit(100) : '-';
             })
             ->rawColumns(['action'])
             ->make(true);
