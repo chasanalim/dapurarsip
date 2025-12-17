@@ -192,10 +192,10 @@
                     },
                     labels: ['Anggota', 'Non-Anggota', 'Rombongan'],
                     colors: [
-    '#1976D2',
-    '#D81B60',
-    '#43A047'
-],
+                                '#1976D2',
+                                '#D81B60',
+                                '#43A047'
+                            ],
                     legend: {
                         position: 'right',
                         horizontalAlign: 'left',
@@ -290,11 +290,308 @@
         });
     </script>
     @endpush
-    
-    <!-- ============================ Top 10 Pengunjung ===================================== -->
 
-    <!-- ============================ Demografi Pengunjung (Usia / Pekerjaan / Jenis Kelamin) ===================================== -->
-    <!-- ============================ Hari / Jam Kunjungan Tersibuk ===================================== -->
-    <!-- ============================ Unit Layanan yang Paling Dikunjungi ===================================== -->
+    <!-- ============================ Demografi Pengunjung(Anggota) Berdasarkan Usia ===================================== -->
+    <div class="col-md-12 col-xl-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Distribusi Usia Pengunjung(Anggota) Perpustakaan</h5>
+            <div class="d-flex align-items-center gap-2">
+                <select class="form-control form-select form-select-sm" id="age-gender-year-select" style="width: 90px;">
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div id="age-gender-distribution-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        $(document).ready(function () {
+
+            function formatNumber(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            }
+
+            var ageGenderChart = new ApexCharts(
+                document.querySelector("#age-gender-distribution-chart"),
+                {
+                    chart: {
+                        type: 'bar',
+                        height: 350,
+                        stacked: true,
+                        toolbar: { show: false }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                            borderRadius: 4,
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(value) {
+                            return formatNumber(value);
+                        }
+                    },
+                    xaxis: {
+                        categories: ['0-12', '13-17', '18-25', '26-40', '41-60', '60+']
+                    },
+                    series: [
+                        { name: 'Laki-laki', data: [] },
+                        { name: 'Perempuan', data: [] }
+                    ],
+                    // colors: ['#6A4C93', '#F67280']
+                    colors: ['#1976D2', '#D81B60']
+                }
+            );
+
+            ageGenderChart.render();
+
+            function loadAgeGenderDistribution() {
+                let year = $("#age-gender-year-select").val();
+
+                $.get("/api/v1/charts/age-gender-distribution", { year: year }, function(res) {
+
+                    let ranges = res.ranges;
+
+                    let males = [
+                        ranges['0-12'].male,
+                        ranges['13-17'].male,
+                        ranges['18-25'].male,
+                        ranges['26-40'].male,
+                        ranges['41-60'].male,
+                        ranges['60+'].male
+                    ];
+
+                    let females = [
+                        ranges['0-12'].female,
+                        ranges['13-17'].female,
+                        ranges['18-25'].female,
+                        ranges['26-40'].female,
+                        ranges['41-60'].female,
+                        ranges['60+'].female
+                    ];
+
+                    ageGenderChart.updateSeries([
+                        { name: "Laki-laki", data: males },
+                        { name: "Perempuan", data: females }
+                    ]);
+                });
+            }
+
+            loadAgeGenderDistribution();
+            $("#age-gender-year-select").on("change", loadAgeGenderDistribution);
+
+        });
+    </script>
+    @endpush
+
+    <!-- ============================ Jenis Kelamin Pengunjung ===================================== -->
+    <div class="col-md-12 col-xl-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Distribusi Jenis Kelamin: Anggota & Non-Anggota</h5>
+
+            <div class="d-flex align-items-center gap-2">
+                <select class="form-control form-select form-select-sm" id="gender-year-select" style="width: 90px;">
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div id="gender-membership-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        $(document).ready(function () {
+
+            function formatNumber(num) {
+                return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            }
+
+            var genderMembershipChart = new ApexCharts(
+                document.querySelector("#gender-membership-chart"),
+                {
+                    chart: {
+                        type: 'bar',
+                        height: 340,
+                        stacked: true,
+                        toolbar: { show: false } // hilangkan tombol download
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                            borderRadius: 4,
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function (value) {
+                            return formatNumber(value);
+                        }
+                    },
+                    xaxis: {
+                        categories: ["Laki-laki", "Perempuan"]
+                    },
+                    series: [
+                        { name: "Anggota", data: [] },
+                        { name: "Non Anggota", data: [] }
+                    ],
+                    // colors: ['#1976D2', '#D81B60'], 
+                    colors: ['#4CAF50', '#FF5722'],
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            );
+
+            genderMembershipChart.render();
+
+            function loadGenderMembership() {
+                let year = $("#gender-year-select").val();
+
+                $.get("/api/v1/charts/gender-membership", { year: year }, function (res) {
+
+                    const g = res.gender;
+
+                    let memberData = [
+                        g.male.member,
+                        g.female.member
+                    ];
+
+                    let nonMemberData = [
+                        g.male.non_member,
+                        g.female.non_member
+                    ];
+
+                    genderMembershipChart.updateSeries([
+                        { name: "Anggota", data: memberData },
+                        { name: "Non Anggota", data: nonMemberData }
+                    ]);
+                });
+            }
+
+            loadGenderMembership();
+
+            $("#gender-year-select").on("change", loadGenderMembership);
+        });
+    </script>
+    @endpush
+
+    <!-- ============================ Kategori Pekerjaan Pengunjung ===================================== -->
+     <div class="col-md-12 col-xl-6">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="mb-0">Kategori Pekerjaan Pengunjung Perpustakaan</h5>
+        <div class="d-flex align-items-center gap-2">
+            <select class="form-control form-select form-select-sm" id="job-category-year-select" style="width: 90px;">
+                @foreach (array_reverse($year_range) as $year)
+                    <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                        {{ $year }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div id="job-category-chart"></div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+$(document).ready(function () {
+
+    var jobChart = new ApexCharts(
+        document.querySelector("#job-category-chart"),
+        {
+            chart: {
+                type: 'donut',
+                height: 430,
+                toolbar: { show: false }
+            },
+
+            // WARNA PALET PREMIUM
+            colors: [
+                "#8E7AB5", "#B784B7", "#E493B3", "#EEA5A6",
+                "#D8BFD8", "#C3AED6", "#BFD8D5", "#A7C5EB",
+                "#9BBEC8", "#8EACCD", "#C6D8AF", "#F3C5FF"
+            ],
+
+            labels: [],
+            series: [],
+
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '65%',         // Donut lebih estetis
+                        labels: {
+                            show: true,
+                            total: {
+                                show: true,
+                                label: 'Total',
+                                formatter: function (w) {
+                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
+            dataLabels: { enabled: false },    // Label tidak numpuk jelek
+
+            legend: {
+                position: 'bottom',
+                horizontalAlign: 'center',
+                markers: { radius: 12 },
+                itemMargin: { horizontal: 10, vertical: 4 }
+            },
+
+            tooltip: {
+                y: {
+                    formatter: function(val) { return val.toLocaleString('id-ID') + " pengunjung"; }
+                }
+            }
+        }
+    );
+
+    jobChart.render();
+
+    function loadJobCategory() {
+        let year = $("#job-category-year-select").val();
+
+        $.get("/api/v1/charts/job-category", { year: year }, function (res) {
+            jobChart.updateOptions({ labels: res.categories });
+            jobChart.updateSeries(res.values);
+        });
+    }
+
+    loadJobCategory();
+    $("#job-category-year-select").on("change", loadJobCategory);
+
+});
+</script>
+@endpush
+
+
 </div>
 @endsection

@@ -380,4 +380,105 @@ class ChartController extends Controller
             'rombongan' => $rombongan
         ]);
     }
+
+    // Demografi Pengunjung(Anggota) Berdasarkan Usia
+    public function ageGenderDistribution(Request $request)
+    {
+        $year = $request->year ?? date('Y');
+
+        $data = MemberGuesses::select(
+                    'members.DateOfBirth',
+                    'members.Sex_id'
+                )
+                ->join('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
+                ->whereYear('memberguesses.CreateDate', $year)
+                ->get();
+
+        $ranges = [
+            '0-12' => ['male' => 0, 'female' => 0],
+            '13-17' => ['male' => 0, 'female' => 0],
+            '18-25' => ['male' => 0, 'female' => 0],
+            '26-40' => ['male' => 0, 'female' => 0],
+            '41-60' => ['male' => 0, 'female' => 0],
+            '60+' => ['male' => 0, 'female' => 0],
+        ];
+
+        foreach ($data as $row) {
+            if (!$row->DateOfBirth) continue;
+
+            $age = \Carbon\Carbon::parse($row->DateOfBirth)->age;
+            $sex = $row->Sex_id == 1 ? 'male' : 'female';
+
+            if ($age <= 12) $ranges['0-12'][$sex]++;
+            elseif ($age <= 17) $ranges['13-17'][$sex]++;
+            elseif ($age <= 25) $ranges['18-25'][$sex]++;
+            elseif ($age <= 40) $ranges['26-40'][$sex]++;
+            elseif ($age <= 60) $ranges['41-60'][$sex]++;
+            else $ranges['60+'][$sex]++;
+        }
+
+        return response()->json([
+            'ranges' => $ranges,
+            'year'   => $year
+        ]);
+    }
+
+    public function genderMembership(Request $request)
+    {
+        $year = $request->year ?? date('Y');
+
+        $data = MemberGuesses::select(
+                'memberguesses.JenisKelamin_id',
+                'memberguesses.NoAnggota',
+                'members.Sex_id'
+            )
+            ->leftJoin('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
+            ->whereYear('memberguesses.CreateDate', $year)
+            ->get();
+
+        $result = [
+            "male"   => ["member" => 0, "non_member" => 0],
+            "female" => ["member" => 0, "non_member" => 0],
+        ];
+
+        foreach ($data as $row) {
+
+            $isMember = !empty($row->NoAnggota);
+
+            if ($isMember) {
+                $gender = ($row->Sex_id == 1) ? "male" : "female";
+                $result[$gender]["member"]++;
+            }
+            else {
+                $gender = ($row->JenisKelamin_id == 1) ? "male" : "female";
+                $result[$gender]["non_member"]++;
+            }
+        }
+
+        return response()->json([
+            "year" => $year,
+            "gender" => $result
+        ]);
+    }
+
+    public function jobCategory(Request $request)
+    {
+        $year = $request->year ?? now()->year;
+
+        $jobs = MemberGuesses::select(
+                    'master_pekerjaan.Pekerjaan as pekerjaan',
+                    DB::raw('COUNT(*) as total')
+                )
+                ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
+                ->whereYear('memberguesses.CreateDate', $year)
+                ->groupBy('memberguesses.Profesi_id', 'master_pekerjaan.Pekerjaan')
+                ->orderBy('total', 'DESC')
+                ->get();
+
+        return response()->json([
+            'year' => $year,
+            'categories' => $jobs->pluck('pekerjaan'),
+            'values' => $jobs->pluck('total')
+        ]);
+    }
 }
