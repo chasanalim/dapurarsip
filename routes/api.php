@@ -22,6 +22,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/age-gender-distribution', [ChartController::class, 'ageGenderDistribution']);
         Route::get('/gender-membership', [ChartController::class, 'genderMembership']);
         Route::get('/job-category', [ChartController::class, 'jobCategory']);
+        Route::get('/visitors/heatmap', [ChartController::class, 'visitorHeatmap']);
     });
 
     Route::prefix('data')->group(function () {

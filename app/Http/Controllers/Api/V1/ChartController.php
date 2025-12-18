@@ -481,4 +481,71 @@ class ChartController extends Controller
             'values' => $jobs->pluck('total')
         ]);
     }
+
+    public function visitorHeatmap(Request $request)
+    {
+        $year  = $request->year ?? now()->year;
+        $month = $request->month ?? now()->month;
+
+        // Jam range (07–08 s/d 16–17)
+        $hourRanges = [
+            '07–08' => [7, 8],
+            '08–09' => [8, 9],
+            '09–10' => [9, 10],
+            '10–11' => [10, 11],
+            '11–12' => [11, 12],
+            '12–13' => [12, 13],
+            '13–14' => [13, 14],
+            '14–15' => [14, 15],
+            '15–16' => [15, 16],
+            '16–17' => [16, 17],
+        ];
+
+        $days = [
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            7 => 'Minggu',
+        ];
+
+        // Ambil data mentah
+        $visitors = MemberGuesses::whereYear('CreateDate', $year)
+            ->whereMonth('CreateDate', $month)
+            ->selectRaw('
+                DAYOFWEEK(CreateDate) as day,
+                HOUR(CreateDate) as hour,
+                COUNT(*) as total
+            ')
+            ->groupBy('day', 'hour')
+            ->get();
+            
+        $series = [];
+
+        foreach ($days as $dayNumber => $dayName) {
+            $data = [];
+
+            foreach ($hourRanges as $label => [$start, $end]) {
+                $count = $visitors
+                    ->where('day', $dayNumber == 7 ? 1 : $dayNumber + 1) // MySQL: Minggu = 1
+                    ->where('hour', '>=', $start)
+                    ->where('hour', '<', $end)
+                    ->sum('total');
+
+                $data[] = [
+                    'x' => $label,
+                    'y' => $count
+                ];
+            }
+
+            $series[] = [
+                'name' => $dayName,
+                'data' => $data
+            ];
+        }
+
+        return response()->json($series);
+    }
 }

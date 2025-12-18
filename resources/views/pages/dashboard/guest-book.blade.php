@@ -121,7 +121,6 @@
                 let year = $("#visit-trend-year-select").val();
 
                 $.get("/api/v1/charts/visit-trend", { year: year }, function(res) {
-                    console.log(res);
                     visitTrendChart.updateSeries([
                         { name: 'Anggota',      data: res.anggota },
                         { name: 'Non-Anggota',  data: res.nonanggota },
@@ -271,7 +270,6 @@
                 let year = $("#visitor-distribution-year").val();
 
                 $.get("/api/v1/charts/visitor-distribution", { year: year }, function(res) {
-                    console.log(res);
                     visitorDistributionChart.updateSeries([
                         res.anggota,
                         res.nonanggota,
@@ -286,6 +284,110 @@
 
             // Reload saat ganti tahun
             $("#visitor-distribution-year").on("change", loadVisitorDistribution);
+
+        });
+    </script>
+    @endpush
+
+    <!-- ============================ Hari dan Jam Kunjungan Tersibuk ===================================== -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="mb-0">Heatmap Kunjungan Berdasarkan Hari dan Jam</h5>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Bulan -->
+                <select
+                    class="form-select form-select-sm"
+                    id="heatmap-visitors-month-select"
+                    style="width: 130px;"
+                >
+                    @foreach ($month_range as $key => $month)
+                        <option value="{{ $key }}" {{ $key == date('n') ? 'selected' : '' }}>
+                            {{ $month }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <!-- Tahun -->
+                <select
+                    class="form-select form-select-sm"
+                    id="heatmap-visitors-year-select"
+                    style="width: 90px;"
+                >
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div id="heatmap-kunjungan"></div>
+        </div>
+    </div>
+
+    @push('scripts')
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const yearSelect  = document.getElementById('heatmap-visitors-year-select');
+            const monthSelect = document.getElementById('heatmap-visitors-month-select');
+
+            const optionsHeatmap = {
+                chart: {
+                    type: 'heatmap',
+                    height: 350
+                },
+                dataLabels: { enabled: false },
+                plotOptions: {
+                    heatmap: {
+                        shadeIntensity: 0.9,
+                        colorScale: {
+                        ranges: [
+                            { from: 0, to: 0, color: '#EEEEEE', name: '0' },
+                            { from: 1, to: 10, color: '#BBDEFB', name: '1–10' },
+                            { from: 11, to: 30, color: '#64B5F6', name: '11–30' },
+                            { from: 31, to: 50, color: '#1E88E5', name: '31–50' },
+                            { from: 51, to: 100, color: '#43A047', name: '51–100' },
+                            { from: 101, to: 200, color: '#FB8C00', name: '101–200' },
+                            { from: 201, to: 9999, color: '#E53935', name: '> 200' }
+                        ]
+                        }
+                    }
+                },
+                series: [],
+                xaxis: { title: { text: 'Jam' } },
+                yaxis: { title: { text: 'Hari' } }
+            };
+
+            const chartKunjungan = new ApexCharts(
+                document.querySelector("#heatmap-kunjungan"),
+                optionsHeatmap
+            );
+
+            chartKunjungan.render();
+
+            // 🔁 FUNCTION LOAD DATA
+            function loadHeatmap() {
+                const year  = yearSelect.value;
+                const month = monthSelect.value;
+
+                fetch(`/api/v1/charts/visitors/heatmap?year=${year}&month=${month}`)
+                    .then(res => res.json())
+                    .then(series => {
+                        chartKunjungan.updateSeries(series);
+                    })
+                    .catch(err => console.error(err));
+            }
+
+            // ⏱️ Load pertama
+            loadHeatmap();
+
+            // 🔄 Reload saat filter berubah
+            yearSelect.addEventListener('change', loadHeatmap);
+            monthSelect.addEventListener('change', loadHeatmap);
 
         });
     </script>
@@ -311,7 +413,7 @@
             </div>
         </div>
     </div>
-
+    
     @push('scripts')
     <script>
         $(document).ready(function () {
@@ -349,7 +451,8 @@
                         { name: 'Perempuan', data: [] }
                     ],
                     // colors: ['#6A4C93', '#F67280']
-                    colors: ['#1976D2', '#D81B60']
+                    colors: ['#1976D2', '#43A047']
+                    // colors: ['#BBDEFB', '#F8BBD0']
                 }
             );
 
@@ -453,8 +556,8 @@
                         { name: "Anggota", data: [] },
                         { name: "Non Anggota", data: [] }
                     ],
-                    // colors: ['#1976D2', '#D81B60'], 
-                    colors: ['#4CAF50', '#FF5722'],
+                    colors: ['#1976D2', '#D81B60'], 
+                    // colors: ['#4CAF50', '#FF5722'],
                     legend: {
                         position: 'top'
                     }
@@ -495,103 +598,126 @@
     @endpush
 
     <!-- ============================ Kategori Pekerjaan Pengunjung ===================================== -->
-     <div class="col-md-12 col-xl-6">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-        <h5 class="mb-0">Kategori Pekerjaan Pengunjung Perpustakaan</h5>
-        <div class="d-flex align-items-center gap-2">
-            <select class="form-control form-select form-select-sm" id="job-category-year-select" style="width: 90px;">
-                @foreach (array_reverse($year_range) as $year)
-                    <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                        {{ $year }}
-                    </option>
-                @endforeach
-            </select>
+    <div class="col-md-12 col-xl-6">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Kategori Pekerjaan Pengunjung Perpustakaan</h5>
+            <div class="d-flex align-items-center gap-2">
+                <select class="form-control form-select form-select-sm" id="job-category-year-select" style="width: 90px;">
+                    @foreach (array_reverse($year_range) as $year)
+                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                            {{ $year }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div id="job-category-chart"></div>
+            </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-body">
-            <div id="job-category-chart"></div>
-        </div>
-    </div>
-</div>
+    @push('scripts')
+    <script>
+        $(document).ready(function () {
 
-@push('scripts')
-<script>
-$(document).ready(function () {
+            const chartColors = [
+                '#303F9F', // Indigo 700
+                '#1976D2', // Blue 700
+                '#00796B', // Teal 700
+                '#388E3C', // Green 700
+                '#FBC02D', // Yellow 700
+                '#F57C00', // Orange 700
+                '#D32F2F', // Red 700
+                '#C2185B', // Pink 700
+                '#7B1FA2', // Purple 700
+                '#512DA8', // Deep Purple 700
+                '#455A64', // Blue Grey 700
+                '#5D4037'  // Brown 700
+            ];
 
-    var jobChart = new ApexCharts(
-        document.querySelector("#job-category-chart"),
-        {
-            chart: {
-                type: 'donut',
-                height: 430,
-                toolbar: { show: false }
-            },
+            var jobChart = new ApexCharts(
+                document.querySelector("#job-category-chart"),
+                {
+                    chart: {
+                        type: 'donut',
+                        height: 350,
+                        // toolbar: { show: false }
+                        offsetX: -20,   // geser kiri
+                        animations: {
+                            enabled: true,
+                            easing: 'easeout',
+                            speed: 1200,
+                            dynamicAnimation: {
+                                enabled: true,
+                                speed: 150
+                            },
+                        }
+                    },
+                    stroke: {
+                        width: 2,
+                        lineCap: 'round'
+                    },
+                    colors: chartColors,
+                    labels: [],
+                    series: [],
 
-            // WARNA PALET PREMIUM
-            colors: [
-                "#8E7AB5", "#B784B7", "#E493B3", "#EEA5A6",
-                "#D8BFD8", "#C3AED6", "#BFD8D5", "#A7C5EB",
-                "#9BBEC8", "#8EACCD", "#C6D8AF", "#F3C5FF"
-            ],
-
-            labels: [],
-            series: [],
-
-            plotOptions: {
-                pie: {
-                    donut: {
-                        size: '65%',         // Donut lebih estetis
-                        labels: {
-                            show: true,
-                            total: {
-                                show: true,
-                                label: 'Total',
-                                formatter: function (w) {
-                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString('id-ID');
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '55%',
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: 'Total',
+                                        formatter: function (w) {
+                                            return w.globals.seriesTotals
+                                                .reduce((a, b) => a + b, 0)
+                                                .toLocaleString('id-ID');
+                                        }
+                                    }
                                 }
+                            }
+                        }
+                    },
+
+                    dataLabels: { enabled: false },
+
+                    legend: {
+                        position: 'right',
+                        horizontalAlign: 'left',
+                        markers: { radius: 12 },
+                        itemMargin: { horizontal: 10, vertical: 4 }
+                    },
+
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val.toLocaleString('id-ID') + ' pengunjung';
                             }
                         }
                     }
                 }
-            },
+            );
 
-            dataLabels: { enabled: false },    // Label tidak numpuk jelek
+            jobChart.render();
 
-            legend: {
-                position: 'bottom',
-                horizontalAlign: 'center',
-                markers: { radius: 12 },
-                itemMargin: { horizontal: 10, vertical: 4 }
-            },
+            function loadJobCategory() {
+                let year = $("#job-category-year-select").val();
 
-            tooltip: {
-                y: {
-                    formatter: function(val) { return val.toLocaleString('id-ID') + " pengunjung"; }
-                }
+                $.get("/api/v1/charts/job-category", { year: year }, function (res) {
+                    jobChart.updateOptions({ labels: res.categories });
+                    jobChart.updateSeries(res.values);
+                });
             }
-        }
-    );
 
-    jobChart.render();
+            loadJobCategory();
+            $("#job-category-year-select").on("change", loadJobCategory);
 
-    function loadJobCategory() {
-        let year = $("#job-category-year-select").val();
-
-        $.get("/api/v1/charts/job-category", { year: year }, function (res) {
-            jobChart.updateOptions({ labels: res.categories });
-            jobChart.updateSeries(res.values);
         });
-    }
-
-    loadJobCategory();
-    $("#job-category-year-select").on("change", loadJobCategory);
-
-});
-</script>
-@endpush
-
-
-</div>
+    </script>
+    @endpush
 @endsection
