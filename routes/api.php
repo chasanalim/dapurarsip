@@ -19,6 +19,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/loan-catalog-collection-by-location', [ChartController::class, 'loanCatalogCollectionByLocation']);
         Route::get('/visit-trend', [ChartController::class, 'visitTrend']);
         Route::get('/visitor-distribution', [ChartController::class, 'visitorDistribution']);
+        Route::get('/age-gender-distribution', [ChartController::class, 'ageGenderDistribution']);
+        Route::get('/gender-membership', [ChartController::class, 'genderMembership']);
+        Route::get('/job-category', [ChartController::class, 'jobCategory']);
     });
 
     Route::prefix('data')->group(function () {
