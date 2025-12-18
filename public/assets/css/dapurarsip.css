@@ -47,6 +47,11 @@
     transition: opacity 0.1s ease-in-out, transform 0.1s ease-in-out;
 }
 
+.auth-main .auth-wrapper.v3 .auth-form {
+    background: url(../../arpus.svg) left center
+        no-repeat !important;
+}
+
 .app-brand {
     color: #2f2f2f !important; /* dark gray */
 }
