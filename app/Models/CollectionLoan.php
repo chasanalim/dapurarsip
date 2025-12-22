@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class CollectionLoan extends Model
 {
     protected $primaryKey = 'ID';
+
     protected $table = 'collectionloans';
 
     public function items()
@@ -19,4 +20,3 @@ class CollectionLoan extends Model
         return $this->belongsTo(LocationLibrary::class, 'LocationLibrary_id', 'ID');
     }
 }
-

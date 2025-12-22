@@ -16,7 +16,7 @@ return new class extends Migration
 
             $table->string('name', 255);
             $table->text('description')->nullable();
-            
+
             $table->foreignId('form_id')->constrained('forms')->doNothingOnDelete();
             $table->string('frequency_code', 10);  // e.g., "monthly", "quarterly", "yearly"
             $table->string('periode');  // "2025-01"

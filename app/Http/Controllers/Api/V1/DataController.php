@@ -10,7 +10,7 @@ class DataController extends Controller
 {
     public function locationLibraries(Request $request)
     {
-        
+
         $locationLibraries = LocationLibrary::fetchDataByKeyword($request->input('keyword'));
 
         return response()->json($locationLibraries);

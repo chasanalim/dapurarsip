@@ -2,9 +2,9 @@
 
 namespace App\Auth;
 
-use Illuminate\Contracts\Auth\UserProvider;
-use Illuminate\Contracts\Auth\Authenticatable;
 use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\UserProvider;
 
 class YiiUserProvider implements UserProvider
 {
@@ -28,7 +28,7 @@ class YiiUserProvider implements UserProvider
 
     public function retrieveByCredentials(array $credentials)
     {
-        if (!isset($credentials['username'])) {
+        if (! isset($credentials['username'])) {
             return null;
         }
 

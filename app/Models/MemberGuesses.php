@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class MemberGuesses extends Model
 {
     protected $primaryKey = 'ID';
+
     protected $table = 'memberguesses';
 
     public static function getDailySummary()
@@ -24,7 +25,7 @@ class MemberGuesses extends Model
 
         // $increase_percentage = round(($increase_count / $total_yesterday) * 100, 1);
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_yesterday,
             'increase_count' => $increase_count,
@@ -47,7 +48,7 @@ class MemberGuesses extends Model
             ? round(($increase_count / $total_last_month) * 100, 1)
             : 0;
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_last_month,
             'increase_count' => $increase_count,
@@ -65,12 +66,11 @@ class MemberGuesses extends Model
             ? round(($increase_count / $total_last_year) * 100, 1)
             : 0;
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_last_year,
             'increase_count' => $increase_count,
             'increase_percentage' => $increase_percentage,
         ];
     }
-
 }

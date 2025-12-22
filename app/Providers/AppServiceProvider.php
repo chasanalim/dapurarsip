@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
          */
         Session::extend('yiidb', function ($app) {
             $lifetime = config('session.lifetime');
+
             return new YiiDbSessionHandler($lifetime);
         });
 
@@ -29,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
          * AUTH PROVIDER (YII USER PROVIDER)
          */
         Auth::provider('yii', function ($app, array $config) {
-            return new YiiUserProvider();
+            return new YiiUserProvider;
         });
     }
 }

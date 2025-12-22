@@ -3,21 +3,19 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\CollectionLoanItem;
+use App\Models\GroupGuesses;
+use App\Models\MemberGuesses;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\CollectionLoanItem;
-use App\Models\LocationLibrary;
-use App\Models\MemberGuesses;
-use App\Models\GroupGuesses;
-
 
 class ChartController extends Controller
 {
     public function catalogGrowthMonthly(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
+            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
         ]);
 
         $year = $request->year ?? date('Y');
@@ -28,7 +26,7 @@ class ChartController extends Controller
                 'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                 'totals' => [12500, 13250, 14100, 14950, 15800, 16650, 17600, 18650, 19500, 20400, 21250, 22100],
                 'growth' => [750, 750, 850, 850, 850, 850, 950, 1050, 850, 900, 850, 850],
-                'allTotal' => 22100
+                'allTotal' => 22100,
             ]);
         }
 
@@ -59,14 +57,14 @@ class ChartController extends Controller
             'months' => $months,
             'totals' => $totals,
             'growth' => $growth,
-            'allTotal' => $runningTotal
+            'allTotal' => $runningTotal,
         ]);
     }
 
     public function collectionGrowthMonthly(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
+            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
         ]);
 
         $year = $request->year ?? date('Y');
@@ -77,7 +75,7 @@ class ChartController extends Controller
                 'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
                 'totals' => [85000, 87200, 89500, 91800, 94000, 96300, 98800, 101500, 103800, 106200, 108500, 110800],
                 'growth' => [2200, 2200, 2300, 2300, 2200, 2300, 2500, 2700, 2300, 2400, 2300, 2300],
-                'allTotal' => 110800
+                'allTotal' => 110800,
             ]);
         }
 
@@ -108,7 +106,7 @@ class ChartController extends Controller
             'months' => $months,
             'totals' => $totals,
             'growth' => $growth,
-            'allTotal' => $runningTotal
+            'allTotal' => $runningTotal,
         ]);
     }
 
@@ -120,7 +118,7 @@ class ChartController extends Controller
 
         $month = $request->month ?? date('m');
         $year = $request->year ?? date('Y');
-        $date = Carbon::parse($year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01')->endOfMonth()->toDateString();
+        $date = Carbon::parse($year.'-'.str_pad($month, 2, '0', STR_PAD_LEFT).'-01')->endOfMonth()->toDateString();
         $type = $request->type ?? 'cetak';
 
         switch ($type) {
@@ -130,31 +128,31 @@ class ChartController extends Controller
                         'ID' => 1,
                         'Name' => 'Perpustakaan Umum Kota Kediri',
                         'total_collections' => 1200,
-                        'total_catalogs' => 800
+                        'total_catalogs' => 800,
                     ],
                     [
                         'ID' => 2,
                         'Name' => 'Perpustakaan Keliling',
                         'total_collections' => 950,
-                        'total_catalogs' => 600
+                        'total_catalogs' => 600,
                     ],
                     [
                         'ID' => 3,
                         'Name' => 'Pojok Baca Masyarakat',
                         'total_collections' => 700,
-                        'total_catalogs' => 500
+                        'total_catalogs' => 500,
                     ],
                     [
                         'ID' => 4,
                         'Name' => 'Taman Baca Masyarakat Pakelan',
                         'total_collections' => 300,
-                        'total_catalogs' => 250
+                        'total_catalogs' => 250,
                     ],
                     [
                         'ID' => 5,
                         'Name' => 'Taman Baca Masyarakat Semampir',
                         'total_collections' => 150,
-                        'total_catalogs' => 100
+                        'total_catalogs' => 100,
                     ],
                 ]);
 
@@ -176,31 +174,31 @@ class ChartController extends Controller
                         'ID' => 1,
                         'Name' => 'Perpustakaan Umum Kota Kediri',
                         'total_collections' => 1500,
-                        'total_catalogs' => 1000
+                        'total_catalogs' => 1000,
                     ],
                     [
                         'ID' => 2,
                         'Name' => 'Perpustakaan Keliling',
                         'total_collections' => 1100,
-                        'total_catalogs' => 750
+                        'total_catalogs' => 750,
                     ],
                     [
                         'ID' => 3,
                         'Name' => 'Pojok Baca Masyarakat',
                         'total_collections' => 800,
-                        'total_catalogs' => 600
+                        'total_catalogs' => 600,
                     ],
                     [
                         'ID' => 4,
                         'Name' => 'Taman Baca Masyarakat Pakelan',
                         'total_collections' => 400,
-                        'total_catalogs' => 300
+                        'total_catalogs' => 300,
                     ],
                     [
                         'ID' => 5,
                         'Name' => 'Taman Baca Masyarakat Semampir',
                         'total_collections' => 200,
-                        'total_catalogs' => 150
+                        'total_catalogs' => 150,
                     ],
                 ]);
 
@@ -227,7 +225,7 @@ class ChartController extends Controller
         $catalogLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
-            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->selectRaw('MONTH('.$dateColumn.') as month, COUNT(DISTINCT collections.Catalog_id) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
@@ -236,11 +234,10 @@ class ChartController extends Controller
         $collectionLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
-            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(collections.ID) as count')
+            ->selectRaw('MONTH('.$dateColumn.') as month, COUNT(collections.ID) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
-
 
         // ===================== DIKEMBALIKAN =====================
 
@@ -248,7 +245,7 @@ class ChartController extends Controller
         $catalogReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Return')
             ->whereYear($returnDateColumn, $year)
-            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->selectRaw('MONTH('.$returnDateColumn.') as month, COUNT(DISTINCT collections.Catalog_id) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
@@ -257,22 +254,22 @@ class ChartController extends Controller
         $collectionReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Return')
             ->whereYear($returnDateColumn, $year)
-            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(collections.ID) as count')
+            ->selectRaw('MONTH('.$returnDateColumn.') as month, COUNT(collections.ID) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
 
         $result = [
-            'catalogLoan'      => [],
-            'collectionLoan'   => [],
-            'catalogReturn'    => [],
+            'catalogLoan' => [],
+            'collectionLoan' => [],
+            'catalogReturn' => [],
             'collectionReturn' => [],
         ];
 
         for ($m = 1; $m <= 12; $m++) {
-            $result['catalogLoan'][]      = $catalogLoan[$m] ?? 0;
-            $result['collectionLoan'][]   = $collectionLoan[$m] ?? 0;
-            $result['catalogReturn'][]    = $catalogReturn[$m] ?? 0;
+            $result['catalogLoan'][] = $catalogLoan[$m] ?? 0;
+            $result['collectionLoan'][] = $collectionLoan[$m] ?? 0;
+            $result['catalogReturn'][] = $catalogReturn[$m] ?? 0;
             $result['collectionReturn'][] = $collectionReturn[$m] ?? 0;
         }
 
@@ -316,11 +313,11 @@ class ChartController extends Controller
         $nonanggota = array_fill(0, 12, 0);
         $rombongan = array_fill(0, 12, 0);
 
-        $dataMember = MemberGuesses::selectRaw("
+        $dataMember = MemberGuesses::selectRaw('
                 MONTH(CreateDate) AS month,
                 NoAnggota,
                 COUNT(*) AS total
-            ")
+            ')
             ->whereYear('CreateDate', $year)
             ->groupBy('month', 'NoAnggota')
             ->get();
@@ -337,10 +334,10 @@ class ChartController extends Controller
             }
         }
 
-        $dataGroup = GroupGuesses::selectRaw("
+        $dataGroup = GroupGuesses::selectRaw('
                 MONTH(CreateDate) AS month,
                 COUNT(*) AS total
-            ")
+            ')
             ->whereYear('CreateDate', $year)
             ->groupBy('month')
             ->get();
@@ -351,10 +348,10 @@ class ChartController extends Controller
         }
 
         return response()->json([
-            'anggota'      => $anggota,
-            'nonanggota'   => $nonanggota,
-            'rombongan'    => $rombongan,
-            'year'         => $year
+            'anggota' => $anggota,
+            'nonanggota' => $nonanggota,
+            'rombongan' => $rombongan,
+            'year' => $year,
         ]);
     }
 
@@ -377,7 +374,7 @@ class ChartController extends Controller
         return response()->json([
             'anggota' => $anggota,
             'nonanggota' => $nonanggota,
-            'rombongan' => $rombongan
+            'rombongan' => $rombongan,
         ]);
     }
 
@@ -387,12 +384,12 @@ class ChartController extends Controller
         $year = $request->year ?? date('Y');
 
         $data = MemberGuesses::select(
-                    'members.DateOfBirth',
-                    'members.Sex_id'
-                )
-                ->join('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
-                ->whereYear('memberguesses.CreateDate', $year)
-                ->get();
+            'members.DateOfBirth',
+            'members.Sex_id'
+        )
+            ->join('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
+            ->whereYear('memberguesses.CreateDate', $year)
+            ->get();
 
         $ranges = [
             '0-12' => ['male' => 0, 'female' => 0],
@@ -404,22 +401,31 @@ class ChartController extends Controller
         ];
 
         foreach ($data as $row) {
-            if (!$row->DateOfBirth) continue;
+            if (! $row->DateOfBirth) {
+                continue;
+            }
 
             $age = \Carbon\Carbon::parse($row->DateOfBirth)->age;
             $sex = $row->Sex_id == 1 ? 'male' : 'female';
 
-            if ($age <= 12) $ranges['0-12'][$sex]++;
-            elseif ($age <= 17) $ranges['13-17'][$sex]++;
-            elseif ($age <= 25) $ranges['18-25'][$sex]++;
-            elseif ($age <= 40) $ranges['26-40'][$sex]++;
-            elseif ($age <= 60) $ranges['41-60'][$sex]++;
-            else $ranges['60+'][$sex]++;
+            if ($age <= 12) {
+                $ranges['0-12'][$sex]++;
+            } elseif ($age <= 17) {
+                $ranges['13-17'][$sex]++;
+            } elseif ($age <= 25) {
+                $ranges['18-25'][$sex]++;
+            } elseif ($age <= 40) {
+                $ranges['26-40'][$sex]++;
+            } elseif ($age <= 60) {
+                $ranges['41-60'][$sex]++;
+            } else {
+                $ranges['60+'][$sex]++;
+            }
         }
 
         return response()->json([
             'ranges' => $ranges,
-            'year'   => $year
+            'year' => $year,
         ]);
     }
 
@@ -428,36 +434,35 @@ class ChartController extends Controller
         $year = $request->year ?? date('Y');
 
         $data = MemberGuesses::select(
-                'memberguesses.JenisKelamin_id',
-                'memberguesses.NoAnggota',
-                'members.Sex_id'
-            )
+            'memberguesses.JenisKelamin_id',
+            'memberguesses.NoAnggota',
+            'members.Sex_id'
+        )
             ->leftJoin('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
             ->whereYear('memberguesses.CreateDate', $year)
             ->get();
 
         $result = [
-            "male"   => ["member" => 0, "non_member" => 0],
-            "female" => ["member" => 0, "non_member" => 0],
+            'male' => ['member' => 0, 'non_member' => 0],
+            'female' => ['member' => 0, 'non_member' => 0],
         ];
 
         foreach ($data as $row) {
 
-            $isMember = !empty($row->NoAnggota);
+            $isMember = ! empty($row->NoAnggota);
 
             if ($isMember) {
-                $gender = ($row->Sex_id == 1) ? "male" : "female";
-                $result[$gender]["member"]++;
-            }
-            else {
-                $gender = ($row->JenisKelamin_id == 1) ? "male" : "female";
-                $result[$gender]["non_member"]++;
+                $gender = ($row->Sex_id == 1) ? 'male' : 'female';
+                $result[$gender]['member']++;
+            } else {
+                $gender = ($row->JenisKelamin_id == 1) ? 'male' : 'female';
+                $result[$gender]['non_member']++;
             }
         }
 
         return response()->json([
-            "year" => $year,
-            "gender" => $result
+            'year' => $year,
+            'gender' => $result,
         ]);
     }
 
@@ -466,25 +471,25 @@ class ChartController extends Controller
         $year = $request->year ?? now()->year;
 
         $jobs = MemberGuesses::select(
-                    'master_pekerjaan.Pekerjaan as pekerjaan',
-                    DB::raw('COUNT(*) as total')
-                )
-                ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
-                ->whereYear('memberguesses.CreateDate', $year)
-                ->groupBy('memberguesses.Profesi_id', 'master_pekerjaan.Pekerjaan')
-                ->orderBy('total', 'DESC')
-                ->get();
+            'master_pekerjaan.Pekerjaan as pekerjaan',
+            DB::raw('COUNT(*) as total')
+        )
+            ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
+            ->whereYear('memberguesses.CreateDate', $year)
+            ->groupBy('memberguesses.Profesi_id', 'master_pekerjaan.Pekerjaan')
+            ->orderBy('total', 'DESC')
+            ->get();
 
         return response()->json([
             'year' => $year,
             'categories' => $jobs->pluck('pekerjaan'),
-            'values' => $jobs->pluck('total')
+            'values' => $jobs->pluck('total'),
         ]);
     }
 
     public function visitorHeatmap(Request $request)
     {
-        $year  = $request->year ?? now()->year;
+        $year = $request->year ?? now()->year;
         $month = $request->month ?? now()->month;
 
         // Jam range (07–08 s/d 16–17)
@@ -521,7 +526,7 @@ class ChartController extends Controller
             ')
             ->groupBy('day', 'hour')
             ->get();
-            
+
         $series = [];
 
         foreach ($days as $dayNumber => $dayName) {
@@ -536,13 +541,13 @@ class ChartController extends Controller
 
                 $data[] = [
                     'x' => $label,
-                    'y' => $count
+                    'y' => $count,
                 ];
             }
 
             $series[] = [
                 'name' => $dayName,
-                'data' => $data
+                'data' => $data,
             ];
         }
 

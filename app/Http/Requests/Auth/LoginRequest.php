@@ -6,7 +6,6 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
@@ -61,7 +60,7 @@ class LoginRequest extends FormRequest
 
         if (! $user || $user->password !== sha1($this->password)) {
             throw ValidationException::withMessages([
-                'username' => 'Username atau password salah.'
+                'username' => 'Username atau password salah.',
             ]);
         }
 
@@ -96,6 +95,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return strtolower($this->username) . '|' . $this->ip();
+        return strtolower($this->username).'|'.$this->ip();
     }
 }

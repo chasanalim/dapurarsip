@@ -11,7 +11,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $table = 'users'; // atau tabel anda
+
     protected $primaryKey = 'ID'; // GANTI dengan kolom PK sebenarnya
+
     public $incrementing = false; // jika PK bukan auto-increment
 
     protected $keyType = 'string'; // jika PK bukan integer

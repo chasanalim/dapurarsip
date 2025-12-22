@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\DateHelper;
 use App\Models\Catalog;
 use App\Models\Collection;
-use App\Models\Member;
 use App\Models\GuestSummary;
-use App\Helpers\DateHelper;
-use Illuminate\Http\Request;
+use App\Models\Member;
 
 class DashboardController extends Controller
 {
@@ -49,14 +48,14 @@ class DashboardController extends Controller
         $year_range = DateHelper::yearList();
         $month_range = DateHelper::monthList();
 
-        $summaryLoan   = Collection::getSummaryLoan();
+        $summaryLoan = Collection::getSummaryLoan();
         $summaryReturn = Collection::getSummaryReturn();
 
-       return view('pages.dashboard.catalogs-sirculation', [
+        return view('pages.dashboard.catalogs-sirculation', [
             'summaryLoan' => $summaryLoan,
             'summaryReturn' => $summaryReturn,
             'year_range' => $year_range,
-            'month_range' => $month_range
+            'month_range' => $month_range,
         ]);
     }
 
@@ -74,8 +73,7 @@ class DashboardController extends Controller
             'month_range' => $month_range,
             'dailyGuest' => $dailyGuest,
             'monthlyGuest' => $monthlyGuest,
-            'yearlyGuest' => $yearlyGuest
+            'yearlyGuest' => $yearlyGuest,
         ]);
     }
-
 }

@@ -13,11 +13,7 @@ return new class extends Migration
     {
         Schema::create('survey_increments', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('survey_id')->constrained('surveys')->doNothingOnDelete();
-
-            $table->integer('location_library_id');
-            $table->foreign('location_library_id')->references('ID')->on('location_library')->doNothingOnDelete();
+            $table->foreignId('response_id')->constrained('survey_responses')->cascadeOnDelete();
 
             // increments
             $table->integer('penambahan_judul_tercetak')->nullable();

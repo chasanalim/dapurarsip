@@ -19,7 +19,7 @@ class FormField extends Model
         'order',
         'section_index',
         'column_span',
-        'is_required'
+        'is_required',
     ];
 
     protected $casts = [

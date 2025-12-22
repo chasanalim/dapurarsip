@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class LocationLibrary extends Model
 {
     protected $table = 'location_library';
+
     protected $primaryKey = 'ID';
 
     public static function fetchDataByKeyword($keyword)
     {
-        return self::where('Code', 'LIKE', '%' . $keyword . '%')
-            ->orWhere('Name', 'LIKE', '%' . $keyword . '%')
+        return self::where('Code', 'LIKE', '%'.$keyword.'%')
+            ->orWhere('Name', 'LIKE', '%'.$keyword.'%')
             ->get();
     }
 

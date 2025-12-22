@@ -2,13 +2,13 @@
 
 namespace App\Extensions;
 
-use SessionHandlerInterface;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
+use SessionHandlerInterface;
 
 class YiiDbSessionHandler implements SessionHandlerInterface
 {
     protected $table = 'session';
+
     protected $lifetime;
 
     public function __construct($lifetime = 120)
@@ -49,7 +49,7 @@ class YiiDbSessionHandler implements SessionHandlerInterface
                 ['id' => $sessionId],
                 [
                     'expire' => $expire,
-                    'data'   => $data
+                    'data' => $data,
                 ]
             );
     }

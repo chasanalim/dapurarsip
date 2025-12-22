@@ -14,7 +14,7 @@ class Member extends Model
         $total_last_year = self::whereYear('CreateDate', '<=', now()->subYear()->year)->count();
 
         $increase_count = $total - $total_last_year;
-        $increase_percentage =  round(($increase_count / $total_last_year) * 100, 1);
+        $increase_percentage = round(($increase_count / $total_last_year) * 100, 1);
 
         return (object) [
             'total' => $total,

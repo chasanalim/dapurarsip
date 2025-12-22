@@ -8,8 +8,8 @@ class GuestSummary extends Model
 {
     public static function daily()
     {
-        $member  = MemberGuesses::getDailySummary();
-        $group   = GroupGuesses::getDailySummary();
+        $member = MemberGuesses::getDailySummary();
+        $group = GroupGuesses::getDailySummary();
 
         $total = $member->total + $group->total;
         $total_last = $member->total_last_period + $group->total_last_period;
@@ -19,18 +19,18 @@ class GuestSummary extends Model
             ? round(($increase_count / $total_last) * 100, 1)
             : 0;
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_last,
             'increase_count' => $increase_count,
-            'increase_percentage' => $increase_percentage
+            'increase_percentage' => $increase_percentage,
         ];
     }
 
     public static function monthly()
     {
-        $member  = MemberGuesses::getMonthlySummary();
-        $group   = GroupGuesses::getMonthlySummary();
+        $member = MemberGuesses::getMonthlySummary();
+        $group = GroupGuesses::getMonthlySummary();
 
         $total = $member->total + $group->total;
         $total_last = $member->total_last_period + $group->total_last_period;
@@ -40,18 +40,18 @@ class GuestSummary extends Model
             ? round(($increase_count / $total_last) * 100, 1)
             : 0;
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_last,
             'increase_count' => $increase_count,
-            'increase_percentage' => $increase_percentage
+            'increase_percentage' => $increase_percentage,
         ];
     }
 
     public static function yearly()
     {
-        $member  = MemberGuesses::getYearlySummary();
-        $group   = GroupGuesses::getYearlySummary();
+        $member = MemberGuesses::getYearlySummary();
+        $group = GroupGuesses::getYearlySummary();
 
         $total = $member->total + $group->total;
         $total_last = $member->total_last_period + $group->total_last_period;
@@ -61,12 +61,11 @@ class GuestSummary extends Model
             ? round(($increase_count / $total_last) * 100, 1)
             : 0;
 
-        return (object)[
+        return (object) [
             'total' => $total,
             'total_last_period' => $total_last,
             'increase_count' => $increase_count,
-            'increase_percentage' => $increase_percentage
+            'increase_percentage' => $increase_percentage,
         ];
     }
-
 }

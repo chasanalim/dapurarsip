@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 class FrequencySeeder extends Seeder
 {
@@ -14,14 +14,14 @@ class FrequencySeeder extends Seeder
 
         // 1. Insert ke tabel references
         $referenceId = DB::table('refferences')->insertGetId([
-            'Name'            => 'Frequency',
-            'Format_id'       => 1,
-            'CreateBy'        => 1,
-            'CreateDate'      => $now,
-            'CreateTerminal'  => 'system',
-            'UpdateBy'        => 1,
-            'UpdateDate'      => $now,
-            'UpdateTerminal'  => 'system',
+            'Name' => 'Frequency',
+            'Format_id' => 1,
+            'CreateBy' => 1,
+            'CreateDate' => $now,
+            'CreateTerminal' => 'system',
+            'UpdateBy' => 1,
+            'UpdateDate' => $now,
+            'UpdateTerminal' => 'system',
         ]);
 
         // 2. Data Frequency Items
@@ -34,14 +34,14 @@ class FrequencySeeder extends Seeder
 
         foreach ($items as $item) {
             DB::table('refferenceItems')->insert([
-                'Refference_id'  => $referenceId,
-                'Code'           => $item['code'],
-                'Name'           => $item['name'],
-                'CreateBy'       => 1,
-                'CreateDate'     => $now,
+                'Refference_id' => $referenceId,
+                'Code' => $item['code'],
+                'Name' => $item['name'],
+                'CreateBy' => 1,
+                'CreateDate' => $now,
                 'CreateTerminal' => 'system',
-                'UpdateBy'       => 1,
-                'UpdateDate'     => $now,
+                'UpdateBy' => 1,
+                'UpdateDate' => $now,
                 'UpdateTerminal' => 'system',
             ]);
         }

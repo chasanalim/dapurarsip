@@ -13,7 +13,7 @@ class FormController extends Controller
      */
     public function index()
     {
-        if (!request()->ajax()) {
+        if (! request()->ajax()) {
             return view('pages.forms.index');
         }
 
@@ -53,7 +53,7 @@ class FormController extends Controller
     {
         $form = Form::findOrFail($id);
 
-        return view('pages.forms.list.' . $form->path, ['form' => $form]);
+        return view('pages.forms.list.'.$form->path, ['form' => $form]);
     }
 
     /**

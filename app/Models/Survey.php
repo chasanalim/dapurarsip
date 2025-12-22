@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -23,9 +25,16 @@ class Survey extends Model
         'updated_by',
     ];
 
-    protected $dates = ['deleted_at'];
+    protected function casts(): array
+    {
+        return [
+            'open_date' => 'date',
+            'close_date' => 'date',
+            'is_active' => 'boolean',
+        ];
+    }
 
-    public function form()
+    public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
     }
@@ -33,5 +42,20 @@ class Survey extends Model
     public function frequency(): HasOne
     {
         return $this->hasOne(RefferenceItem::class, 'Code', 'frequency_code')->where('Refference_id', 151);
+    }
+
+    public function responses(): HasMany
+    {
+        return $this->hasMany(SurveyResponse::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'ID');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by', 'ID');
     }
 }
