@@ -6,109 +6,147 @@
             <!-- Header -->
             <div class="card-header">
                 <div class="row align-items-center">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <h5 class="mb-0">Daftar Isi Survei</h5>
-                        <small class="text-muted">Lihat dan kelola jawaban survei yang telah diisi</small>
-                    </div>
-                    <div class="col-md-6 text-end">
-                        <a href="{{ route('survey.responses.create') }}" class="btn btn-primary btn-sm">
-                            <i class="ti ti-plus me-2"></i>
-                            Isi Survei Baru
-                        </a>
+                        <small class="text-muted">Lihat dan isi survei yang tersedia</small>
                     </div>
                 </div>
             </div>
 
-            <!-- Filter Section -->
-            <div class="card-body border-bottom">
-                <div class="row g-3 align-items-center">
-                    <div class="col-md-3">
-                        <div class="form-floating form-floating-sm">
-                            <select class="form-select form-floating-sm" id="filter_show_all">
-                                <option value="false">Hanya Survei Terbuka</option>
-                                <option value="true">Semua Survei</option>
-                            </select>
-                            <label for="filter_show_all">Tampilkan</label>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-floating form-floating-sm">
-                            <select class="form-select form-floating-sm" id="filter_type">
-                                <option value="">Semua Status</option>
-                                <option value="filled">Sudah Terisi</option>
-                                <option value="unfilled">Belum Terisi</option>
-                                <option value="usage">Pemanfaatan</option>
-                                <option value="activity">Kegiatan</option>
-                            </select>
-                            <label for="filter_type">Status Isian</label>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="form-floating form-floating-sm">
-                            <input type="text" class="form-control form-floating-sm" id="filter_date" 
-                                placeholder="Pilih tanggal">
-                            <label for="filter_date">Tanggal Isi</label>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <button type="button" class="btn btn-secondary btn-sm w-100" id="btn-reset-filter">
-                            <i class="ti ti-refresh me-1"></i>
-                            Reset Filter
+            <!-- Tabs -->
+            <div class="card-body border-bottom pb-0">
+                <ul class="nav nav-tabs" id="surveyTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="open-tab" data-bs-toggle="tab" data-bs-target="#open" 
+                            type="button" role="tab" aria-controls="open" aria-selected="true">
+                            <i class="ti ti-door-enter me-1"></i>
+                            Open
                         </button>
-                    </div>
-                </div>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="closed-tab" data-bs-toggle="tab" data-bs-target="#closed" 
+                            type="button" role="tab" aria-controls="closed" aria-selected="false">
+                            <i class="ti ti-door-exit me-1"></i>
+                            Closed
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="filled-tab" data-bs-toggle="tab" data-bs-target="#filled" 
+                            type="button" role="tab" aria-controls="filled" aria-selected="false">
+                            <i class="ti ti-circle-check me-1"></i>
+                            Filled
+                        </button>
+                    </li>
+                </ul>
             </div>
 
-            <!-- DataTable -->
+            <!-- Tab Content -->
             <div class="card-body">
-                <div class="table-responsive">
-                    <table id="responses-table" class="table table-hover table-striped w-100">
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Survei</th>
-                                <th>Tipe</th>
-                                <th>Tanggal Isi</th>
-                                <th>Status Survei</th>
-                                <th>Status Isian</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
+                <div class="tab-content" id="surveyTabsContent">
+                    <!-- Open Tab -->
+                    <div class="tab-pane fade show active" id="open" role="tabpanel" aria-labelledby="open-tab">
+                        <div class="table-responsive">
+                            <table id="open-table" class="table table-hover table-striped w-100">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Survei</th>
+                                        <th>Periode</th>
+                                        <th>Tanggal Buka</th>
+                                        <th>Tanggal Tutup</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Closed Tab -->
+                    <div class="tab-pane fade" id="closed" role="tabpanel" aria-labelledby="closed-tab">
+                        <div class="table-responsive">
+                            <table id="closed-table" class="table table-hover table-striped w-100">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Survei</th>
+                                        <th>Periode</th>
+                                        <th>Tanggal Buka</th>
+                                        <th>Tanggal Tutup</th>
+                                        <th>Status Isian</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Filled Tab -->
+                    <div class="tab-pane fade" id="filled" role="tabpanel" aria-labelledby="filled-tab">
+                        <div class="table-responsive">
+                            <table id="filled-table" class="table table-hover table-striped w-100">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Survei</th>
+                                        <th>Periode</th>
+                                        <th>Tanggal Isi</th>
+                                        <th>Status Survei</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    @push('styles')
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    @endpush
-
     @push('scripts')
-        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
         <script>
-            $(document).ready(function() {
-                // Initialize Flatpickr for date filter
-                flatpickr("#filter_date", {
-                    dateFormat: "Y-m-d",
-                    allowInput: true
-                });
+            const periodeBadge = {
+                MONTHLY: (data) => {
+                    const [year, monthNum] = data.split('-');
+                    const monthNames = [
+                        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                    ];
+                    const monthName = monthNames[parseInt(monthNum) - 1];
+                    return `<span class="badge bg-info">${monthName} ${year}</span>`;
+                },
+                QUARTERLY: (data) => {
+                    const [year, quarter] = data.split('-Q');
+                    return `<span class="badge bg-warning">Triwulan ${quarter} ${year}</span>`;
+                },
+                SEMESTER: (data) => {
+                    const [year, semester] = data.split('-S');
+                    return `<span class="badge bg-success">Semester ${semester} ${year}</span>`;
+                },
+                YEARLY: (year) => {
+                    return `<span class="badge bg-primary">${year}</span>`;
+                }
+            };
 
-                // Initialize DataTable
-                const table = $('#responses-table').DataTable({
+            $(document).ready(function() {
+                let openTable, closedTable, filledTable;
+
+                // Initialize Open Table
+                openTable = $('#open-table').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('survey.responses.index') }}",
                         data: function(d) {
-                            d.show_all = $('#filter_show_all').val();
-                            d.type = $('#filter_type').val();
-                            d.date = $('#filter_date').val();
+                            d.status = 'open';
                         }
                     },
-                    columns: [{
+                    columns: [
+                        {
                             data: 'DT_RowIndex',
                             name: 'DT_RowIndex',
                             orderable: false,
@@ -121,38 +159,35 @@
                             width: '35%'
                         },
                         {
-                            data: 'response_type',
-                            name: 'response_type',
-                            width: '10%'
+                            data: 'periode',
+                            name: 's.periode',
+                            width: '15%',
+                            render: function(data, type, row) {
+                                if (row.frequency_code && periodeBadge[row.frequency_code]) {
+                                    return periodeBadge[row.frequency_code](data);
+                                }
+                                return data || '-';
+                            }
                         },
                         {
-                            data: 'response_date',
-                            name: 'response_date',
+                            data: 'open_date',
+                            name: 's.open_date',
                             width: '15%'
                         },
                         {
-                            data: 'survey_status',
-                            name: 'survey_status',
-                            orderable: false,
-                            width: '10%'
-                        },
-                        {
-                            data: 'fill_status',
-                            name: 'fill_status',
-                            orderable: false,
-                            width: '10%'
+                            data: 'close_date',
+                            name: 's.close_date',
+                            width: '15%'
                         },
                         {
                             data: 'action',
                             name: 'action',
                             orderable: false,
                             searchable: false,
-                            width: '10%'
+                            width: '15%'
                         }
                     ],
-                    order: [
-                        [3, 'desc']
-                    ],
+                    order: [[1, 'asc']],
                     language: {
                         processing: "Memuat data...",
                         lengthMenu: "Tampilkan _MENU_ data per halaman",
@@ -160,7 +195,7 @@
                         info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
                         infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
                         infoFiltered: "(difilter dari _MAX_ total data)",
-                        search: "Cari:",
+                        search: "Cari nama survei:",
                         paginate: {
                             first: "Pertama",
                             last: "Terakhir",
@@ -171,18 +206,159 @@
                     dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
                 });
 
-                // Filter change events
-                $('#filter_show_all, #filter_type, #filter_date').on('change', function() {
-                    table.ajax.reload();
+                // Initialize Closed Table
+                closedTable = $('#closed-table').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    ajax: {
+                        url: "{{ route('survey.responses.index') }}",
+                        data: function(d) {
+                            d.status = 'closed';
+                        }
+                    },
+                    columns: [
+                        {
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex',
+                            orderable: false,
+                            searchable: false,
+                            width: '5%'
+                        },
+                        {
+                            data: 'survey_name',
+                            name: 's.name',
+                            width: '35%'
+                        },
+                        {
+                            data: 'periode',
+                            name: 's.periode',
+                            width: '15%',
+                            render: function(data, type, row) {
+                                if (row.frequency_code && periodeBadge[row.frequency_code]) {
+                                    return periodeBadge[row.frequency_code](data);
+                                }
+                                return data || '-';
+                            }
+                        },
+                        {
+                            data: 'open_date',
+                            name: 's.open_date',
+                            width: '15%'
+                        },
+                        {
+                            data: 'close_date',
+                            name: 's.close_date',
+                            width: '15%'
+                        },
+                        {
+                            data: 'fill_status',
+                            name: 'fill_status',
+                            orderable: false,
+                            width: '15%'
+                        }
+                    ],
+                    order: [[1, 'asc']],
+                    language: {
+                        processing: "Memuat data...",
+                        lengthMenu: "Tampilkan _MENU_ data per halaman",
+                        zeroRecords: "Data tidak ditemukan",
+                        info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                        infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+                        infoFiltered: "(difilter dari _MAX_ total data)",
+                        search: "Cari nama survei:",
+                        paginate: {
+                            first: "Pertama",
+                            last: "Terakhir",
+                            next: "Selanjutnya",
+                            previous: "Sebelumnya"
+                        }
+                    },
+                    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
                 });
 
-                // Reset filter
-                $('#btn-reset-filter').on('click', function() {
-                    $('#filter_show_all').val('false');
-                    $('#filter_type').val('');
-                    $('#filter_date').val('');
-                    flatpickr("#filter_date").clear();
-                    table.ajax.reload();
+                // Initialize Filled Table
+                filledTable = $('#filled-table').DataTable({
+                    processing: true,
+                    serverSide: true,
+                    ajax: {
+                        url: "{{ route('survey.responses.index') }}",
+                        data: function(d) {
+                            d.status = 'filled';
+                        }
+                    },
+                    columns: [
+                        {
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex',
+                            orderable: false,
+                            searchable: false,
+                            width: '5%'
+                        },
+                        {
+                            data: 'survey_name',
+                            name: 's.name',
+                            width: '35%'
+                        },
+                        {
+                            data: 'periode',
+                            name: 's.periode',
+                            width: '15%',
+                            render: function(data, type, row) {
+                                if (row.frequency_code && periodeBadge[row.frequency_code]) {
+                                    return periodeBadge[row.frequency_code](data);
+                                }
+                                return data || '-';
+                            }
+                        },
+                        {
+                            data: 'response_date',
+                            name: 'response_date',
+                            width: '15%'
+                        },
+                        {
+                            data: 'survey_status',
+                            name: 'survey_status',
+                            orderable: false,
+                            width: '15%'
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false,
+                            width: '15%'
+                        }
+                    ],
+                    order: [[3, 'desc']],
+                    language: {
+                        processing: "Memuat data...",
+                        lengthMenu: "Tampilkan _MENU_ data per halaman",
+                        zeroRecords: "Data tidak ditemukan",
+                        info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                        infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+                        infoFiltered: "(difilter dari _MAX_ total data)",
+                        search: "Cari nama survei:",
+                        paginate: {
+                            first: "Pertama",
+                            last: "Terakhir",
+                            next: "Selanjutnya",
+                            previous: "Sebelumnya"
+                        }
+                    },
+                    dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
+                });
+
+                // Tab change event - reload table when tab is shown
+                $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
+                    const target = $(e.target).data('bs-target');
+                    
+                    if (target === '#open') {
+                        openTable.columns.adjust().draw();
+                    } else if (target === '#closed') {
+                        closedTable.columns.adjust().draw();
+                    } else if (target === '#filled') {
+                        filledTable.columns.adjust().draw();
+                    }
                 });
 
                 // Delete response
@@ -214,7 +390,7 @@
                                         timer: 2000,
                                         showConfirmButton: false
                                     });
-                                    table.ajax.reload();
+                                    filledTable.ajax.reload();
                                 },
                                 error: function(xhr) {
                                     Swal.fire({

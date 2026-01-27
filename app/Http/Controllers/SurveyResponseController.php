@@ -10,6 +10,7 @@ use App\Models\SurveyUsage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Yajra\DataTables\DataTables;
 
 class SurveyResponseController extends Controller
@@ -21,7 +22,7 @@ class SurveyResponseController extends Controller
         }
 
         $user = Auth::user();
-        $locationLibraryId = $user->location_library_id ?? null;
+        $locationLibraries = $user->locationLibraries ?? [];
 
         // Get all surveys with fill status
         $query = DB::table('surveys as s')
@@ -30,6 +31,7 @@ class SurveyResponseController extends Controller
                 's.name as survey_name',
                 's.description',
                 's.periode',
+                's.frequency_code',
                 's.open_date',
                 's.close_date',
                 'f.name as form_name',
@@ -45,39 +47,38 @@ class SurveyResponseController extends Controller
                 $join->on('s.frequency_code', '=', 'freq.Code')
                     ->where('freq.Refference_id', 151);
             })
-            ->leftJoin('survey_responses as sr', function ($join) use ($locationLibraryId) {
+            ->leftJoin('survey_responses as sr', function ($join) {
                 $join->on('s.id', '=', 'sr.survey_id')
-                    ->where('sr.location_library_id', '=', $locationLibraryId);
+                    ->join('userloclibforcol as ull', 'sr.location_library_id', '=', 'ull.LocLib_id')
+                    ->where('ull.User_id', '=', Auth::id());
             })
             ->where('s.is_active', 1)
             ->where('s.deleted_at', null);
 
-        // Default filter: only open surveys
-        if (request('show_all') !== 'true') {
+        // Filter by status from tabs
+        $status = request('status');
+        if ($status === 'open') {
+            // Open: survey masih terbuka (belum tutup) DAN belum terisi
             $query->where('s.open_date', '<=', now())
-                ->where('s.close_date', '>=', now());
+                ->where('s.close_date', '>=', now())
+                ->whereNull('sr.id');
+        } elseif ($status === 'closed') {
+            // Closed: survey sudah tutup DAN belum terisi
+            $query->where('s.close_date', '<', now())
+                ->whereNull('sr.id');
+        } elseif ($status === 'filled') {
+            // Filled: sudah diisi (terlepas dari status survey)
+            $query->where('sr.is_submitted', 1);
         }
 
-        // Filter by type
-        if (request()->filled('type')) {
-            $type = request('type');
-            if ($type === 'filled') {
-                $query->whereNotNull('sr.id');
-            } elseif ($type === 'unfilled') {
-                $query->whereNull('sr.id');
-            } elseif ($type === 'submitted') {
-                $query->where('sr.is_submitted', 1);
-            } elseif ($type === 'draft') {
-                $query->where('sr.is_submitted', 0);
-            }
+        // Default sorting
+        if ($status === 'filled') {
+            $query->orderByRaw('COALESCE(sr.created_at, s.created_at) desc');
+        } else {
+            $query->orderBy('s.close_date', 'desc');
         }
 
-        // Filter by date
-        if (request()->filled('date')) {
-            $query->whereDate('sr.created_at', request('date'));
-        }
-
-        $query->orderByRaw('COALESCE(sr.created_at, s.created_at) desc');
+        // dd($query->get());   
 
         return DataTables::of($query)
             ->addIndexColumn()
@@ -96,11 +97,7 @@ class SurveyResponseController extends Controller
             })
             ->addColumn('fill_status', function ($response) {
                 if ($response->response_id) {
-                    if ($response->is_submitted) {
-                        return '<span class="badge bg-success"><i class="ti ti-check me-1"></i>Terkirim</span>';
-                    } else {
-                        return '<span class="badge bg-info"><i class="ti ti-clock me-1"></i>Draft</span>';
-                    }
+                    return '<span class="badge bg-success"><i class="ti ti-check me-1"></i>Terisi</span>';
                 } else {
                     return '<span class="badge bg-warning"><i class="ti ti-alert-circle me-1"></i>Belum Terisi</span>';
                 }
@@ -110,12 +107,12 @@ class SurveyResponseController extends Controller
             })
             ->editColumn('survey_name', function ($response) {
                 $data = '<div>';
-                $data .= '<strong>'.e($response->survey_name).'</strong>';
+                $data .= '<strong>' . e($response->survey_name) . '</strong>';
                 if ($response->description) {
-                    $data .= '<br/><small class="text-muted">'.e($response->description).'</small>';
+                    $data .= '<br/><small class="text-muted">' . e($response->description) . '</small>';
                 }
-                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: '.e($response->periode).'</small>';
-                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> '.\Carbon\Carbon::parse($response->open_date)->format('d M Y').' - '.\Carbon\Carbon::parse($response->close_date)->format('d M Y').'</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: ' . e($response->periode) . '</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> ' . \Carbon\Carbon::parse($response->open_date)->format('d M Y') . ' - ' . \Carbon\Carbon::parse($response->close_date)->format('d M Y') . '</small>';
                 $data .= '</div>';
 
                 return $data;
@@ -127,7 +124,21 @@ class SurveyResponseController extends Controller
 
                 return '<span class="text-muted">-</span>';
             })
-            ->rawColumns(['survey_name', 'survey_status', 'fill_status', 'action', 'response_date'])
+            ->editColumn('open_date', function ($response) {
+                if ($response->open_date) {
+                    return \Carbon\Carbon::parse($response->open_date)->format('d M Y');
+                }
+
+                return '<span class="text-muted">-</span>';
+            })
+            ->editColumn('close_date', function ($response) {
+                if ($response->close_date) {
+                    return \Carbon\Carbon::parse($response->close_date)->format('d M Y');
+                }
+
+                return '<span class="text-muted">-</span>';
+            })
+            ->rawColumns(['survey_name', 'survey_status', 'fill_status', 'action', 'response_date', 'open_date', 'close_date'])
             ->make(true);
     }
 
@@ -153,13 +164,14 @@ class SurveyResponseController extends Controller
                 ->with('info', 'Anda sudah mengisi survei ini. Silakan edit jika perlu.');
         }
 
-        return view('pages.survey.responses.create', compact('survey'));
+        return view('pages.forms.list.' . $survey->form->path, ['survey' => $survey]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'survey_id' => 'required|exists:surveys,id',
+            'location_library_id' => 'required|exists:location_library,ID',
             'is_submitted' => 'boolean',
             // Increment fields
             'penambahan_judul_tercetak' => 'nullable|integer|min:0',
@@ -181,14 +193,15 @@ class SurveyResponseController extends Controller
             DB::beginTransaction();
 
             $user = Auth::user();
-            $isSubmitted = $request->boolean('is_submitted', false);
+            // Selalu submit ketika menyimpan, tidak ada draft lagi
+            $isSubmitted = true;
 
             // Create survey response
             $response = SurveyResponse::create([
                 'survey_id' => $validated['survey_id'],
-                'location_library_id' => $user->location_library_id,
+                'location_library_id' => $request->location_library_id,
                 'is_submitted' => $isSubmitted,
-                'submitted_at' => $isSubmitted ? now() : null,
+                'submitted_at' => now(),
                 'created_by' => $user->ID,
                 'updated_by' => $user->ID,
             ]);
@@ -227,17 +240,34 @@ class SurveyResponseController extends Controller
 
             DB::commit();
 
-            $message = $isSubmitted ? 'Survei berhasil dikirim!' : 'Draft survei berhasil disimpan!';
+            // Check if request is AJAX
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Survei berhasil dikirim!',
+                    'data' => [
+                        'response_id' => $response->id,
+                    ],
+                ]);
+            }
 
             return redirect()->route('survey.responses.index')
-                ->with('success', $message);
-
+                ->with('success', 'Survei berhasil dikirim!');
         } catch (\Exception $e) {
+            Log::error('Error storing survey response: ' . $e->getMessage());
             DB::rollBack();
+
+            // Check if request is AJAX
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                ], 500);
+            }
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
@@ -275,13 +305,9 @@ class SurveyResponseController extends Controller
             abort(403, 'Anda tidak memiliki akses ke response ini');
         }
 
-        // Check if submitted
-        if ($response->is_submitted) {
-            return redirect()->route('survey.responses.show', $id)
-                ->with('warning', 'Survei yang sudah terkirim tidak dapat diedit');
-        }
-
-        return view('pages.survey.responses.edit', compact('response'));
+        // Survei yang sudah terisi tidak dapat diedit lagi
+        return redirect()->route('survey.responses.show', $id)
+            ->with('warning', 'Survei yang sudah terisi tidak dapat diedit');
     }
 
     public function update(Request $request, $id)
@@ -294,91 +320,9 @@ class SurveyResponseController extends Controller
             abort(403, 'Anda tidak memiliki akses ke response ini');
         }
 
-        // Check if submitted
-        if ($response->is_submitted) {
-            return redirect()->back()
-                ->with('error', 'Survei yang sudah terkirim tidak dapat diedit');
-        }
-
-        $validated = $request->validate([
-            'is_submitted' => 'boolean',
-            // Increment fields
-            'penambahan_judul_tercetak' => 'nullable|integer|min:0',
-            'penambahan_eksemplar_tercetak' => 'nullable|integer|min:0',
-            'penambahan_judul_digital' => 'nullable|integer|min:0',
-            'penambahan_eksemplar_digital' => 'nullable|integer|min:0',
-            // Usage fields
-            'judul_tercetak_dimanfaatkan' => 'nullable|integer|min:0',
-            'eksemplar_tercetak_dimanfaatkan' => 'nullable|integer|min:0',
-            'judul_digital_dimanfaatkan' => 'nullable|integer|min:0',
-            'eksemplar_digital_dimanfaatkan' => 'nullable|integer|min:0',
-            // Activity fields
-            'jumlah_peserta_kegiatan' => 'nullable|integer|min:0',
-            'jumlah_pemustaka_luring_daring' => 'nullable|integer|min:0',
-            'jumlah_pemustaka_fasilitas_tik' => 'nullable|integer|min:0',
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            $isSubmitted = $request->boolean('is_submitted', false);
-
-            // Update response
-            $response->update([
-                'is_submitted' => $isSubmitted,
-                'submitted_at' => $isSubmitted ? now() : null,
-                'updated_by' => $user->ID,
-            ]);
-
-            // Update increment
-            $response->increment()->updateOrCreate(
-                ['response_id' => $response->id],
-                [
-                    'penambahan_judul_tercetak' => $validated['penambahan_judul_tercetak'] ?? null,
-                    'penambahan_eksemplar_tercetak' => $validated['penambahan_eksemplar_tercetak'] ?? null,
-                    'penambahan_judul_digital' => $validated['penambahan_judul_digital'] ?? null,
-                    'penambahan_eksemplar_digital' => $validated['penambahan_eksemplar_digital'] ?? null,
-                    'updated_by' => $user->ID,
-                ]
-            );
-
-            // Update usage
-            $response->usage()->updateOrCreate(
-                ['response_id' => $response->id],
-                [
-                    'judul_tercetak_dimanfaatkan' => $validated['judul_tercetak_dimanfaatkan'] ?? null,
-                    'eksemplar_tercetak_dimanfaatkan' => $validated['eksemplar_tercetak_dimanfaatkan'] ?? null,
-                    'judul_digital_dimanfaatkan' => $validated['judul_digital_dimanfaatkan'] ?? null,
-                    'eksemplar_digital_dimanfaatkan' => $validated['eksemplar_digital_dimanfaatkan'] ?? null,
-                    'updated_by' => $user->ID,
-                ]
-            );
-
-            // Update activity
-            $response->activity()->updateOrCreate(
-                ['response_id' => $response->id],
-                [
-                    'jumlah_peserta_kegiatan' => $validated['jumlah_peserta_kegiatan'] ?? null,
-                    'jumlah_pemustaka_luring_daring' => $validated['jumlah_pemustaka_luring_daring'] ?? null,
-                    'jumlah_pemustaka_fasilitas_tik' => $validated['jumlah_pemustaka_fasilitas_tik'] ?? null,
-                    'updated_by' => $user->ID,
-                ]
-            );
-
-            DB::commit();
-
-            $message = $isSubmitted ? 'Survei berhasil dikirim!' : 'Draft survei berhasil diperbarui!';
-
-            return redirect()->route('survey.responses.index')
-                ->with('success', $message);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            return redirect()->back()
-                ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
-        }
+        // Survei yang sudah terisi tidak dapat diedit lagi
+        return redirect()->back()
+            ->with('error', 'Survei yang sudah terisi tidak dapat diedit');
     }
 
     public function destroy($id)
@@ -392,35 +336,15 @@ class SurveyResponseController extends Controller
                 abort(403, 'Anda tidak memiliki akses ke response ini');
             }
 
-            // Check if submitted
-            if ($response->is_submitted) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Survei yang sudah terkirim tidak dapat dihapus',
-                ], 403);
-            }
-
-            DB::beginTransaction();
-
-            // Delete related data (cascading will handle this, but explicit is better)
-            $response->increment()->delete();
-            $response->usage()->delete();
-            $response->activity()->delete();
-            $response->delete();
-
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Draft survei berhasil dihapus',
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-
+            // Survei yang sudah terisi tidak dapat dihapus
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Survei yang sudah terisi tidak dapat dihapus',
+            ], 403);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ], 500);
         }
     }

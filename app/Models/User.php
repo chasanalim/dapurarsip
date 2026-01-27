@@ -43,4 +43,19 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'Role_id', 'ID');
     }
+
+    public function userLocLibForCols()
+    {
+        return $this->hasMany(UserLocLibForCol::class, 'User_id', 'ID');
+    }
+    
+    public function locationLibraries()
+    {
+        return $this->belongsToMany(
+            LocationLibrary::class,
+            'userloclibforcol',
+            'User_id',
+            'LocLib_id'
+        );
+    }
 }

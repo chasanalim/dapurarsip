@@ -72,12 +72,98 @@
             $('#location_library').on('select2:clear', function() {
                 $('#code_npp').text('-');
             });
+
+            // Handle form submission with AJAX
+            $('#surveyForm').on('submit', function(e) {
+                e.preventDefault();
+
+                const form = $(this);
+                const submitButton = form.find('button[type="submit"]');
+                const originalButtonText = submitButton.html();
+
+                // Validate location_library
+                if (!$('#location_library').val()) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Perhatian!',
+                        text: 'Silakan pilih instansi terlebih dahulu',
+                        confirmButtonColor: '#3085d6',
+                    });
+                    return;
+                }
+
+                // Disable button and show loading state
+                submitButton.prop('disabled', true)
+                    .html('<i class="ti ti-loader-2 ti-spin me-1"></i>Mengirim...');
+
+                // Get form data
+                const formData = new FormData(this);
+
+                // Send AJAX request
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Berhasil!',
+                                text: response.message,
+                                confirmButtonColor: '#3085d6',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = '{{ route("survey.responses.index") }}';
+                                }
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Gagal!',
+                                text: response.message || 'Terjadi kesalahan saat mengirim survei',
+                                confirmButtonColor: '#d33',
+                            });
+                            submitButton.prop('disabled', false).html(originalButtonText);
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'Terjadi kesalahan saat mengirim survei';
+                        
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        } else if (xhr.status === 422) {
+                            // Validation errors
+                            const errors = xhr.responseJSON.errors;
+                            if (errors) {
+                                errorMessage = Object.values(errors).flat().join('\n');
+                            }
+                        }
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: errorMessage,
+                            confirmButtonColor: '#d33',
+                        });
+                        
+                        submitButton.prop('disabled', false).html(originalButtonText);
+                    }
+                });
+            });
         });
     </script>
 @endpush
 
 @section('content')
-    <div>
+    <form action="{{ route('survey.responses.store') }}" method="POST" id="surveyForm">
+        @csrf
+        <input type="hidden" name="survey_id" value="{{ $survey->id ?? $form->id }}">
+        
         <div class="card">
             <div class="card-header bg-white py-3">
                 @php
@@ -148,7 +234,7 @@
                         <div class="col-md-8">
                             <div class="mb-3">
                                 <label class="form-label">Nama Instansi</label>
-                                <select name="location_library" id="location_library" class="form-select form-select-sm">
+                                <select name="location_library_id" id="location_library" class="form-select form-select-sm">
                                     <option value="" selected disabled>-- Pilih Instansi --</option>
                                 </select>
                             </div>
@@ -179,21 +265,19 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Peserta Kegiatan</label>
-                                <input type="number" name="activity_participants" class="form-control form-control-sm">
+                                <input type="number" name="jumlah_peserta_kegiatan" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Luring/Daring</label>
-                                <input type="number" name="library_users_online_offline"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="jumlah_pemustaka_luring_daring" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Fasilitas TIK</label>
-                                <input type="number" name="library_users_tik_facilities"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="jumlah_pemustaka_fasilitas_tik" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                     </div>
@@ -216,26 +300,25 @@
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
-                                <input type="number" name="addition_catalog_print" class="form-control form-control-sm">
+                                <input type="number" name="penambahan_judul_tercetak" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
-                                <input type="number" name="addition_exemplar_print" class="form-control form-control-sm">
+                                <input type="number" name="penambahan_eksemplar_tercetak" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
-                                <input type="number" name="addition_catalog_digital" class="form-control form-control-sm">
+                                <input type="number" name="penambahan_judul_digital" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
-                                <input type="number" name="addition_exemplar_digital"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="penambahan_eksemplar_digital" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                     </div>
@@ -258,29 +341,25 @@
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
-                                <input type="number" name="utilization_catalog_print"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="judul_tercetak_dimanfaatkan" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
-                                <input type="number" name="utilization_exemplar_print"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="eksemplar_tercetak_dimanfaatkan" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
-                                <input type="number" name="utilization_catalog_digital"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="judul_digital_dimanfaatkan" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
-                                <input type="number" name="utilization_exemplar_digital"
-                                    class="form-control form-control-sm">
+                                <input type="number" name="eksemplar_digital_dimanfaatkan" class="form-control form-control-sm" min="0">
                             </div>
                         </div>
                     </div>
@@ -288,7 +367,23 @@
             </div>
             {{-- End Section Pemanfaatan Katalog Koleksi --}}
         </div>
-    </div>
+
+        {{-- Action Buttons --}}
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ url()->previous() }}" class="btn btn-secondary">
+                        <i class="ti ti-arrow-left me-1"></i>Kembali
+                    </a>
+                    <div class="d-flex gap-2">
+                        <button type="submit" name="is_submitted" value="1" class="btn btn-primary">
+                            <i class="ti ti-send me-1"></i>Kirim Survei
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
 @endsection
 
 @push('scripts')

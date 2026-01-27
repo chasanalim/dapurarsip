@@ -15,4 +15,11 @@ class DataController extends Controller
 
         return response()->json($locationLibraries);
     }
+
+    public function authUsers(Request $request)
+    {
+        $users = auth()->user();
+
+        return response()->json($users);
+    }
 }

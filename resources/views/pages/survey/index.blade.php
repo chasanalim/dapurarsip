@@ -139,7 +139,7 @@
             <!-- DataTable -->
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="forms-table" class="table table-hover table-striped w-100">
+                    <table id="forms-table" class="table table-hover table-striped w-100 nowrap">
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -163,20 +163,27 @@
 
     @push('scripts')
         <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-
         <script src="https://cdn.jsdelivr.net/npm/moment@2.30.1/locale/id.js"></script>
+        <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
         <script>
             const frequencyBadge = {
-                MONTHLY: (year, month) => {
-                    return `<span class="badge bg-info">${year} Bulanan</span>`;
+                MONTHLY: (data) => {
+                    const [year, monthNum] = data.split('-');
+                    const monthNames = [
+                        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+                    ];
+                    const monthName = monthNames[parseInt(monthNum) - 1];
+                    return `<span class="badge bg-info">${monthName} ${year}</span>`;
                 },
-                QUARTERLY: (year, quarter) => {
-                    return `<span class="badge bg-warning">${year} Triwulan ${quarter}</span>`;
+                QUARTERLY: (data) => {
+                    const [year, quarter] = data.split('-Q');
+                    return `<span class="badge bg-warning">Triwulan ${quarter} ${year} </span>`;
                 },
-                SEMESTER: (year, semester) => {
-                    return `<span class="badge bg-success">${year} Semester ${semester}</span>`;
+                SEMESTER: (data) => {
+                    const [year, semester] = data.split('-S');
+                    return `<span class="badge bg-success">Semester ${semester} ${year} </span>`;
                 },
                 YEARLY: (year) => {
                     return `<span class="badge bg-info">${year}</span>`;
@@ -499,16 +506,19 @@
                             name: 'DT_RowIndex',
                             orderable: false,
                             searchable: false,
-                            width: '5%'
+                            width: '5%',
+                            responsivePriority: 1
                         },
                         {
                             data: 'name',
                             name: 'name',
-                            width: '40%',
+                            width: '30%',
+                            responsivePriority: 2
                         },
                         {
                             data: 'open_date',
                             name: 'open_date',
+                            responsivePriority: 4,
                             render: function(data, type, row) {
                                 const open = row.open_date ? moment(row.open_date).locale('id').format(
                                     'LL') : '-';
@@ -516,12 +526,12 @@
                                     .format('LL') : '-';
 
                                 return `
-                                    <div class="d-flex flex-column flex-md-row gap-3 justify-content-md-between">
+                                    <div class="d-flex flex-column gap-2">
                                         <div class="text-start">
                                             <small class="text-muted d-block">Open</small>
                                             <div class="fw-bold">${open}</div>
                                         </div>
-                                        <div class="text-start text-md-end">
+                                        <div class="text-start">
                                             <small class="text-muted d-block">Close</small>
                                             <div class="fw-bold">${close}</div>
                                         </div>
@@ -533,6 +543,7 @@
                             data: 'frequency',
                             name: 'frequency',
                             className: 'text-center',
+                            responsivePriority: 6,
                             render: function(data, type, row) {
                                 return `<span class="badge bg-primary">${data}</span>`;
                             }
@@ -541,6 +552,7 @@
                             data: 'period',
                             name: 'period',
                             className: 'text-center',
+                            responsivePriority: 5,
                             render: function(data, type, row) {
                                 return frequencyBadge[row.frequency_code](data);
                             }
@@ -549,6 +561,7 @@
                             data: 'is_active',
                             name: 'is_active',
                             className: 'text-center',
+                            responsivePriority: 7,
                             render: function(data) {
                                 if (data) {
                                     return '<span class="badge bg-success">Aktif</span>';
@@ -561,17 +574,28 @@
                             name: 'action',
                             className: 'text-center',
                             orderable: false,
-                            searchable: false
+                            searchable: false,
+                            responsivePriority: 3
                         }
                     ],
                     language: {
                         url: '{{ asset('assets/json/i18n/id.json') }}'
                     },
                     pageLength: 10,
-                    responsive: true,
+                    responsive: {
+                        details: {
+                            type: 'column',
+                            target: 'tr'
+                        }
+                    },
+                    autoWidth: false,
                     order: [
                         [0, 'desc']
-                    ]
+                    ],
+                    columnDefs: [{
+                        targets: [0, 3, 4, 5, 6],
+                        className: 'all'
+                    }]
                 });
             });
         </script>
