@@ -18,12 +18,13 @@
                 width: '100%',
                 responsive: true,
                 ajax: {
-                    url: "{{ url('api/v1/data/location-libraries') }}",
+                    url: "{{ url('api/v1/data/surveys-location-libraries-avail') }}",
                     dataType: 'json',
                     delay: 250,
                     data: function(params) {
                         return {
                             keyword: params.term,
+                            survey_id: '{{ $survey->id ?? 0 }}',
                         };
                     },
                     processResults: function(data) {

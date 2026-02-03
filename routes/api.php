@@ -5,11 +5,11 @@ use App\Http\Controllers\Api\V1\DataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Route::get('/user', function (Request $request) {
+//     return $request->user();
+// })->middleware('auth:sanctum');
 
-Route::middleware('guard')->prefix('v1')->group(function () {
+Route::prefix('v1')->group(function () {
     // Define your API v1 routes here
     Route::prefix('charts')->group(function () {
         Route::get('/catalog-growth-monthly', [ChartController::class, 'catalogGrowthMonthly']);
@@ -27,6 +27,5 @@ Route::middleware('guard')->prefix('v1')->group(function () {
 
     Route::prefix('data')->group(function () {
         Route::get('/location-libraries', [DataController::class, 'locationLibraries']);
-        Route::get('/auth/users', [DataController::class, 'authUsers']);
     });
 });

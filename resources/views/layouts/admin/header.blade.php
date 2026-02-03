@@ -29,18 +29,18 @@
                         </form>
                     </div>
                 </li>
-                <li class="pc-h-item d-none d-md-inline-flex">
+                {{-- <li class="pc-h-item d-none d-md-inline-flex">
                     <form class="header-search">
                         <i data-feather="search" class="icon-search"></i>
                         <input type="search" class="form-control" placeholder="Search here. . .">
                     </form>
-                </li>
+                </li> --}}
             </ul>
         </div>
         <!-- [Mobile Media Block end] -->
         <div class="ms-auto">
             <ul class="list-unstyled">
-                <li class="dropdown pc-h-item">
+                {{-- <li class="dropdown pc-h-item">
                     <a class="pc-head-link dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown" href="#"
                         role="button" aria-haspopup="false" aria-expanded="false">
                         <i class="ti ti-mail"></i>
@@ -115,7 +115,7 @@
                             <a href="#!" class="link-primary">View all</a>
                         </div>
                     </div>
-                </li>
+                </li> --}}
                 <li class="dropdown pc-h-item header-user-profile">
                     <a class="pc-head-link dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown" href="#"
                         role="button" aria-haspopup="false" data-bs-auto-close="outside" aria-expanded="false">
@@ -132,26 +132,24 @@
                                 <div class="flex-grow-1 ms-3">
                                     <h6 class="mb-1">{{ Auth::user()->Fullname }}</h6>
                                     <span class="status-dot bg-success"></span>
-                                    <span>Online</span>
+                                    <span>{{ Auth::user()->role->Name }}</span>
                                 </div>
-                                <a href="#!" class="pc-head-link bg-transparent"><i
-                                        class="ti ti-power text-danger"></i></a>
                             </div>
                         </div>
                         <ul class="nav drp-tabs nav-fill nav-tabs" id="mydrpTab" role="tablist">
-                            <li class="nav-item" role="presentation">
+                            {{-- <li class="nav-item" role="presentation">
                                 <button class="nav-link active" id="drp-t1" data-bs-toggle="tab"
                                     data-bs-target="#drp-tab-1" type="button" role="tab" aria-controls="drp-tab-1"
                                     aria-selected="true"><i class="ti ti-user"></i> Profile</button>
-                            </li>
+                            </li> --}}
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="drp-t2" data-bs-toggle="tab" data-bs-target="#drp-tab-2"
-                                    type="button" role="tab" aria-controls="drp-tab-2" aria-selected="false"><i
+                                <button class="nav-link active" id="drp-t2" data-bs-toggle="tab" data-bs-target="#drp-tab-2"
+                                    type="button" role="tab" aria-controls="drp-tab-2" aria-selected="true"><i
                                         class="ti ti-settings"></i> Setting</button>
                             </li>
                         </ul>
                         <div class="tab-content" id="mysrpTabContent">
-                            <div class="tab-pane fade show active" id="drp-tab-1" role="tabpanel"
+                            {{-- <div class="tab-pane fade show active" id="drp-tab-1" role="tabpanel"
                                 aria-labelledby="drp-t1" tabindex="0">
                                 <a href="#!" class="dropdown-item">
                                     <i class="ti ti-edit-circle"></i>
@@ -161,16 +159,21 @@
                                     <i class="ti ti-user"></i>
                                     <span>View Profile</span>
                                 </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-clipboard-list"></i>
-                                    <span>Social Profile</span>
+                                <a href="#!" class="dropdown-item"
+                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                    <i class="ti ti-power"></i>
+                                    <span>Logout</span>
                                 </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-wallet"></i>
-                                    <span>Billing</span>
+
+                            </div> --}}
+                            <div class="tab-pane fade show active" id="drp-tab-2" role="tabpanel" aria-labelledby="drp-t2"
+                                tabindex="0">
+                                <a href="{{ route('profile.settings') }}" class="dropdown-item">
+                                    <i class="ti ti-user"></i>
+                                    <span>Account Settings</span>
                                 </a>
                                 <a href="#!" class="dropdown-item"
-                                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                     <i class="ti ti-power"></i>
                                     <span>Logout</span>
                                 </a>
@@ -178,29 +181,6 @@
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf
                                 </form>
-                            </div>
-                            <div class="tab-pane fade" id="drp-tab-2" role="tabpanel" aria-labelledby="drp-t2"
-                                tabindex="0">
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-help"></i>
-                                    <span>Support</span>
-                                </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-user"></i>
-                                    <span>Account Settings</span>
-                                </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-lock"></i>
-                                    <span>Privacy Center</span>
-                                </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-messages"></i>
-                                    <span>Feedback</span>
-                                </a>
-                                <a href="#!" class="dropdown-item">
-                                    <i class="ti ti-list"></i>
-                                    <span>History</span>
-                                </a>
                             </div>
                         </div>
                     </div>

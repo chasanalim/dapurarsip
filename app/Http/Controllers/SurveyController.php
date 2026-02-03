@@ -269,4 +269,57 @@ class SurveyController extends Controller
 
         return $result;
     }
+
+    /**
+     * Display the responses for a specific survey.
+     */
+    public function responses(string $id)
+    {
+        $survey = Survey::findOrFail($id);
+
+        if (! request()->ajax()) {
+            return view('pages.survey.responses', ['survey' => $survey]);
+        }
+
+        $locationLibraries = DB::table('location_library as ll')
+            ->select(
+                'll.ID',
+                'll.Code',
+                'll.Name',
+                DB::raw('COALESCE(sr.is_submitted, 0) as is_submitted'),
+                'sr.submitted_at',
+                'sr.id as response_id'
+            )
+            ->leftJoin('survey_responses as sr', function ($join) use ($id) {
+                $join->on('ll.ID', '=', 'sr.location_library_id')
+                    ->where('sr.survey_id', '=', $id);
+            })
+            ->orderBy('ll.Name');
+
+        return DataTables::of($locationLibraries)
+            ->addIndexColumn()
+            ->editColumn('is_submitted', function ($library) {
+                if ($library->is_submitted) {
+                    return '<span class="badge bg-success">Sudah Mengisi</span>';
+                }
+
+                return '<span class="badge bg-secondary">Belum Mengisi</span>';
+            })
+            ->editColumn('submitted_at', function ($library) {
+                if ($library->submitted_at) {
+                    return Carbon::parse($library->submitted_at)->format('d/m/Y H:i');
+                }
+
+                return '-';
+            })
+            ->addColumn('action', function ($library) {
+                if ($library->response_id) {
+                    return '<a href="'.route('survey.responses.show', $library->response_id).'" class="btn btn-sm btn-info" title="Lihat Isi Survei"><i class="ti ti-eye"></i></a>';
+                }
+
+                return '<span class="text-muted">-</span>';
+            })
+            ->rawColumns(['is_submitted', 'action'])
+            ->make(true);
+    }
 }

@@ -17,6 +17,10 @@ class RedirectIfAuthenticated
     public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
             return redirect()->route('login'); // arahkan ke halaman login
         }
 

@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
@@ -31,11 +33,13 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected $appends = ['is_admin'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            // HAPUS password => hashed
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -48,7 +52,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserLocLibForCol::class, 'User_id', 'ID');
     }
-    
+
     public function locationLibraries()
     {
         return $this->belongsToMany(
@@ -56,6 +60,18 @@ class User extends Authenticatable
             'userloclibforcol',
             'User_id',
             'LocLib_id'
+        );
+    }
+
+    protected function isAdmin(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                return DB::table('userloclibforcol')
+                    ->where('User_id', $this->ID)
+                    ->where('LocLib_id', 3)
+                    ->exists();
+            }
         );
     }
 }
