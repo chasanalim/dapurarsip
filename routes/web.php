@@ -15,6 +15,10 @@ Route::middleware('web')->group(function () {
     require __DIR__.'/auth.php';
 });
 
+Route::get('/inlislite3', function () {
+    return redirect()->away(env('APP_INLISLITE3_URL'));
+})->name('inlislite3');
+
 // HOME REDIRECT
 Route::get('/', function () {
     if (Auth::check()) {

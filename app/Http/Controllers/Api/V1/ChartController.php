@@ -159,14 +159,14 @@ class ChartController extends Controller
                 break;
             case 'cetak':
                 // Query to get total collections and catalogs by location library up to the specified date
-                // $data = DB::table('location_library as ll')
-                //     ->join('collections as col', 'col.Location_Library_id', '=', 'll.ID')
-                //     ->selectRaw('ll.ID, ll.Name, COUNT(col.ID) as total_collections, COUNT(DISTINCT col.Catalog_id) as total_catalogs')
-                //     ->where('col.CreateDate', '<=', $date)
-                //     ->groupBy('ll.ID')
-                //     ->get();
+                $data = DB::table('location_library as ll')
+                    ->join('collections as col', 'col.Location_Library_id', '=', 'll.ID')
+                    ->selectRaw('ll.ID, ll.Name, COUNT(col.ID) as total_collections, COUNT(DISTINCT col.Catalog_id) as total_catalogs')
+                    ->where('col.CreateDate', '<=', $date)
+                    ->groupBy('ll.ID')
+                    ->get();
 
-                // return response()->json($data);
+                return response()->json($data);
 
                 // For demonstration, returning static data
                 return response()->json([

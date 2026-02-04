@@ -107,12 +107,12 @@ class SurveyResponseController extends Controller
             })
             ->editColumn('survey_name', function ($response) {
                 $data = '<div>';
-                $data .= '<strong>'.e($response->survey_name).'</strong>';
+                $data .= '<strong>' . e($response->survey_name) . '</strong>';
                 if ($response->description) {
-                    $data .= '<br/><small class="text-muted">'.e($response->description).'</small>';
+                    $data .= '<br/><small class="text-muted">' . e($response->description) . '</small>';
                 }
-                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: '.e($response->periode).'</small>';
-                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> '.\Carbon\Carbon::parse($response->open_date)->format('d M Y').' - '.\Carbon\Carbon::parse($response->close_date)->format('d M Y').'</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: ' . e($response->periode) . '</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> ' . \Carbon\Carbon::parse($response->open_date)->format('d M Y') . ' - ' . \Carbon\Carbon::parse($response->close_date)->format('d M Y') . '</small>';
                 $data .= '</div>';
 
                 return $data;
@@ -164,7 +164,7 @@ class SurveyResponseController extends Controller
                 ->with('info', 'Anda sudah mengisi survei ini. Silakan edit jika perlu.');
         }
 
-        return view('pages.forms.list.'.$survey->form->path, ['survey' => $survey]);
+        return view('pages.forms.list.' . $survey->form->path, ['survey' => $survey]);
     }
 
     public function store(Request $request)
@@ -254,40 +254,35 @@ class SurveyResponseController extends Controller
             return redirect()->route('survey.responses.index')
                 ->with('success', 'Survei berhasil dikirim!');
         } catch (\Exception $e) {
-            Log::error('Error storing survey response: '.$e->getMessage());
+            Log::error('Error storing survey response: ' . $e->getMessage());
             DB::rollBack();
 
             // Check if request is AJAX
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
                 ], 500);
             }
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
+                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 
     public function show($id)
     {
-        $response = SurveyResponse::with([
-            'survey.form',
-            'locationLibrary',
-            'increment',
-            'usage',
-            'activity',
-        ])->findOrFail($id);
+        $response = SurveyResponse::findOrFail($id);
+        $form = $response->survey()->with('form')->first()->form;
 
         // Check authorization
-        $user = Auth::user();
-        if ($response->location_library_id !== $user->location_library_id) {
-            abort(403, 'Anda tidak memiliki akses ke response ini');
-        }
+        // $user = Auth::user();
+        // if (($response->location_library_id !== $user->location_library_id) || $user->is_admin == 1) {
+        //     abort(403, 'Anda tidak memiliki akses ke response ini');
+        // }
 
-        return view('pages.survey.responses.show', compact('response'));
+        return view('pages.forms.list.' . $form->path, ['is_view_only' => true, 'survey' => $response->survey, 'location_library' => $response->locationLibrary()->first(), 'response' => $response]); 
     }
 
     public function edit($id)
@@ -301,7 +296,7 @@ class SurveyResponseController extends Controller
 
         // Check authorization
         $user = Auth::user();
-        if ($response->location_library_id !== $user->location_library_id) {
+        if (($response->location_library_id !== $user->location_library_id) || $user->is_admin == 1) {
             abort(403, 'Anda tidak memiliki akses ke response ini');
         }
 
@@ -344,7 +339,7 @@ class SurveyResponseController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
             ], 500);
         }
     }

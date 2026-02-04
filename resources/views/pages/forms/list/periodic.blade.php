@@ -119,14 +119,16 @@
                                 allowEscapeKey: false,
                             }).then((result) => {
                                 if (result.isConfirmed) {
-                                    window.location.href = '{{ route("survey.responses.index") }}';
+                                    window.location.href =
+                                        '{{ route('survey.responses.index') }}';
                                 }
                             });
                         } else {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Gagal!',
-                                text: response.message || 'Terjadi kesalahan saat mengirim survei',
+                                text: response.message ||
+                                    'Terjadi kesalahan saat mengirim survei',
                                 confirmButtonColor: '#d33',
                             });
                             submitButton.prop('disabled', false).html(originalButtonText);
@@ -134,7 +136,7 @@
                     },
                     error: function(xhr) {
                         let errorMessage = 'Terjadi kesalahan saat mengirim survei';
-                        
+
                         if (xhr.responseJSON && xhr.responseJSON.message) {
                             errorMessage = xhr.responseJSON.message;
                         } else if (xhr.status === 422) {
@@ -151,7 +153,7 @@
                             text: errorMessage,
                             confirmButtonColor: '#d33',
                         });
-                        
+
                         submitButton.prop('disabled', false).html(originalButtonText);
                     }
                 });
@@ -163,23 +165,23 @@
 @section('content')
     <form action="{{ route('survey.responses.store') }}" method="POST" id="surveyForm">
         @csrf
-        <input type="hidden" name="survey_id" value="{{ $survey->id ?? $form->id }}">
-        
+        <input type="hidden" name="survey_id" value="{{ $survey->id ?? ($form->id ?? 0) }}">
+
         <div class="card">
             <div class="card-header bg-white py-3">
                 @php
-                    $title = $form->name ?? $survey->name ?? '-';
-                    $subtitle = $form->description ?? $survey->description ?? null;
-                    $frequency = $form->frequency_code ?? $survey->frequency->Name ?? '-';
-                    $periode = $form->periode ?? $survey->periode ?? '-';
-                    $openDate = $form->open_date ?? $survey->open_date ?? null;
-                    $closeDate = $form->close_date ?? $survey->close_date ?? null;
+                    $title = $form->name ?? ($survey->name ?? '-');
+                    $subtitle = $form->description ?? ($survey->description ?? null);
+                    $frequency = $form->frequency_code ?? ($survey->frequency->Name ?? '-');
+                    $periode = $form->periode ?? ($survey->periode ?? '-');
+                    $openDate = $form->open_date ?? ($survey->open_date ?? null);
+                    $closeDate = $form->close_date ?? ($survey->close_date ?? null);
                 @endphp
 
                 <div class="row align-items-center">
                     <div class="col-md-6">
                         <h3 class="mb-0">{{ $title }}</h3>
-                        @if($subtitle)
+                        @if ($subtitle)
                             <h5 class="text-muted">{{ $subtitle }}</h5>
                         @endif
                     </div>
@@ -209,6 +211,15 @@
                                     {{ $closeDate ? \Carbon\Carbon::parse($closeDate)->locale('id')->translatedFormat('d F Y') : '-' }}
                                 </div>
                             </div>
+
+                            @if ($response->is_submitted)
+                            <div class="text-start text-md-end">
+                                <small class="text-muted d-block">Submit</small>
+                                <div class="fw-bold">
+                                    {{ $response->submitted_at ? \Carbon\Carbon::parse($response->submitted_at)->locale('id')->translatedFormat('d F Y H:i') : '-' }}
+                                </div>
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -235,15 +246,19 @@
                         <div class="col-md-8">
                             <div class="mb-3">
                                 <label class="form-label">Nama Instansi</label>
+                                @if ($is_view_only)
+                                    <p>{{ $location_library->Name ?? '-' }}</p>
+                                @else
                                 <select name="location_library_id" id="location_library" class="form-select form-select-sm">
                                     <option value="" selected disabled>-- Pilih Instansi --</option>
                                 </select>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Code / NPP</label>
-                                <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">-</p>
+                                <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">{{ $location_library->Code ?? '-' }}</p>
                             </div>
                         </div>
                     </div>
@@ -262,23 +277,42 @@
                         </div>
                     </div>
 
+                    @php
+                        $activity = $response->activity()->first();
+                    @endphp
+
                     <div class="card-body row">
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Peserta Kegiatan</label>
-                                <input type="number" name="jumlah_peserta_kegiatan" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $activity->jumlah_peserta_kegiatan ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="jumlah_peserta_kegiatan"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Luring/Daring</label>
-                                <input type="number" name="jumlah_pemustaka_luring_daring" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $activity->jumlah_pemustaka_luring_daring ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="jumlah_pemustaka_luring_daring"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Fasilitas TIK</label>
-                                <input type="number" name="jumlah_pemustaka_fasilitas_tik" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $activity->jumlah_pemustaka_fasilitas_tik ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="jumlah_pemustaka_fasilitas_tik"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -297,29 +331,53 @@
                         </div>
                     </div>
 
+                    @php
+                        $incremental = $response->incremental()->first();
+                    @endphp
+
                     <div class="card-body row">
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
-                                <input type="number" name="penambahan_judul_tercetak" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $incremental->penambahan_judul_tercetak ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="penambahan_judul_tercetak"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
-                                <input type="number" name="penambahan_eksemplar_tercetak" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $incremental->penambahan_eksemplar_tercetak ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="penambahan_eksemplar_tercetak"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
-                                <input type="number" name="penambahan_judul_digital" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $incremental->penambahan_judul_digital ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="penambahan_judul_digital"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
-                                <input type="number" name="penambahan_eksemplar_digital" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $incremental->penambahan_eksemplar_digital ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="penambahan_eksemplar_digital"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -338,29 +396,53 @@
                         </div>
                     </div>
 
+                    @php
+                        $usage = $response->usage()->first();
+                    @endphp
+
                     <div class="card-body row">
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
-                                <input type="number" name="judul_tercetak_dimanfaatkan" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $usage->judul_tercetak_dimanfaatkan ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="judul_tercetak_dimanfaatkan"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
-                                <input type="number" name="eksemplar_tercetak_dimanfaatkan" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $usage->eksemplar_tercetak_dimanfaatkan ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="eksemplar_tercetak_dimanfaatkan"
+                                    class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
-                                <input type="number" name="judul_digital_dimanfaatkan" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $usage->judul_digital_dimanfaatkan ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="judul_digital_dimanfaatkan"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-3">
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
-                                <input type="number" name="eksemplar_digital_dimanfaatkan" class="form-control form-control-sm" min="0">
+                                @if ($is_view_only)
+                                    <p>{{ $usage->eksemplar_digital_dimanfaatkan ?? '-' }}</p>
+                                @else
+                                    <input type="number" name="eksemplar_digital_dimanfaatkan"
+                                        class="form-control form-control-sm" min="0">
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -376,11 +458,13 @@
                     <a href="{{ url()->previous() }}" class="btn btn-secondary">
                         <i class="ti ti-arrow-left me-1"></i>Kembali
                     </a>
-                    <div class="d-flex gap-2">
-                        <button type="submit" name="is_submitted" value="1" class="btn btn-primary">
-                            <i class="ti ti-send me-1"></i>Kirim Survei
-                        </button>
-                    </div>
+                    @if (!isset($is_view_only) || !$is_view_only)
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="is_submitted" value="1" class="btn btn-primary">
+                                <i class="ti ti-send me-1"></i>Kirim Survei
+                            </button>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

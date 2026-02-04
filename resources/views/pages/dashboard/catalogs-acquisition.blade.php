@@ -7,22 +7,22 @@
     <!-- [ Main Content ] start -->
     <div class="row">
         <!-- [ sample-page ] start -->
-        <div class="col-md-6 col-xl-3">
+        <div class="col-md-12 col-xl-6">
             <x-dashboard.card.summary title="Total Katalog Cetak" :total="number_format($summary->catalogs->total)" :increaseCount="number_format($summary->catalogs->increase_count)" :increasePercentage="$summary->catalogs->increase_percentage"
                 color="success" :trend="$summary->catalogs->increase_percentage > 0 ? 'up' : 'down'" />
         </div>
-        <div class="col-md-6 col-xl-3">
+        <div class="col-md-12 col-xl-6">
             <x-dashboard.card.summary title="Total Eksemplar Cetak" :total="number_format($summary->collections->total)" :increaseCount="number_format($summary->collections->increase_count)" :increasePercentage="$summary->collections->increase_percentage"
                 color="warning" :trend="$summary->collections->increase_percentage > 0 ? 'up' : 'down'" />
         </div>
-        <div class="col-md-6 col-xl-3">
+        {{-- <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Katalog Digital" :total="number_format(14302)" :increaseCount="number_format(1250)" :increasePercentage="8.5"
                 color="success" :trend="'up'" />
         </div>
         <div class="col-md-6 col-xl-3">
             <x-dashboard.card.summary title="Total Eksemplar Digital" :total="number_format(18233)" :increaseCount="number_format(4200)"
                 :increasePercentage="13.5" color="warning" :trend="'up'" />
-        </div>
+        </div> --}}
 
 
         @push('scripts')
@@ -401,7 +401,7 @@
             </script>
         @endpush
 
-        <div class="col-md-12 col-xl-6">
+        {{-- <div class="col-md-12 col-xl-6">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="mb-0">Populasi Katalog Digital</h5>
                 <div class="form-group mb-0">
@@ -623,6 +623,6 @@
                     }
                 });
             </script>
-        @endpush
+        @endpush --}}
     </div>
 @endsection

@@ -116,6 +116,12 @@
                         </div>
                     </div>
                 </li> --}}
+                <li class="pc-h-item header-user-profile">
+                    <a href="{{ route('inlislite3') }}" class="pc-head-link" target="_blank">
+                        <i class="ti ti-book me-2"></i>
+                        <span>INLISLite v3</span>
+                    </a>   
+                </li>
                 <li class="dropdown pc-h-item header-user-profile">
                     <a class="pc-head-link dropdown-toggle arrow-none me-0" data-bs-toggle="dropdown" href="#"
                         role="button" aria-haspopup="false" data-bs-auto-close="outside" aria-expanded="false">
