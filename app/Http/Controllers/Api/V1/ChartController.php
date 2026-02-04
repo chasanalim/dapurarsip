@@ -15,7 +15,7 @@ class ChartController extends Controller
     public function catalogGrowthMonthly(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
+            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
         ]);
 
         $year = $request->year ?? date('Y');
@@ -64,7 +64,7 @@ class ChartController extends Controller
     public function collectionGrowthMonthly(Request $request)
     {
         $request->validate([
-            'year' => 'nullable|integer|min:2000|max:'.date('Y'),
+            'year' => 'nullable|integer|min:2000|max:' . date('Y'),
         ]);
 
         $year = $request->year ?? date('Y');
@@ -118,7 +118,7 @@ class ChartController extends Controller
 
         $month = $request->month ?? date('m');
         $year = $request->year ?? date('Y');
-        $date = Carbon::parse($year.'-'.str_pad($month, 2, '0', STR_PAD_LEFT).'-01')->endOfMonth()->toDateString();
+        $date = Carbon::parse($year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-01')->endOfMonth()->toDateString();
         $type = $request->type ?? 'cetak';
 
         switch ($type) {
@@ -161,9 +161,14 @@ class ChartController extends Controller
                 // Query to get total collections and catalogs by location library up to the specified date
                 $data = DB::table('location_library as ll')
                     ->join('collections as col', 'col.Location_Library_id', '=', 'll.ID')
-                    ->selectRaw('ll.ID, ll.Name, COUNT(col.ID) as total_collections, COUNT(DISTINCT col.Catalog_id) as total_catalogs')
-                    ->where('col.CreateDate', '<=', $date)
-                    ->groupBy('ll.ID')
+                    ->where('col.CreateDate', '<=', '2026-01-31')
+                    ->select(
+                        'll.ID',
+                        'll.Name',
+                        DB::raw('COUNT(col.ID) as total_collections'),
+                        DB::raw('COUNT(DISTINCT col.Catalog_id) as total_catalogs')
+                    )
+                    ->groupBy('ll.ID', 'll.Name')
                     ->get();
 
                 return response()->json($data);
@@ -225,7 +230,7 @@ class ChartController extends Controller
         $catalogLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
-            ->selectRaw('MONTH('.$dateColumn.') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
@@ -234,7 +239,7 @@ class ChartController extends Controller
         $collectionLoan = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Loan')
             ->whereYear($dateColumn, $year)
-            ->selectRaw('MONTH('.$dateColumn.') as month, COUNT(collections.ID) as count')
+            ->selectRaw('MONTH(' . $dateColumn . ') as month, COUNT(collections.ID) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
@@ -245,7 +250,7 @@ class ChartController extends Controller
         $catalogReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Return')
             ->whereYear($returnDateColumn, $year)
-            ->selectRaw('MONTH('.$returnDateColumn.') as month, COUNT(DISTINCT collections.Catalog_id) as count')
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(DISTINCT collections.Catalog_id) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
@@ -254,7 +259,7 @@ class ChartController extends Controller
         $collectionReturn = CollectionLoanItem::join('collections', 'collections.ID', '=', 'collectionloanitems.Collection_id')
             // ->where('collectionloanitems.LoanStatus', 'Return')
             ->whereYear($returnDateColumn, $year)
-            ->selectRaw('MONTH('.$returnDateColumn.') as month, COUNT(collections.ID) as count')
+            ->selectRaw('MONTH(' . $returnDateColumn . ') as month, COUNT(collections.ID) as count')
             ->groupBy('month')
             ->pluck('count', 'month')
             ->toArray();
