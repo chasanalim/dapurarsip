@@ -3,12 +3,47 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MemberGuesses extends Model
 {
     protected $primaryKey = 'ID';
 
     protected $table = 'memberguesses';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'NoAnggota',
+        'Nama',
+        'Status_id',
+        'MasaBerlaku_id',
+        'Location_Id',
+        'TujuanKunjungan_Id',
+        'JenisKelamin_id',
+        'Profesi_id',
+        'PendidikanTerakhir_id',
+        'LOCATIONLOANS_ID',
+        'Alamat',
+        'Information',
+        'NoPengunjung',
+        'CreateBy',
+        'CreateDate',
+        'CreateTerminal',
+        'UpdateBy',
+        'UpdateDate',
+        'UpdateTerminal',
+    ];
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'Location_Id', 'ID');
+    }
+
+    public function locationLibrary(): BelongsTo
+    {
+        return $this->belongsTo(LocationLibrary::class, 'LOCATIONLOANS_ID', 'ID');
+    }
 
     public static function getDailySummary()
     {

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\DataController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\GuestBookController;
+use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SurveyController;
 use App\Http\Controllers\SurveyResponseController;
@@ -62,6 +64,14 @@ Route::middleware('guard')->group(function () {
     Route::resource('/survey', SurveyController::class);
     Route::get('/survey/{survey}/responses', [SurveyController::class, 'responses'])->name('survey.responses');
 
+    // Library Routes
+    Route::prefix('library')->name('library.')->group(function () {
+        Route::get('/', [LibraryController::class, 'index'])->name('index');
+        Route::get('/{id}', [LibraryController::class, 'show'])->name('show');
+        Route::get('/location/{locationId}/guestbook/generate-token', [GuestBookController::class, 'generateToken'])
+            ->name('location.guestbook.generate-token');
+    });
+
     Route::prefix('api/v1')->group(function () {
         Route::get('/user', function (Request $request) {
             return $request->user();
@@ -71,4 +81,12 @@ Route::middleware('guard')->group(function () {
             Route::get('/surveys-location-libraries-avail', [DataController::class, 'surveysLocationLibrariesAvail']);
         });
     });
+});
+
+// Guest Book Routes (Public - No Auth Required)
+Route::prefix('guestbook')->name('guestbook.')->group(function () {
+    Route::get('/{locationId}/{token}', [GuestBookController::class, 'show'])->name('show');
+    Route::post('/{locationId}/{token}', [GuestBookController::class, 'store'])->name('store');
+    Route::post('/{locationId}/{token}/member', [GuestBookController::class, 'storeMemberVisit'])->name('store.member');
+    Route::get('/{locationId}/{token}/thankyou', [GuestBookController::class, 'thankYou'])->name('thankyou');
 });

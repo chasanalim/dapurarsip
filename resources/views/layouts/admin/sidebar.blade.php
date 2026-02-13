@@ -18,7 +18,7 @@
                         ['label' => 'Statistik Pengunjung', 'route' => route('dashboard.guest-book')],
                     ]" />
 
-                    <x-admin.sidebar-link-caption label="Manajemen Survei" />
+                    <x-admin.sidebar-link-caption label="Manajemen" />
 
                     <x-admin.sidebar-link :label="'Survei'" :icon="'ti ti-clipboard-list'" :childs="[
                         ['label' => 'Daftar Survei', 'route' => route('survey.index')],
@@ -29,6 +29,10 @@
                 <x-admin.sidebar-link-caption label="Survei" />
 
                 <x-admin.sidebar-link :label="'Isi Survei'" :icon="'ti ti-pencil'" :route="route('survey.responses.index')" />
+
+                <x-admin.sidebar-link-caption label="Manajemen Perpustakaan" />
+
+                <x-admin.sidebar-link :label="'Daftar Perpustakaan'" :icon="'ti ti-building-bank'" :route="route('library.index')" />
 
             </ul>
         </div>
