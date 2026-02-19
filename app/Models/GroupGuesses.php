@@ -10,6 +10,82 @@ class GroupGuesses extends Model
 
     protected $table = 'groupguesses';
 
+    public $timestamps = false;
+
+    protected $fillable = [
+        'NamaKetua',
+        'NomerTelponKetua',
+        'AsalInstansi',
+        'AlamatInstansi',
+        'TeleponInstansi',
+        'EmailInstansi',
+        'CountPersonel',
+        'CountPNS',
+        'CountPSwasta',
+        'CountPeneliti',
+        'CountGuru',
+        'CountDosen',
+        'CountPensiunan',
+        'CountTNI',
+        'CountWiraswasta',
+        'CountPelajar',
+        'CountMahasiswa',
+        'CountLainnya',
+        'CountSD',
+        'CountSMP',
+        'CountSMA',
+        'CountD1',
+        'CountD2',
+        'CountD3',
+        'CountS1',
+        'CountS2',
+        'CountS3',
+        'CountLaki',
+        'CountPerempuan',
+        'TujuanKunjungan_ID',
+        'LocationLoans_ID',
+        'Location_ID',
+        'Information',
+        'NoPengunjung',
+        'CreateBy',
+        'CreateDate',
+        'CreateTerminal',
+        'UpdateBy',
+        'UpdateDate',
+        'UpdateTerminal',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'CreateDate' => 'datetime',
+            'UpdateDate' => 'datetime',
+            'CountPersonel' => 'integer',
+            'CountPNS' => 'integer',
+            'CountPSwasta' => 'integer',
+            'CountPeneliti' => 'integer',
+            'CountGuru' => 'integer',
+            'CountDosen' => 'integer',
+            'CountPensiunan' => 'integer',
+            'CountTNI' => 'integer',
+            'CountWiraswasta' => 'integer',
+            'CountPelajar' => 'integer',
+            'CountMahasiswa' => 'integer',
+            'CountLainnya' => 'integer',
+            'CountSD' => 'integer',
+            'CountSMP' => 'integer',
+            'CountSMA' => 'integer',
+            'CountD1' => 'integer',
+            'CountD2' => 'integer',
+            'CountD3' => 'integer',
+            'CountS1' => 'integer',
+            'CountS2' => 'integer',
+            'CountS3' => 'integer',
+            'CountLaki' => 'integer',
+            'CountPerempuan' => 'integer',
+        ];
+    }
+
     public static function getDailySummary()
     {
         $today = now()->toDateString();

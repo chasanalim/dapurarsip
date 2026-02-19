@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreGroupGuestRequest;
+use App\Models\GroupGuesses;
 use App\Models\Location;
 use App\Models\MemberGuesses;
 use Illuminate\Http\Request;
@@ -262,5 +264,76 @@ class GuestBookController extends Controller
         $location = Location::with('locationLibrary')->findOrFail($locationId);
 
         return view('pages.guestbook.thankyou', compact('location'));
+    }
+
+    public function storeGroupVisit(StoreGroupGuestRequest $request, $locationId, $token)
+    {
+        // Verify token
+        $expectedToken = md5($locationId.'_guestbook_'.config('app.key'));
+
+        if ($token !== $expectedToken) {
+            abort(403, 'Invalid access token');
+        }
+
+        $location = Location::findOrFail($locationId);
+        $validated = $request->validated();
+
+        // Generate NoPengunjung for group
+        // Format: GRP{YYYYMM}{0000X}
+        $yearMonth = now()->format('Ym');
+        $lastGroup = GroupGuesses::whereRaw("NoPengunjung LIKE 'GRP{$yearMonth}%'")
+            ->orderBy('ID', 'desc')
+            ->first();
+
+        if ($lastGroup && preg_match('/GRP\d{6}0*(\d+)$/', $lastGroup->NoPengunjung, $matches)) {
+            $sequence = intval($matches[1]) + 1;
+        } else {
+            $sequence = 1;
+        }
+
+        $noPengunjung = "GRP{$yearMonth}".str_pad($sequence, 4, '0', STR_PAD_LEFT);
+
+        // Create group guest entry
+        GroupGuesses::create([
+            'NamaKetua' => $validated['nama_ketua'],
+            'NomerTelponKetua' => $validated['nomor_telepon_ketua'],
+            'AsalInstansi' => $validated['nama_instansi'],
+            'AlamatInstansi' => $validated['alamat_instansi'],
+            'TeleponInstansi' => $validated['telepon_instansi'] ?? null,
+            'EmailInstansi' => $validated['email_instansi'] ?? null,
+            'CountPersonel' => $validated['jumlah_personel'],
+            'CountPNS' => $validated['count_pns'] ?? 0,
+            'CountPSwasta' => $validated['count_pegawai_swasta'] ?? 0,
+            'CountPeneliti' => $validated['count_peneliti'] ?? 0,
+            'CountGuru' => $validated['count_guru'] ?? 0,
+            'CountDosen' => $validated['count_dosen'] ?? 0,
+            'CountPensiunan' => $validated['count_pensiunan'] ?? 0,
+            'CountTNI' => $validated['count_tni'] ?? 0,
+            'CountWiraswasta' => $validated['count_wiraswasta'] ?? 0,
+            'CountPelajar' => $validated['count_pelajar'] ?? 0,
+            'CountMahasiswa' => $validated['count_mahasiswa'] ?? 0,
+            'CountLainnya' => $validated['count_lainnya'] ?? 0,
+            'CountSD' => $validated['count_sd'] ?? 0,
+            'CountSMP' => $validated['count_smp'] ?? 0,
+            'CountSMA' => $validated['count_sma'] ?? 0,
+            'CountD1' => $validated['count_d1'] ?? 0,
+            'CountD2' => $validated['count_d2'] ?? 0,
+            'CountD3' => $validated['count_d3'] ?? 0,
+            'CountS1' => $validated['count_s1'] ?? 0,
+            'CountS2' => $validated['count_s2'] ?? 0,
+            'CountS3' => $validated['count_s3'] ?? 0,
+            'CountLaki' => $validated['count_laki'] ?? 0,
+            'CountPerempuan' => $validated['count_perempuan'] ?? 0,
+            'Location_ID' => $locationId,
+            'LocationLoans_ID' => $location->LocationLibrary_id,
+            'NoPengunjung' => $noPengunjung,
+            'CreateDate' => now(),
+            'CreateTerminal' => $request->ip(),
+            'UpdateDate' => now(),
+            'UpdateTerminal' => $request->ip(),
+        ]);
+
+        return redirect()->route('guestbook.thankyou', [$locationId, $token])
+            ->with('success', 'Data kunjungan rombongan berhasil disimpan!');
     }
 }

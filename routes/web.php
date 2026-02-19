@@ -88,5 +88,6 @@ Route::prefix('guestbook')->name('guestbook.')->group(function () {
     Route::get('/{locationId}/{token}', [GuestBookController::class, 'show'])->name('show');
     Route::post('/{locationId}/{token}', [GuestBookController::class, 'store'])->name('store');
     Route::post('/{locationId}/{token}/member', [GuestBookController::class, 'storeMemberVisit'])->name('store.member');
+    Route::post('/{locationId}/{token}/group', [GuestBookController::class, 'storeGroupVisit'])->name('store.group');
     Route::get('/{locationId}/{token}/thankyou', [GuestBookController::class, 'thankYou'])->name('thankyou');
 });

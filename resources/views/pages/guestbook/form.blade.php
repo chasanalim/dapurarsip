@@ -343,7 +343,46 @@
                 </div>
 
                 <!-- Step 2: Group Form -->
-                <div class="card shadow-sm fade-in" x-show="step === 2 && visitorType === 'group'">
+                <div class="card shadow-sm fade-in" x-show="step === 2 && visitorType === 'group'" x-data="{ 
+                    totalPersonel: 0,
+                    totalJob: 0,
+                    totalEducation: 0,
+                    init() {
+                        // Auto-calculate on page load if there are old values
+                        @if(old('count_laki') !== null || old('count_perempuan') !== null)
+                            this.calculateTotal();
+                        @endif
+                    },
+                    calculateTotal() {
+                        // Total personel from gender only
+                        const genderInputs = document.querySelectorAll('.gender-count');
+                        let genderSum = 0;
+                        genderInputs.forEach(input => {
+                            const value = parseInt(input.value) || 0;
+                            genderSum += value;
+                        });
+                        this.totalPersonel = genderSum;
+                        document.getElementById('jumlah_personel').value = genderSum;
+                        
+                        // Calculate job total (supplementary)
+                        const jobInputs = document.querySelectorAll('.job-count');
+                        let jobSum = 0;
+                        jobInputs.forEach(input => {
+                            const value = parseInt(input.value) || 0;
+                            jobSum += value;
+                        });
+                        this.totalJob = jobSum;
+                        
+                        // Calculate education total (supplementary)
+                        const educationInputs = document.querySelectorAll('.education-count');
+                        let eduSum = 0;
+                        educationInputs.forEach(input => {
+                            const value = parseInt(input.value) || 0;
+                            eduSum += value;
+                        });
+                        this.totalEducation = eduSum;
+                    }
+                }">
                     <div class="card-header bg-white border-bottom">
                         <div class="d-flex align-items-center">
                             <button type="button" class="btn btn-link text-primary btn-back p-0 me-3" @click="resetForm()">
@@ -356,63 +395,355 @@
                         </div>
                     </div>
                     <div class="card-body p-4">
-                        <form action="{{ route('guestbook.store', [$location->ID, request()->route('token')]) }}"
-                            method="POST">
+                        <!-- Global Error Alert -->
+                        @if ($errors->any())
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <div class="d-flex align-items-start">
+                                    <i class="ti ti-alert-circle fs-4 me-2"></i>
+                                    <div class="flex-grow-1">
+                                        <h6 class="alert-heading mb-2">Terdapat kesalahan pada form!</h6>
+                                        <ul class="mb-0 ps-3">
+                                            @foreach ($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
+
+                        <form action="{{ route('guestbook.store.group', [$location->ID, request()->route('token')]) }}"
+                            method="POST" id="groupForm">
                             @csrf
 
-                            <input type="hidden" name="is_group" value="1">
+                            <!-- Informasi Ketua Rombongan -->
+                            <div class="mb-4">
+                                <h6 class="fw-semibold text-primary mb-3">
+                                    <i class="ti ti-user-star me-1"></i>
+                                    Informasi Ketua Rombongan
+                                </h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="nama_ketua" class="form-label">Nama Ketua Rombongan <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('nama_ketua') is-invalid @enderror"
+                                            id="nama_ketua" name="nama_ketua" value="{{ old('nama_ketua') }}" 
+                                            placeholder="Masukkan nama ketua rombongan" required>
+                                        @error('nama_ketua')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
-                            <div class="row">
-                                <!-- Nama Rombongan/Instansi -->
-                                <div class="col-md-12 mb-3">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control @error('nama') is-invalid @enderror"
-                                            id="group_nama" name="nama" value="{{ old('nama') }}" 
-                                            placeholder="Nama Rombongan/Instansi" required>
-                                        <label for="group_nama">Nama Rombongan/Instansi <span class="text-danger">*</span></label>
-                                        @error('nama')
+                                    <div class="col-md-12 mb-3">
+                                        <label for="nomor_telepon_ketua" class="form-label">Nomor Telepon Ketua Rombongan <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('nomor_telepon_ketua') is-invalid @enderror"
+                                            id="nomor_telepon_ketua" name="nomor_telepon_ketua" value="{{ old('nomor_telepon_ketua') }}" 
+                                            placeholder="Contoh: 08123456789" required>
+                                        @error('nomor_telepon_ketua')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
+                            </div>
 
-                                <!-- Nama Penanggung Jawab -->
-                                <div class="col-md-12 mb-3">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control"
-                                            id="group_pic" name="penanggung_jawab" value="{{ old('penanggung_jawab') }}" 
-                                            placeholder="Nama Penanggung Jawab" required>
-                                        <label for="group_pic">Nama Penanggung Jawab <span class="text-danger">*</span></label>
+                            <hr class="my-4">
+
+                            <!-- Informasi Instansi/Lembaga -->
+                            <div class="mb-4">
+                                <h6 class="fw-semibold text-primary mb-3">
+                                    <i class="ti ti-building me-1"></i>
+                                    Informasi Instansi/Lembaga
+                                </h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-12 mb-3">
+                                        <label for="nama_instansi" class="form-label">Nama Instansi Lembaga <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('nama_instansi') is-invalid @enderror"
+                                            id="nama_instansi" name="nama_instansi" value="{{ old('nama_instansi') }}" 
+                                            placeholder="Masukkan nama instansi/lembaga" required>
+                                        @error('nama_instansi')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-12 mb-3">
+                                        <label for="alamat_instansi" class="form-label">Alamat Instansi Lembaga <span class="text-danger">*</span></label>
+                                        <textarea class="form-control @error('alamat_instansi') is-invalid @enderror"
+                                            id="alamat_instansi" name="alamat_instansi" rows="3" 
+                                            placeholder="Masukkan alamat lengkap instansi/lembaga" required>{{ old('alamat_instansi') }}</textarea>
+                                        @error('alamat_instansi')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="telepon_instansi" class="form-label">Nomor Telepon Instansi Lembaga</label>
+                                        <input type="text" class="form-control @error('telepon_instansi') is-invalid @enderror"
+                                            id="telepon_instansi" name="telepon_instansi" value="{{ old('telepon_instansi') }}" 
+                                            placeholder="Contoh: 08123456789">
+                                        @error('telepon_instansi')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="col-md-6 mb-3">
+                                        <label for="email_instansi" class="form-label">Alamat Email Instansi Lembaga</label>
+                                        <input type="email" class="form-control @error('email_instansi') is-invalid @enderror"
+                                            id="email_instansi" name="email_instansi" value="{{ old('email_instansi') }}" 
+                                            placeholder="contoh@email.com">
+                                        @error('email_instansi')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                 </div>
+                            </div>
 
-                                <!-- Jumlah Anggota -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input type="number" class="form-control"
-                                            id="group_count" name="jumlah_anggota" value="{{ old('jumlah_anggota') }}" 
-                                            placeholder="Jumlah Peserta" min="2" required>
-                                        <label for="group_count">Jumlah Peserta <span class="text-danger">*</span></label>
+                            <hr class="my-4">
+
+                            <!-- Jumlah Personel -->
+                            <div class="mb-4">
+                                <div class="alert alert-primary d-flex align-items-center @error('jumlah_personel') border-danger @enderror">
+                                    <i class="ti ti-users fs-4 me-2"></i>
+                                    <div class="flex-grow-1">
+                                        <strong class="d-block mb-1">Total Personel: <span x-text="totalPersonel" class="text-primary fs-5"></span> orang</strong>
+                                        <p class="mb-0 small">Dihitung otomatis dari <strong>Jumlah Jenis Kelamin</strong> yang Anda masukkan</p>
                                     </div>
                                 </div>
+                                @error('jumlah_personel')
+                                    <div class="text-danger small mt-1">
+                                        <i class="ti ti-alert-circle me-1"></i>
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                                <input type="hidden" name="jumlah_personel" id="jumlah_personel" value="0" required>
+                            </div>
 
-                                <!-- Email/Kontak -->
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input type="text" class="form-control"
-                                            id="group_contact" name="kontak" value="{{ old('kontak') }}" 
-                                            placeholder="Email/No. Telepon">
-                                        <label for="group_contact">Email/No. Telepon (Opsional)</label>
+                            <!-- Jenis Kelamin -->
+                            <div class="mb-4">
+                                <h6 class="fw-semibold text-primary mb-2">
+                                    <i class="ti ti-gender-bigender me-1"></i>
+                                    Jenis Kelamin <span class="text-danger">*</span>
+                                </h6>
+                                <p class="text-muted small mb-3">
+                                    <i class="ti ti-info-circle me-1"></i>
+                                    Masukkan jumlah total rombongan berdasarkan jenis kelamin
+                                </p>
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="card border @error('count_laki') border-danger @enderror">
+                                            <div class="card-body">
+                                                <label for="count_laki" class="form-label mb-2">
+                                                    <i class="ti ti-gender-male me-1 text-primary"></i>
+                                                    Laki-Laki <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" class="form-control gender-count @error('count_laki') is-invalid @enderror" 
+                                                    id="count_laki" name="count_laki" value="{{ old('count_laki', 0) }}" 
+                                                    min="0" placeholder="0" @input="calculateTotal()" required>
+                                                @error('count_laki')
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="card border @error('count_perempuan') border-danger @enderror">
+                                            <div class="card-body">
+                                                <label for="count_perempuan" class="form-label mb-2">
+                                                    <i class="ti ti-gender-female me-1 text-danger"></i>
+                                                    Perempuan <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" class="form-control gender-count @error('count_perempuan') is-invalid @enderror" 
+                                                    id="count_perempuan" name="count_perempuan" value="{{ old('count_perempuan', 0) }}" 
+                                                    min="0" placeholder="0" @input="calculateTotal()" required>
+                                                @error('count_perempuan')
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ $message }}
+                                                    </div>
+                                                @enderror
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
 
-                                <!-- Submit Button -->
-                                <div class="col-md-12">
-                                    <button type="submit" class="btn btn-success btn-lg w-100">
-                                        <i class="ti ti-device-floppy me-2"></i>
-                                        Simpan Data Rombongan
-                                    </button>
+                            <hr class="my-4">
+
+                            <!-- Pekerjaan -->
+                            <div class="mb-4">
+                                <h6 class="fw-semibold text-success mb-2">
+                                    <i class="ti ti-briefcase me-1"></i>
+                                    Data Pekerjaan (Pelengkap)
+                                </h6>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <p class="text-muted small mb-0">
+                                        <i class="ti ti-info-circle me-1"></i>
+                                        Data tambahan tentang pekerjaan anggota rombongan
+                                    </p>
+                                    <small class="badge bg-success-subtle text-success" x-show="totalJob > 0">
+                                        Total: <span x-text="totalJob"></span> orang
+                                    </small>
                                 </div>
+                                
+                                <div class="row g-2">
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_pns" class="form-label small">PNS</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_pns" name="count_pns" value="{{ old('count_pns', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_pegawai_swasta" class="form-label small">Pegawai Swasta</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_pegawai_swasta" name="count_pegawai_swasta" value="{{ old('count_pegawai_swasta', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_peneliti" class="form-label small">Peneliti</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_peneliti" name="count_peneliti" value="{{ old('count_peneliti', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_guru" class="form-label small">Guru</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_guru" name="count_guru" value="{{ old('count_guru', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_dosen" class="form-label small">Dosen</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_dosen" name="count_dosen" value="{{ old('count_dosen', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_pensiunan" class="form-label small">Pensiunan</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_pensiunan" name="count_pensiunan" value="{{ old('count_pensiunan', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_tni" class="form-label small">TNI</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_tni" name="count_tni" value="{{ old('count_tni', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_wiraswasta" class="form-label small">Wiraswasta</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_wiraswasta" name="count_wiraswasta" value="{{ old('count_wiraswasta', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_pelajar" class="form-label small">Pelajar</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_pelajar" name="count_pelajar" value="{{ old('count_pelajar', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_mahasiswa" class="form-label small">Mahasiswa</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_mahasiswa" name="count_mahasiswa" value="{{ old('count_mahasiswa', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_lainnya" class="form-label small">Lainnya</label>
+                                        <input type="number" class="form-control form-control-sm job-count" 
+                                            id="count_lainnya" name="count_lainnya" value="{{ old('count_lainnya', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Pendidikan Terakhir -->
+                            <div class="mb-4">
+                                <h6 class="fw-semibold text-info mb-2">
+                                    <i class="ti ti-school me-1"></i>
+                                    Data Pendidikan Terakhir (Pelengkap)
+                                </h6>
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <p class="text-muted small mb-0">
+                                        <i class="ti ti-info-circle me-1"></i>
+                                        Data tambahan tentang pendidikan terakhir anggota rombongan
+                                    </p>
+                                    <small class="badge bg-info-subtle text-info" x-show="totalEducation > 0">
+                                        Total: <span x-text="totalEducation"></span> orang
+                                    </small>
+                                </div>
+                                
+                                <div class="row g-2">
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_sd" class="form-label small">SD</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_sd" name="count_sd" value="{{ old('count_sd', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_smp" class="form-label small">SMP (sederajat)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_smp" name="count_smp" value="{{ old('count_smp', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_sma" class="form-label small">SMA (sederajat)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_sma" name="count_sma" value="{{ old('count_sma', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_d1" class="form-label small">Diploma (D1)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_d1" name="count_d1" value="{{ old('count_d1', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_d2" class="form-label small">Diploma (D2)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_d2" name="count_d2" value="{{ old('count_d2', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_d3" class="form-label small">Diploma (D3)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_d3" name="count_d3" value="{{ old('count_d3', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_s1" class="form-label small">Sarjana (S1)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_s1" name="count_s1" value="{{ old('count_s1', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_s2" class="form-label small">Magister (S2)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_s2" name="count_s2" value="{{ old('count_s2', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                    <div class="col-md-3 col-6">
+                                        <label for="count_s3" class="form-label small">Doktor (S3)</label>
+                                        <input type="number" class="form-control form-control-sm education-count" 
+                                            id="count_s3" name="count_s3" value="{{ old('count_s3', 0) }}" 
+                                            min="0" placeholder="0" @input="calculateTotal()">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="button" class="btn btn-outline-secondary" @click="calculateTotal()">
+                                    <i class="ti ti-calculator me-2"></i>
+                                    Hitung Ulang Total
+                                </button>
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="ti ti-device-floppy me-2"></i>
+                                    Simpan Data Rombongan
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -441,6 +772,25 @@
             errorMessage: '',
             scannerActive: false,
             html5QrCode: null,
+            
+            init() {
+                // Check if there are validation errors for group form
+                @if($errors->any() && (old('nama_ketua') || old('nama_instansi')))
+                    this.step = 2;
+                    this.visitorType = 'group';
+                    
+                    // Calculate total on page load
+                    this.$nextTick(() => {
+                        this.calculateTotal();
+                        
+                        // Scroll to error alert
+                        const errorAlert = document.querySelector('.alert-danger');
+                        if (errorAlert) {
+                            errorAlert.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                @endif
+            },
             
             async checkMember() {
                 if (!this.memberNumber.trim()) return;
