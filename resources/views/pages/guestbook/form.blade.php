@@ -73,14 +73,47 @@
             <div class="col-lg-8">
                 <!-- Header -->
                 <div class="card mb-4 shadow-sm">
-                    <div class="card-body text-center py-4">
-                        @if ($location->locationLibrary && $location->locationLibrary->Name)
-                            <h4 class="mb-1 fw-bold">{{ $location->locationLibrary->Name }}</h4>
-                        @endif
-                        <h5 class="text-muted mb-3">{{ $location->Name }}</h5>
-                        <div class="d-inline-block px-4 py-2 bg-primary bg-opacity-10 rounded-pill">
-                            <i class="ti ti-book me-1 text-primary"></i>
-                            <strong class="text-primary">Buku Tamu Pengunjung</strong>
+                    <div class="card-body py-4">
+                        <div class="row align-items-center">
+                            <!-- Left Logo -->
+                            <div class="col-3 col-md-3 d-none d-md-flex justify-content-center">
+                                <img src="{{ asset('assets/images/logo-pemkot-mapan.png') }}" 
+                                     alt="Logo Kota Kediri" 
+                                     style="height: auto; width: 100%;">
+                            </div>
+
+                            <!-- Center Content -->
+                            <div class="col-12 col-md-6 text-center">
+                                @if ($location->locationLibrary && $location->locationLibrary->Name)
+                                    <h4 class="mb-1 fw-bold">{{ $location->locationLibrary->Name }}</h4>
+                                @endif
+                                <h5 class="text-muted mb-3">{{ $location->Name }}</h5>
+                                <div class="d-inline-block px-4 py-2 bg-primary bg-opacity-10 rounded-pill">
+                                    <i class="ti ti-book me-1 text-primary"></i>
+                                    <strong class="text-primary">Buku Tamu Pengunjung</strong>
+                                </div>
+                            </div>
+
+                            <!-- Right Logo -->
+                            <div class="col-3 col-md-3 d-none d-md-flex justify-content-center">
+                                <img src="{{ asset('assets/images/logo-disarpus.png') }}" 
+                                     alt="Logo Disarpus Kota Kediri" 
+                                     style="height: auto; width: 80%;">
+                            </div>
+                        </div>
+
+                        <!-- Mobile Logos Row -->
+                        <div class="row d-md-none mt-3 pt-3 border-top">
+                            <div class="col-6 text-center">
+                                <img src="{{ asset('assets/images/logo-pemkot-mapan.png') }}" 
+                                     alt="Logo Kota Kediri" 
+                                     style="height: 60px; width: auto;">
+                            </div>
+                            <div class="col-6 text-center">
+                                <img src="{{ asset('assets/images/logo-disarpus.png') }}" 
+                                     alt="Logo Disarpus Kota Kediri" 
+                                     style="height: 60px; width: auto;">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -184,7 +217,7 @@
                             </div>
                         </div>
 
-                        <div class="text-center mt-3">
+                        {{-- <div class="text-center mt-3">
                             <small class="text-muted">
                                 <i class="ti ti-help-circle me-1"></i>
                                 Belum terdaftar sebagai anggota? 
@@ -192,7 +225,7 @@
                                     Daftar sekarang
                                 </a>
                             </small>
-                        </div>
+                        </div> --}}
                     </div>
                 </div>
 
