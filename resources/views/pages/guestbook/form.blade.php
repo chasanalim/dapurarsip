@@ -163,10 +163,22 @@
                                     :disabled="loading">
                                     <i :class="scannerActive ? 'ti ti-camera-off' : 'ti ti-scan'"></i>
                                 </button>
+                                <button class="btn btn-info" 
+                                    type="button" 
+                                    @click="$refs.fileInput.click()"
+                                    :disabled="loading || scannerActive"
+                                    title="Upload kartu anggota">
+                                    <i class="ti ti-photo-up"></i>
+                                </button>
                             </div>
+                            <input type="file" 
+                                x-ref="fileInput" 
+                                @change="uploadMemberCard($event)" 
+                                accept="image/*,.pdf" 
+                                class="d-none">
                             <small class="text-muted d-block mt-2">
                                 <i class="ti ti-info-circle me-1"></i>
-                                Tekan Enter, klik panah untuk melanjutkan, atau gunakan scanner barcode
+                                Tekan Enter, scan barcode dengan kamera, atau upload foto/PDF kartu anggota. Pastikan QR code terlihat jelas dan tidak terpotong.
                             </small>
                             
                             <!-- Error message -->
@@ -794,6 +806,12 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+    // Configure PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
 <script>
     function guestbookForm() {
         return {
@@ -805,6 +823,7 @@
             errorMessage: '',
             scannerActive: false,
             html5QrCode: null,
+            uploadedImageName: '',
             
             init() {
                 // Check if there are validation errors for group form
@@ -949,6 +968,361 @@
                     }
                 }
                 this.scannerActive = false;
+            },
+            
+            async uploadMemberCard(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                // Validate file type
+                const isPDF = file.type === 'application/pdf';
+                const isImage = file.type.startsWith('image/');
+                
+                if (!isImage && !isPDF) {
+                    this.errorMessage = 'File harus berupa gambar atau PDF';
+                    event.target.value = '';
+                    return;
+                }
+                
+                // Validate file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    this.errorMessage = 'Ukuran file maksimal 10MB';
+                    event.target.value = '';
+                    return;
+                }
+                
+                this.loading = true;
+                this.errorMessage = '';
+                this.uploadedImageName = file.name;
+                
+                // Show loading alert
+                Swal.fire({
+                    title: 'Memproses...',
+                    text: 'Membaca QR Code/Barcode dari ' + (isPDF ? 'PDF' : 'gambar'),
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                try {
+                    let decodedText;
+                    
+                    if (isPDF) {
+                        // Handle PDF file
+                        decodedText = await this.scanPDF(file);
+                    } else {
+                        // Handle image file with enhanced scanning
+                        decodedText = await this.scanImageFile(file);
+                    }
+                    
+                    // Close loading
+                    Swal.close();
+                    
+                    if (decodedText) {
+                        this.memberNumber = decodedText;
+                        
+                        // Show success message
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'QR Code/Barcode berhasil dibaca',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                        
+                        // Auto check member
+                        await this.checkMember();
+                    } else {
+                        this.errorMessage = 'Tidak dapat membaca QR Code/Barcode dari file';
+                    }
+                } catch (error) {
+                    Swal.close();
+                    console.error('Error decoding file:', error);
+                    
+                    // Show user-friendly error message
+                    let errorMsg = 'QR Code/Barcode tidak ditemukan pada file. Pastikan file jelas dan berisi QR Code/Barcode.';
+                    
+                    if (error.includes && error.includes('QR code parse error')) {
+                        errorMsg = 'Format QR Code tidak valid. Gunakan kartu anggota resmi.';
+                    } else if (error.includes && error.includes('NotFoundException')) {
+                        errorMsg = 'QR Code/Barcode tidak ditemukan. Pastikan file kartu jelas.';
+                    } else if (error.message) {
+                        errorMsg = error.message;
+                    }
+                    
+                    this.errorMessage = errorMsg;
+                    
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal!',
+                        text: errorMsg,
+                        confirmButtonColor: '#dc3545'
+                    });
+                } finally {
+                    this.loading = false;
+                    // Reset file input
+                    event.target.value = '';
+                }
+            },
+            
+            async scanImageFile(file) {
+                console.log('Memulai scan gambar dengan multiple attempts...');
+                
+                // Try multiple scanning approaches
+                const scanners = [
+                    // Attempt 1: Standard scan with all formats
+                    async () => {
+                        console.log('Attempt 1: Standard scan');
+                        const scanner = new Html5Qrcode('barcode-scanner');
+                        return await scanner.scanFile(file, true);
+                    },
+                    // Attempt 2: Scan with image preprocessing
+                    async () => {
+                        console.log('Attempt 2: Scan with enhanced image');
+                        const enhancedFile = await this.enhanceImage(file);
+                        const scanner = new Html5Qrcode('barcode-scanner');
+                        return await scanner.scanFile(enhancedFile, true);
+                    },
+                    // Attempt 3: Scan with different configuration
+                    async () => {
+                        console.log('Attempt 3: Scan with config');
+                        const scanner = new Html5Qrcode('barcode-scanner');
+                        // Try with explicit configuration
+                        return await scanner.scanFile(file, {
+                            fps: 10,
+                            qrbox: { width: 250, height: 250 },
+                            aspectRatio: 1.0
+                        });
+                    },
+                    // Attempt 4: Use jsQR library as fallback
+                    async () => {
+                        console.log('Attempt 4: jsQR library fallback');
+                        return await this.scanWithJsQR(file);
+                    }
+                ];
+                
+                // Try each scanner approach
+                let lastError;
+                for (let i = 0; i < scanners.length; i++) {
+                    try {
+                        const result = await scanners[i]();
+                        if (result) {
+                            console.log(`Scan berhasil pada attempt ${i + 1}:`, result);
+                            return result;
+                        }
+                    } catch (error) {
+                        console.warn(`Attempt ${i + 1} gagal:`, error.message || error);
+                        lastError = error;
+                    }
+                }
+                
+                // If all attempts fail, throw the last error
+                throw lastError || new Error('Tidak dapat membaca QR Code dari gambar');
+            },
+            
+            async scanWithJsQR(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        
+                        img.onload = () => {
+                            try {
+                                const canvas = document.createElement('canvas');
+                                const ctx = canvas.getContext('2d');
+                                
+                                // Use high resolution for better detection
+                                const scale = 2.5;
+                                canvas.width = img.width * scale;
+                                canvas.height = img.height * scale;
+                                
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                
+                                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                                    inversionAttempts: "dontInvert",
+                                });
+                                
+                                if (code && code.data) {
+                                    console.log('jsQR berhasil membaca:', code.data);
+                                    resolve(code.data);
+                                } else {
+                                    // Try with inversion
+                                    const codeInverted = jsQR(imageData.data, imageData.width, imageData.height, {
+                                        inversionAttempts: "attemptBoth",
+                                    });
+                                    
+                                    if (codeInverted && codeInverted.data) {
+                                        console.log('jsQR dengan inversion berhasil membaca:', codeInverted.data);
+                                        resolve(codeInverted.data);
+                                    } else {
+                                        reject(new Error('jsQR tidak menemukan QR code'));
+                                    }
+                                }
+                            } catch (error) {
+                                reject(error);
+                            }
+                        };
+                        
+                        img.onerror = () => reject(new Error('Gagal memuat gambar'));
+                        img.src = e.target.result;
+                    };
+                    
+                    reader.onerror = () => reject(new Error('Gagal membaca file'));
+                    reader.readAsDataURL(file);
+                });
+            },
+            
+            async enhanceImage(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        
+                        img.onload = () => {
+                            try {
+                                // Create canvas dengan ukuran lebih besar untuk kualitas lebih baik
+                                const canvas = document.createElement('canvas');
+                                const ctx = canvas.getContext('2d');
+                                
+                                // Set canvas size (increase resolution)
+                                const scale = 2.0;
+                                canvas.width = img.width * scale;
+                                canvas.height = img.height * scale;
+                                
+                                // Enable image smoothing
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.imageSmoothingQuality = 'high';
+                                
+                                // Draw image with scaling
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                
+                                // Apply image enhancement
+                                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                                const data = imageData.data;
+                                
+                                // Increase contrast and brightness
+                                const factor = 1.2; // contrast
+                                const brightness = 10; // brightness boost
+                                
+                                for (let i = 0; i < data.length; i += 4) {
+                                    // Apply contrast and brightness
+                                    data[i] = Math.min(255, Math.max(0, factor * (data[i] - 128) + 128 + brightness)); // R
+                                    data[i + 1] = Math.min(255, Math.max(0, factor * (data[i + 1] - 128) + 128 + brightness)); // G
+                                    data[i + 2] = Math.min(255, Math.max(0, factor * (data[i + 2] - 128) + 128 + brightness)); // B
+                                }
+                                
+                                ctx.putImageData(imageData, 0, 0);
+                                
+                                // Convert canvas to blob
+                                canvas.toBlob((blob) => {
+                                    if (blob) {
+                                        const enhancedFile = new File([blob], file.name, { type: file.type });
+                                        console.log('Image enhanced successfully');
+                                        resolve(enhancedFile);
+                                    } else {
+                                        reject(new Error('Failed to create enhanced image'));
+                                    }
+                                }, file.type, 0.95);
+                                
+                            } catch (error) {
+                                console.error('Error enhancing image:', error);
+                                resolve(file); // Return original file if enhancement fails
+                            }
+                        };
+                        
+                        img.onerror = () => {
+                            console.error('Error loading image for enhancement');
+                            resolve(file); // Return original file if loading fails
+                        };
+                        
+                        img.src = e.target.result;
+                    };
+                    
+                    reader.onerror = () => {
+                        console.error('Error reading file for enhancement');
+                        resolve(file); // Return original file if reading fails
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            },
+            
+            async scanPDF(file) {
+                return new Promise(async (resolve, reject) => {
+                    try {
+                        // Read file as ArrayBuffer
+                        const arrayBuffer = await file.arrayBuffer();
+                        
+                        // Load PDF
+                        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                        console.log(`PDF memiliki ${pdf.numPages} halaman, memproses halaman pertama...`);
+                        
+                        // Get first page only
+                        const page = await pdf.getPage(1);
+                        
+                        // Try with multiple scales to improve detection
+                        const scales = [3.0, 2.5, 4.0];
+                        let lastError;
+                        
+                        for (const scale of scales) {
+                            try {
+                                console.log(`Mencoba scan dengan scale ${scale}...`);
+                                const viewport = page.getViewport({ scale });
+                                
+                                console.log(`Rendering PDF dengan ukuran: ${viewport.width}x${viewport.height}`);
+                                
+                                const canvas = document.createElement('canvas');
+                                const context = canvas.getContext('2d');
+                                canvas.height = viewport.height;
+                                canvas.width = viewport.width;
+                                
+                                // Render PDF page to canvas
+                                await page.render({
+                                    canvasContext: context,
+                                    viewport: viewport
+                                }).promise;
+                                
+                                console.log('PDF berhasil di-render, mencoba scan QR/Barcode...');
+                                
+                                // Convert canvas to blob
+                                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                                const imageFile = new File([blob], 'pdf-page-1.png', { type: 'image/png' });
+                                
+                                // Try to scan the rendered image
+                                const decodedText = await this.scanImageFile(imageFile);
+                                
+                                if (decodedText) {
+                                    console.log(`QR/Barcode berhasil dibaca dengan scale ${scale}: ${decodedText}`);
+                                    resolve(decodedText);
+                                    return;
+                                }
+                            } catch (error) {
+                                console.warn(`Scan dengan scale ${scale} gagal:`, error.message || error);
+                                lastError = error;
+                            }
+                        }
+                        
+                        // If all scales fail
+                        reject(lastError || new Error('Tidak ditemukan QR Code/Barcode di halaman pertama PDF.'));
+                        
+                    } catch (error) {
+                        console.error('Error scanning PDF:', error);
+                        
+                        // Provide more detailed error message
+                        if (error.message && error.message.includes('NotFoundException')) {
+                            reject(new Error('QR Code/Barcode tidak ditemukan. Pastikan kartu anggota memiliki QR/Barcode yang jelas.'));
+                        } else if (error.message && error.message.includes('QR code')) {
+                            reject(new Error('Format QR Code tidak dapat dibaca. Gunakan kartu anggota resmi.'));
+                        } else {
+                            reject(new Error('Gagal membaca PDF. Pastikan file PDF valid dan berisi QR/Barcode yang jelas.'));
+                        }
+                    }
+                });
             },
             
             async saveMemberVisit() {

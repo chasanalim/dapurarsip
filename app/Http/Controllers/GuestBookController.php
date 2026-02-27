@@ -193,7 +193,7 @@ class GuestBookController extends Controller
                 'nama' => $member->Fullname,
                 'jenis_kelamin_id' => $member->Sex_id,
                 'jenis_kelamin' => $member->JenisKelamin,
-                'photo_url' => $member->PhotoUrl,
+                'photo_url' =>  env('APP_INLISLITE3_URL').'/uploaded_files/foto_anggota/'.$member->PhotoUrl,
                 'placeholder_image' => $placeholder,
             ],
         ]);
