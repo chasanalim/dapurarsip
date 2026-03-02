@@ -11,11 +11,13 @@
         <!-- ================= GLOBAL FILTER ================= -->
         <div class="col-12">
             <div class="card">
-                <div class="card-body d-flex gap-3">
-
+                <div class="card-body d-flex align-items-end flex-wrap">
                     <!-- FILTER LOKASI -->
-                    <div>
-                        <label class="form-label">Lokasi</label>
+                    <div class="d-flex flex-column" style="min-width:230px;">
+                        <label for="global-location-filter" class="form-label mb-1">
+                            Lokasi
+                        </label>
+
                         <select id="global-location-filter" class="form-select form-select-sm">
                             <option value="">Semua Lokasi</option>
                             @foreach($locations as $loc)
@@ -27,8 +29,11 @@
                     </div>
 
                     <!-- FILTER TAHUN -->
-                    <div>
-                        <label class="form-label">Tahun</label>
+                    <div class="d-flex flex-column" style="min-width:150px;">
+                        <label for="global-year-filter" class="form-label mb-1">
+                            Tahun
+                        </label>
+
                         <select id="global-year-filter" class="form-select form-select-sm">
                             @foreach(array_reverse($year_range) as $year)
                                 <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
@@ -44,33 +49,61 @@
         @push('scripts')
         <script>
             document.addEventListener("DOMContentLoaded", function(){
-                // set nilai awal
-                window.global_year =
-                    document.getElementById('global-year-filter').value;
 
-                window.global_location_id =
-                    document.getElementById('global-location-filter').value;
+                // ===============================
+                // INIT SELECT2 LOKASI
+                // ===============================
+                $('#global-location-filter').select2({
+                    theme: 'bootstrap-5',
+                    placeholder: "Pilih lokasi...",
+                    allowClear: true,
+                    width: '100%'
+                });
 
-                // event saat ganti tahun
-                document
-                    .getElementById('global-year-filter')
-                    .addEventListener('change', function(){
-                        window.global_year = this.value;
-                        reloadAllCharts();
-                    });
+                // ===============================
+                // SET NILAI AWAL GLOBAL FILTER
+                // ===============================
+                window.global_year = $('#global-year-filter').val();
+                window.global_location_id = $('#global-location-filter').val();
 
-                // event saat ganti lokasi
-                document
-                    .getElementById('global-location-filter')
-                    .addEventListener('change', function(){
+                console.log("INIT YEAR:", window.global_year);
+                console.log("INIT LOCATION:", window.global_location_id);
 
-                        window.global_location_id = this.value;
 
-                        reloadAllCharts();
-                    });
+                // ===============================
+                // EVENT FILTER TAHUN
+                // ===============================
+                $('#global-year-filter').on('change', function(){
 
-                // reload semua chart
+                    window.global_year = $(this).val();
+
+                    console.log("CHANGE YEAR:", window.global_year);
+
+                    reloadAllCharts();
+
+                });
+
+
+                // ===============================
+                // EVENT FILTER LOKASI (SELECT2)
+                // ===============================
+                $('#global-location-filter').on('change', function(){
+
+                    window.global_location_id = $(this).val();
+
+                    console.log("CHANGE LOCATION:", window.global_location_id);
+
+                    reloadAllCharts();
+
+                });
+
+
+                // ===============================
+                // FUNCTION RELOAD SEMUA CHART
+                // ===============================
                 window.reloadAllCharts = function(){
+
+                    console.log("RELOAD ALL CHARTS");
 
                     if(typeof loadVisitTrend === "function")
                         loadVisitTrend();
@@ -89,7 +122,9 @@
 
                     if(typeof loadJobCategory === "function")
                         loadJobCategory();
-                }
+
+                };
+
             });
         </script>
         @endpush
@@ -762,6 +797,21 @@
 
             loadJobCategory();
             $("#job-category-year-select").on("change", loadJobCategory);
+
+        });
+    </script>
+    @endpush
+
+    @push('scripts')
+    <script>
+        document.addEventListener("DOMContentLoaded", function(){
+
+            // aktifkan select2 lokasi
+            $('#global-location-filter').select2({
+                placeholder: "Cari lokasi...",
+                allowClear: true,
+                width: '200px'
+            });
 
         });
     </script>

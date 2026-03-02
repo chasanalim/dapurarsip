@@ -41,6 +41,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/plugins/pixel.min.css') }}">
     <!-- [DAPURARSIP CSS Files] -->
     <link rel="stylesheet" href="{{ asset('assets/css/dapurarsip.css') }}">
+    <!-- SELECT 2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     @vite('resources/css/app.scss')
     @stack('styles')
     <style>
@@ -139,6 +141,7 @@
         font_change("Public-Sans");
     </script>
 
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     @stack('scripts')
 </body>
