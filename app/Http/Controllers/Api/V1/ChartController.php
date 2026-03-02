@@ -311,52 +311,77 @@ class ChartController extends Controller
     // Tren Kunjungan Perpustakaan
     public function visitTrend(Request $request)
     {
+        // ambil parameter dari request
         $year = $request->year ?? date('Y');
+        $location_id = $request->location_id ?? null;
 
-        // Inisialisasi 12 bulan
-        $anggota = array_fill(0, 12, 0);
-        $nonanggota = array_fill(0, 12, 0);
-        $rombongan = array_fill(0, 12, 0);
+        // Inisialisasi array 12 bulan
+        $anggota     = array_fill(0, 12, 0);
+        $nonanggota  = array_fill(0, 12, 0);
+        $rombongan   = array_fill(0, 12, 0);
 
-        $dataMember = MemberGuesses::selectRaw('
+
+        // QUERY MEMBER & NON MEMBER
+        $queryMember = MemberGuesses::selectRaw('
                 MONTH(CreateDate) AS month,
                 NoAnggota,
                 COUNT(*) AS total
             ')
-            ->whereYear('CreateDate', $year)
+            ->whereYear('CreateDate', $year);
+
+        // filter lokasi jika dipilih
+        if (!empty($location_id)) {
+            $queryMember->where('Location_id', $location_id);
+        }
+
+        $dataMember = $queryMember
             ->groupBy('month', 'NoAnggota')
             ->get();
+
 
         foreach ($dataMember as $row) {
             $index = $row->month - 1;
 
-            if ($row->NoAnggota) {
+            if (!empty($row->NoAnggota)) {
                 // Anggota
                 $anggota[$index] += $row->total;
+
             } else {
                 // Non Anggota
                 $nonanggota[$index] += $row->total;
             }
+
         }
 
-        $dataGroup = GroupGuesses::selectRaw('
+        // QUERY ROMBONGAN 
+        $queryGroup = GroupGuesses::selectRaw('
                 MONTH(CreateDate) AS month,
                 COUNT(*) AS total
             ')
-            ->whereYear('CreateDate', $year)
+            ->whereYear('CreateDate', $year);
+
+        // filter lokasi jika dipilih
+        if (!empty($location_id)) {
+            $queryGroup->where('Location_id', $location_id);
+        }
+
+        $dataGroup = $queryGroup
             ->groupBy('month')
             ->get();
+
 
         foreach ($dataGroup as $row) {
             $index = $row->month - 1;
             $rombongan[$index] += $row->total;
+
         }
 
         return response()->json([
-            'anggota' => $anggota,
-            'nonanggota' => $nonanggota,
-            'rombongan' => $rombongan,
-            'year' => $year,
+            'anggota'      => $anggota,
+            'nonanggota'   => $nonanggota,
+            'rombongan'    => $rombongan,
+            'year'         => $year,
+            'location_id'  => $location_id
         ]);
     }
 
@@ -364,22 +389,37 @@ class ChartController extends Controller
     public function visitorDistribution(Request $request)
     {
         $year = $request->year ?? date('Y');
+        $location_id = $request->location_id ?? null;
 
-        $query = MemberGuesses::whereYear('CreateDate', $year)->get();
+        $memberQuery = MemberGuesses::whereYear('CreateDate', $year);
+
+        // filter lokasi jika dipilih
+        if (!empty($location_id)) {
+            $memberQuery->where('Location_id', $location_id);
+        }
 
         // Anggota
-        $anggota = (clone $query)->whereNotNull('NoAnggota')->count();
+        $anggota = (clone $memberQuery)->whereNotNull('NoAnggota')->count();
 
         // Non Anggota
-        $nonanggota = (clone $query)->whereNull('NoAnggota')->count();
+        $nonanggota = (clone $memberQuery)->whereNull('NoAnggota')->count();
 
         // Rombongan
-        $rombongan = GroupGuesses::whereYear('CreateDate', $year)->count();
+        $groupQuery = GroupGuesses::whereYear('CreateDate', $year);
 
+        if (!empty($location_id)) {
+            $groupQuery->where('Location_id', $location_id);
+        }
+
+        $rombongan = $groupQuery->count();
+
+        // Response
         return response()->json([
-            'anggota' => $anggota,
-            'nonanggota' => $nonanggota,
-            'rombongan' => $rombongan,
+            'anggota'     => $anggota,
+            'nonanggota'  => $nonanggota,
+            'rombongan'   => $rombongan,
+            'year'        => $year,
+            'location_id' => $location_id
         ]);
     }
 
@@ -387,15 +427,24 @@ class ChartController extends Controller
     public function ageGenderDistribution(Request $request)
     {
         $year = $request->year ?? date('Y');
+        $location_id = $request->location_id ?? null;
 
-        $data = MemberGuesses::select(
+        // Query dasar
+        $query = MemberGuesses::select(
             'members.DateOfBirth',
             'members.Sex_id'
         )
-            ->join('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
-            ->whereYear('memberguesses.CreateDate', $year)
-            ->get();
+        ->join('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
+        ->whereYear('memberguesses.CreateDate', $year);
 
+        // Filter lokasi jika ada
+        if (!empty($location_id)) {
+            $query->where('memberguesses.Location_id', $location_id);
+        }
+
+        $data = $query->get();
+
+        // Range umur
         $ranges = [
             '0-12' => ['male' => 0, 'female' => 0],
             '13-17' => ['male' => 0, 'female' => 0],
@@ -406,12 +455,14 @@ class ChartController extends Controller
         ];
 
         foreach ($data as $row) {
-            if (! $row->DateOfBirth) {
+
+            if (!$row->DateOfBirth) {
                 continue;
             }
 
             $age = \Carbon\Carbon::parse($row->DateOfBirth)->age;
-            $sex = $row->Sex_id == 1 ? 'male' : 'female';
+
+            $sex = ($row->Sex_id == 1) ? 'male' : 'female';
 
             if ($age <= 12) {
                 $ranges['0-12'][$sex]++;
@@ -431,21 +482,42 @@ class ChartController extends Controller
         return response()->json([
             'ranges' => $ranges,
             'year' => $year,
+            'location_id' => $location_id,
         ]);
     }
 
     public function genderMembership(Request $request)
     {
         $year = $request->year ?? date('Y');
+        $location_id = $request->location_id ?? null;
 
-        $data = MemberGuesses::select(
+        // Query dasar
+        $query = MemberGuesses::select(
             'memberguesses.JenisKelamin_id',
             'memberguesses.NoAnggota',
             'members.Sex_id'
         )
-            ->leftJoin('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
-            ->whereYear('memberguesses.CreateDate', $year)
-            ->get();
+        ->leftJoin('members', 'members.MemberNo', '=', 'memberguesses.NoAnggota')
+        ->whereYear('memberguesses.CreateDate', $year);
+
+        // Filter lokasi jika dipilih
+        if (!empty($location_id)) {
+            $query->where('memberguesses.Location_id', $location_id);
+        }
+
+        $data = $query->get();
+
+        // Inisialisasi hasil
+        $result = [
+            'male' => [
+                'member' => 0,
+                'non_member' => 0
+            ],
+            'female' => [
+                'member' => 0,
+                'non_member' => 0
+            ],
+        ];
 
         $result = [
             'male' => ['member' => 0, 'non_member' => 0],
@@ -453,13 +525,15 @@ class ChartController extends Controller
         ];
 
         foreach ($data as $row) {
-
-            $isMember = ! empty($row->NoAnggota);
+            $isMember = !empty($row->NoAnggota);
 
             if ($isMember) {
+                // Gender dari tabel members
                 $gender = ($row->Sex_id == 1) ? 'male' : 'female';
                 $result[$gender]['member']++;
+
             } else {
+                // Gender dari tabel memberguesses
                 $gender = ($row->JenisKelamin_id == 1) ? 'male' : 'female';
                 $result[$gender]['non_member']++;
             }
@@ -467,6 +541,7 @@ class ChartController extends Controller
 
         return response()->json([
             'year' => $year,
+            'location_id' => $location_id,
             'gender' => $result,
         ]);
     }
@@ -474,19 +549,28 @@ class ChartController extends Controller
     public function jobCategory(Request $request)
     {
         $year = $request->year ?? now()->year;
+        $location_id = $request->location_id ?? null;
 
-        $jobs = MemberGuesses::select(
-            'master_pekerjaan.Pekerjaan as pekerjaan',
-            DB::raw('COUNT(*) as total')
-        )
+        $query = MemberGuesses::select(
+                'master_pekerjaan.Pekerjaan as pekerjaan',
+                DB::raw('COUNT(*) as total')
+            )
             ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
-            ->whereYear('memberguesses.CreateDate', $year)
+            ->whereYear('memberguesses.CreateDate', $year);
+
+        // filter lokasi jika dipilih
+        if (!empty($location_id)) {
+            $query->where('memberguesses.Location_id', $location_id);
+        }
+
+        $jobs = $query
             ->groupBy('memberguesses.Profesi_id', 'master_pekerjaan.Pekerjaan')
             ->orderBy('total', 'DESC')
             ->get();
 
         return response()->json([
             'year' => $year,
+            'location_id' => $location_id,
             'categories' => $jobs->pluck('pekerjaan'),
             'values' => $jobs->pluck('total'),
         ]);
@@ -496,6 +580,7 @@ class ChartController extends Controller
     {
         $year = $request->year ?? now()->year;
         $month = $request->month ?? now()->month;
+        $location_id = $request->location_id ?? null;
 
         // Jam range (07–08 s/d 16–17)
         $hourRanges = [
@@ -521,9 +606,17 @@ class ChartController extends Controller
             7 => 'Minggu',
         ];
 
+        // Query dasar
+        $query = MemberGuesses::whereYear('CreateDate', $year)
+            ->whereMonth('CreateDate', $month);
+
+        // Filter lokasi jika ada
+        if (!empty($location_id)) {
+            $query->where('Location_id', $location_id);
+        }
+
         // Ambil data mentah
-        $visitors = MemberGuesses::whereYear('CreateDate', $year)
-            ->whereMonth('CreateDate', $month)
+        $visitors = $query
             ->selectRaw('
                 DAYOFWEEK(CreateDate) as day,
                 HOUR(CreateDate) as hour,
@@ -535,11 +628,16 @@ class ChartController extends Controller
         $series = [];
 
         foreach ($days as $dayNumber => $dayName) {
+
             $data = [];
 
             foreach ($hourRanges as $label => [$start, $end]) {
+
+                // MySQL DAYOFWEEK: Minggu = 1, Senin = 2, ... Sabtu = 7
+                $mysqlDay = $dayNumber == 7 ? 1 : $dayNumber + 1;
+
                 $count = $visitors
-                    ->where('day', $dayNumber == 7 ? 1 : $dayNumber + 1) // MySQL: Minggu = 1
+                    ->where('day', $mysqlDay)
                     ->where('hour', '>=', $start)
                     ->where('hour', '<', $end)
                     ->sum('total');

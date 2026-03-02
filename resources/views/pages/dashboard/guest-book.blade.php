@@ -8,6 +8,92 @@
 <div class="row g-4 mb-4">
     <!-- ================= SUMMARY CARD ================= -->
     <div class="col-xl-12">
+        <!-- ================= GLOBAL FILTER ================= -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body d-flex gap-3">
+
+                    <!-- FILTER LOKASI -->
+                    <div>
+                        <label class="form-label">Lokasi</label>
+                        <select id="global-location-filter" class="form-select form-select-sm">
+                            <option value="">Semua Lokasi</option>
+                            @foreach($locations as $loc)
+                                <option value="{{ $loc->ID }}">
+                                    {{ $loc->Name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- FILTER TAHUN -->
+                    <div>
+                        <label class="form-label">Tahun</label>
+                        <select id="global-year-filter" class="form-select form-select-sm">
+                            @foreach(array_reverse($year_range) as $year)
+                                <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
+                                    {{ $year }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @push('scripts')
+        <script>
+            document.addEventListener("DOMContentLoaded", function(){
+                // set nilai awal
+                window.global_year =
+                    document.getElementById('global-year-filter').value;
+
+                window.global_location_id =
+                    document.getElementById('global-location-filter').value;
+
+                // event saat ganti tahun
+                document
+                    .getElementById('global-year-filter')
+                    .addEventListener('change', function(){
+                        window.global_year = this.value;
+                        reloadAllCharts();
+                    });
+
+                // event saat ganti lokasi
+                document
+                    .getElementById('global-location-filter')
+                    .addEventListener('change', function(){
+
+                        window.global_location_id = this.value;
+
+                        reloadAllCharts();
+                    });
+
+                // reload semua chart
+                window.reloadAllCharts = function(){
+
+                    if(typeof loadVisitTrend === "function")
+                        loadVisitTrend();
+
+                    if(typeof loadVisitorDistribution === "function")
+                        loadVisitorDistribution();
+
+                    if(typeof loadHeatmap === "function")
+                        loadHeatmap();
+
+                    if(typeof loadAgeGenderDistribution === "function")
+                        loadAgeGenderDistribution();
+
+                    if(typeof loadGenderMembership === "function")
+                        loadGenderMembership();
+
+                    if(typeof loadJobCategory === "function")
+                        loadJobCategory();
+                }
+            });
+        </script>
+        @endpush
+
         <div class="row g-3">
             <div class="col-3">
                 <x-dashboard.card.summary
@@ -48,15 +134,6 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Tren Kunjungan Perpustakaan</h5>
-            <div class="form-group mb-0">
-                <select class="form-control form-select form-select-sm" id="visit-trend-year-select">
-                    @foreach (array_reverse($year_range) as $year)
-                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
         </div>
         <div class="card">
             <div class="card-body">
@@ -117,17 +194,22 @@
             visitTrendChart.render();
 
             // === FUNGSI LOAD DATA ===
-            function loadVisitTrend() {
-                let year = $("#visit-trend-year-select").val();
+            window.loadVisitTrend = function() {
+                $.get("/api/v1/charts/visit-trend", { 
+                    year: window.global_year,
+                    location_id: window.global_location_id 
+                }, function(res) {
 
-                $.get("/api/v1/charts/visit-trend", { year: year }, function(res) {
+                    console.log("RESPONSE:", res);
+
                     visitTrendChart.updateSeries([
-                        { name: 'Anggota',      data: res.anggota },
-                        { name: 'Non-Anggota',  data: res.nonanggota },
-                        { name: 'Rombongan',    data: res.rombongan },
+                        { name: 'Anggota', data: res.anggota },
+                        { name: 'Non-Anggota', data: res.nonanggota },
+                        { name: 'Rombongan', data: res.rombongan },
                     ]);
 
                 });
+
             }
 
             // Load awal
@@ -144,11 +226,6 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Distribusi Pengunjung</h5>
-            <select class="form-control form-select form-select-sm w-auto" id="visitor-distribution-year">
-                @foreach (array_reverse($year_range) as $year)
-                    <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>{{ $year }}</option>
-                @endforeach
-            </select>
         </div>
 
         <div class="card" style="height: 85%">
@@ -266,10 +343,11 @@
 
             visitorDistributionChart.render();
 
-            function loadVisitorDistribution() {
-                let year = $("#visitor-distribution-year").val();
-
-                $.get("/api/v1/charts/visitor-distribution", { year: year }, function(res) {
+            window.loadVisitorDistribution = function() {
+                $.get("/api/v1/charts/visitor-distribution", { 
+                    year: window.global_year,
+                    location_id: window.global_location_id 
+                }, function(res) {
                     visitorDistributionChart.updateSeries([
                         res.anggota,
                         res.nonanggota,
@@ -283,7 +361,7 @@
             loadVisitorDistribution();
 
             // Reload saat ganti tahun
-            $("#visitor-distribution-year").on("change", loadVisitorDistribution);
+            $("#visit-trend-year-select").on("change", loadVisitorDistribution);
 
         });
     </script>
@@ -307,19 +385,6 @@
                         </option>
                     @endforeach
                 </select>
-
-                <!-- Tahun -->
-                <select
-                    class="form-select form-select-sm"
-                    id="heatmap-visitors-year-select"
-                    style="width: 90px;"
-                >
-                    @foreach (array_reverse($year_range) as $year)
-                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}
-                        </option>
-                    @endforeach
-                </select>
             </div>
         </div>
 
@@ -331,35 +396,37 @@
     @push('scripts')
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-
-            const yearSelect  = document.getElementById('heatmap-visitors-year-select');
             const monthSelect = document.getElementById('heatmap-visitors-month-select');
-
             const optionsHeatmap = {
                 chart: {
                     type: 'heatmap',
-                    height: 350
+                    height: 350,
+                    toolbar: { show: false }
                 },
                 dataLabels: { enabled: false },
                 plotOptions: {
                     heatmap: {
                         shadeIntensity: 0.9,
                         colorScale: {
-                        ranges: [
-                            { from: 0, to: 0, color: '#EEEEEE', name: '0' },
-                            { from: 1, to: 10, color: '#BBDEFB', name: '1–10' },
-                            { from: 11, to: 30, color: '#64B5F6', name: '11–30' },
-                            { from: 31, to: 50, color: '#1E88E5', name: '31–50' },
-                            { from: 51, to: 100, color: '#43A047', name: '51–100' },
-                            { from: 101, to: 200, color: '#FB8C00', name: '101–200' },
-                            { from: 201, to: 9999, color: '#E53935', name: '> 200' }
-                        ]
+                            ranges: [
+                                { from: 0, to: 0, color: '#EEEEEE', name: '0' },
+                                { from: 1, to: 10, color: '#BBDEFB', name: '1–10' },
+                                { from: 11, to: 30, color: '#64B5F6', name: '11–30' },
+                                { from: 31, to: 50, color: '#1E88E5', name: '31–50' },
+                                { from: 51, to: 100, color: '#43A047', name: '51–100' },
+                                { from: 101, to: 200, color: '#FB8C00', name: '101–200' },
+                                { from: 201, to: 9999, color: '#E53935', name: '> 200' }
+                            ]
                         }
                     }
                 },
                 series: [],
-                xaxis: { title: { text: 'Jam' } },
-                yaxis: { title: { text: 'Hari' } }
+                xaxis: {
+                    title: { text: 'Jam' }
+                },
+                yaxis: {
+                    title: { text: 'Hari' }
+                }
             };
 
             const chartKunjungan = new ApexCharts(
@@ -369,26 +436,31 @@
 
             chartKunjungan.render();
 
-            // 🔁 FUNCTION LOAD DATA
-            function loadHeatmap() {
-                const year  = yearSelect.value;
-                const month = monthSelect.value;
+            // GLOBAL FUNCTION (WAJIB supaya global filter bisa reload)
+            window.loadHeatmap = function () {
+                const year       = window.global_year;
+                const locationId = window.global_location_id;
+                const month      = monthSelect.value;
 
-                fetch(`/api/v1/charts/visitors/heatmap?year=${year}&month=${month}`)
+                console.log("HEATMAP PARAM:", {
+                    year: year,
+                    location_id: locationId,
+                    month: month
+                });
+
+                fetch(`/api/v1/charts/visitors/heatmap?year=${year}&month=${month}&location_id=${locationId}`)
                     .then(res => res.json())
                     .then(series => {
+
                         chartKunjungan.updateSeries(series);
+
                     })
                     .catch(err => console.error(err));
-            }
+            };
 
-            // ⏱️ Load pertama
             loadHeatmap();
 
-            // 🔄 Reload saat filter berubah
-            yearSelect.addEventListener('change', loadHeatmap);
             monthSelect.addEventListener('change', loadHeatmap);
-
         });
     </script>
     @endpush
@@ -397,15 +469,6 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Distribusi Usia Pengunjung(Anggota) Perpustakaan</h5>
-            <div class="d-flex align-items-center gap-2">
-                <select class="form-control form-select form-select-sm" id="age-gender-year-select" style="width: 90px;">
-                    @foreach (array_reverse($year_range) as $year)
-                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
         </div>
         <div class="card">
             <div class="card-body">
@@ -457,11 +520,11 @@
             );
 
             ageGenderChart.render();
-
-            function loadAgeGenderDistribution() {
-                let year = $("#age-gender-year-select").val();
-
-                $.get("/api/v1/charts/age-gender-distribution", { year: year }, function(res) {
+            window.loadAgeGenderDistribution = function() {
+                $.get("/api/v1/charts/age-gender-distribution", { 
+                    year: window.global_year,
+                    location_id: window.global_location_id 
+                }, function(res) {
 
                     let ranges = res.ranges;
 
@@ -491,7 +554,7 @@
             }
 
             loadAgeGenderDistribution();
-            $("#age-gender-year-select").on("change", loadAgeGenderDistribution);
+            $("#visit-trend-year-select").on("change", loadAgeGenderDistribution);
 
         });
     </script>
@@ -501,16 +564,6 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Distribusi Jenis Kelamin: Anggota & Non-Anggota</h5>
-
-            <div class="d-flex align-items-center gap-2">
-                <select class="form-control form-select form-select-sm" id="gender-year-select" style="width: 90px;">
-                    @foreach (array_reverse($year_range) as $year)
-                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
         </div>
 
         <div class="card">
@@ -566,10 +619,11 @@
 
             genderMembershipChart.render();
 
-            function loadGenderMembership() {
-                let year = $("#gender-year-select").val();
-
-                $.get("/api/v1/charts/gender-membership", { year: year }, function (res) {
+            window.loadGenderMembership = function() {
+                $.get("/api/v1/charts/gender-membership", { 
+                    year: window.global_year,
+                    location_id: window.global_location_id 
+                }, function (res) {
 
                     const g = res.gender;
 
@@ -592,7 +646,7 @@
 
             loadGenderMembership();
 
-            $("#gender-year-select").on("change", loadGenderMembership);
+            $("#visit-trend-year-select").on("change", loadGenderMembership);
         });
     </script>
     @endpush
@@ -601,15 +655,6 @@
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <h5 class="mb-0">Kategori Pekerjaan Pengunjung Perpustakaan</h5>
-            <div class="d-flex align-items-center gap-2">
-                <select class="form-control form-select form-select-sm" id="job-category-year-select" style="width: 90px;">
-                    @foreach (array_reverse($year_range) as $year)
-                        <option value="{{ $year }}" {{ $year == date('Y') ? 'selected' : '' }}>
-                            {{ $year }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
         </div>
 
         <div class="card">
@@ -705,10 +750,11 @@
 
             jobChart.render();
 
-            function loadJobCategory() {
-                let year = $("#job-category-year-select").val();
-
-                $.get("/api/v1/charts/job-category", { year: year }, function (res) {
+            window.loadJobCategory = function() {
+                $.get("/api/v1/charts/job-category", { 
+                    year: window.global_year,
+                    location_id: window.global_location_id  
+                }, function (res) {
                     jobChart.updateOptions({ labels: res.categories });
                     jobChart.updateSeries(res.values);
                 });

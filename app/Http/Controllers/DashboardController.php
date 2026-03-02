@@ -7,6 +7,7 @@ use App\Models\Catalog;
 use App\Models\Collection;
 use App\Models\GuestSummary;
 use App\Models\Member;
+use App\Models\Location;
 
 class DashboardController extends Controller
 {
@@ -68,12 +69,15 @@ class DashboardController extends Controller
         $monthlyGuest = GuestSummary::monthly();
         $yearlyGuest = GuestSummary::yearly();
 
+        $locations = Location::all();
+
         return view('pages.dashboard.guest-book', [
             'year_range' => $year_range,
             'month_range' => $month_range,
             'dailyGuest' => $dailyGuest,
             'monthlyGuest' => $monthlyGuest,
             'yearlyGuest' => $yearlyGuest,
+            'locations' => $locations
         ]);
     }
 }
