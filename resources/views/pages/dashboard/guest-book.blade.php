@@ -186,9 +186,10 @@
 
             // === Warna chart ===
             const chartColors = {
-                anggota: '#1976D2',   // biru
-                nonanggota: '#D81B60', // hijau
-                rombongan: '#43A047'  // oranye
+                anggota: '#1976D2',   
+                nonanggota: '#D81B60', 
+                rombongan: '#43A047',  
+                total: '#F57C00', 
             };
 
             // === INISIALISASI CHART ===
@@ -214,12 +215,15 @@
                         chartColors.anggota,
                         chartColors.nonanggota,
                         chartColors.rombongan,
+                        chartColors.total
 
                     ],
                     series: [
                         { name: 'Anggota', data: [] },
                         { name: 'Non Anggota', data: [] },
                         { name: 'Rombongan', data: [] },
+                        { name: 'Total', data: [] },
+
                     ],
                     stroke: { curve: 'smooth', width: 2 },
                     xaxis: { categories: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
@@ -241,6 +245,7 @@
                         { name: 'Anggota', data: res.anggota },
                         { name: 'Non-Anggota', data: res.nonanggota },
                         { name: 'Rombongan', data: res.rombongan },
+                        { name: 'Total', data: res.total }
                     ]);
 
                 });
@@ -736,6 +741,17 @@
                             },
                         }
                     },
+
+                    noData: {
+                        text: "Tidak ada data pengunjung",
+                        align: 'center',
+                        verticalAlign: 'middle',
+                        style: {
+                            color: '#6c757d',
+                            fontSize: '16px'
+                        }
+                    },
+
                     stroke: {
                         width: 2,
                         lineCap: 'round'
@@ -790,8 +806,14 @@
                     year: window.global_year,
                     location_id: window.global_location_id  
                 }, function (res) {
-                    jobChart.updateOptions({ labels: res.categories });
-                    jobChart.updateSeries(res.values);
+                    let total = res.values.reduce((a,b)=>a+b,0);
+                    if(total === 0){
+                        jobChart.updateSeries([]);
+                        jobChart.updateOptions({ labels: [] });
+                    }else{
+                        jobChart.updateOptions({ labels: res.categories });
+                        jobChart.updateSeries(res.values);
+                    }
                 });
             }
 

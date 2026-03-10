@@ -376,10 +376,18 @@ class ChartController extends Controller
 
         }
 
+        // TOTAL PER BULAN
+        $total = array_fill(0, 12, 0);
+
+        for ($i = 0; $i < 12; $i++) {
+            $total[$i] = $anggota[$i] + $nonanggota[$i] + $rombongan[$i];
+        }
+
         return response()->json([
             'anggota'      => $anggota,
             'nonanggota'   => $nonanggota,
             'rombongan'    => $rombongan,
+            'total'        => $total,
             'year'         => $year,
             'location_id'  => $location_id
         ]);
