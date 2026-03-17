@@ -212,13 +212,13 @@
                                 </div>
                             </div>
 
-                            @if ($response->is_submitted)
-                            <div class="text-start text-md-end">
-                                <small class="text-muted d-block">Submit</small>
-                                <div class="fw-bold">
-                                    {{ $response->submitted_at ? \Carbon\Carbon::parse($response->submitted_at)->locale('id')->translatedFormat('d F Y H:i') : '-' }}
+                            @if (isset($response) && $response?->is_submitted)
+                                <div class="text-start text-md-end">
+                                    <small class="text-muted d-block">Submit</small>
+                                    <div class="fw-bold">
+                                        {{ $response->submitted_at ? \Carbon\Carbon::parse($response->submitted_at)->locale('id')->translatedFormat('d F Y H:i') : '-' }}
+                                    </div>
                                 </div>
-                            </div>
                             @endif
                         </div>
                     </div>
@@ -249,16 +249,18 @@
                                 @if ($is_view_only)
                                     <p>{{ $location_library->Name ?? '-' }}</p>
                                 @else
-                                <select name="location_library_id" id="location_library" class="form-select form-select-sm">
-                                    <option value="" selected disabled>-- Pilih Instansi --</option>
-                                </select>
+                                    <select name="location_library_id" id="location_library"
+                                        class="form-select form-select-sm">
+                                        <option value="" selected disabled>-- Pilih Instansi --</option>
+                                    </select>
                                 @endif
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Code / NPP</label>
-                                <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">{{ $location_library->Code ?? '-' }}</p>
+                                <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">
+                                    {{ $location_library->Code ?? '-' }}</p>
                             </div>
                         </div>
                     </div>
@@ -419,7 +421,7 @@
                                     <p>{{ $usage->eksemplar_tercetak_dimanfaatkan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="eksemplar_tercetak_dimanfaatkan"
-                                    class="form-control form-control-sm" min="0">
+                                        class="form-control form-control-sm" min="0">
                                 @endif
                             </div>
                         </div>

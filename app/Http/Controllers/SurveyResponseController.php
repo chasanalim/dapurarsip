@@ -282,7 +282,7 @@ class SurveyResponseController extends Controller
         //     abort(403, 'Anda tidak memiliki akses ke response ini');
         // }
 
-        return view('pages.forms.list.' . $form->path, ['is_view_only' => true, 'survey' => $response->survey, 'location_library' => $response->locationLibrary()->first(), 'response' => $response]); 
+        return view('pages.forms.list.' . $form->path, ['is_view_only' => true, 'survey' => $response->survey, 'location_library' => $response->locationLibrary()->first(), 'response' => $response]);
     }
 
     public function edit($id)
