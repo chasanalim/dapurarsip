@@ -5,6 +5,8 @@ namespace App\Http\Requests\Auth;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
@@ -58,7 +60,10 @@ class LoginRequest extends FormRequest
 
         $user = \App\Models\User::where('username', $this->username)->first();
 
-        if (! $user || $user->password !== sha1($this->password)) {
+        Log::info('Attempting login for user: '.$user);
+
+        if (! $user || ! Hash::check($this->password, $user->password_hash)) {
+            Log::warning('Failed login attempt for username: '.$this->username);
             throw ValidationException::withMessages([
                 'username' => 'Username atau password salah.',
             ]);
