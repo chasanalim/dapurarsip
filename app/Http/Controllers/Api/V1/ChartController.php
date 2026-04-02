@@ -356,7 +356,7 @@ class ChartController extends Controller
         // QUERY ROMBONGAN 
         $queryGroup = GroupGuesses::selectRaw('
                 MONTH(CreateDate) AS month,
-                COUNT(CountPersonel) AS total
+                SUM(CountPersonel) AS total
             ')
             ->whereYear('CreateDate', $year);
 
@@ -419,7 +419,7 @@ class ChartController extends Controller
             $groupQuery->where('Location_id', $location_id);
         }
 
-        $rombongan = $groupQuery->sum('CountPersonel');
+        $rombongan = $groupQuery->count();
 
         // Response
         return response()->json([
