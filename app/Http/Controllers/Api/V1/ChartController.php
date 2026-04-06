@@ -499,7 +499,14 @@ class ChartController extends Controller
         $year = $request->year ?? date('Y');
         $location_id = $request->location_id ?? null;
 
-        // Query dasar
+        // Inisialisasi hasil
+        $result = [
+            'male' => ['member' => 0, 'non_member' => 0, 'group' => 0],
+            'female' => ['member' => 0, 'non_member' => 0, 'group' => 0],
+        ];
+
+        // ==================== MEMBER GUESTS ====================
+        // Query dasar untuk anggota dan non-anggota
         $query = MemberGuesses::select(
             'memberguesses.JenisKelamin_id',
             'memberguesses.NoAnggota',
@@ -514,23 +521,6 @@ class ChartController extends Controller
         }
 
         $data = $query->get();
-
-        // Inisialisasi hasil
-        $result = [
-            'male' => [
-                'member' => 0,
-                'non_member' => 0
-            ],
-            'female' => [
-                'member' => 0,
-                'non_member' => 0
-            ],
-        ];
-
-        $result = [
-            'male' => ['member' => 0, 'non_member' => 0],
-            'female' => ['member' => 0, 'non_member' => 0],
-        ];
 
         foreach ($data as $row) {
             $isMember = !empty($row->NoAnggota);
@@ -547,6 +537,24 @@ class ChartController extends Controller
             }
         }
 
+        // ==================== GROUP GUESTS ====================
+        // Query untuk rombongan (menggunakan CountLaki dan CountPerempuan)
+        $groupQuery = GroupGuesses::whereYear('CreateDate', $year);
+
+        if (!empty($location_id)) {
+            $groupQuery->where('Location_id', $location_id);
+        }
+
+        $groupData = $groupQuery->selectRaw('
+            SUM(CountLaki) as total_male,
+            SUM(CountPerempuan) as total_female
+        ')->first();
+
+        if ($groupData) {
+            $result['male']['group'] = $groupData->total_male ?? 0;
+            $result['female']['group'] = $groupData->total_female ?? 0;
+        }
+
         return response()->json([
             'year' => $year,
             'location_id' => $location_id,
@@ -559,28 +567,82 @@ class ChartController extends Controller
         $year = $request->year ?? now()->year;
         $location_id = $request->location_id ?? null;
 
-        $query = MemberGuesses::select(
-                'master_pekerjaan.Pekerjaan as pekerjaan',
-                DB::raw('COUNT(*) as total')
-            )
-            ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
-            ->whereYear('memberguesses.CreateDate', $year);
+        // ==================== DARI MEMBER GUESTS ====================
+        $memberQuery = MemberGuesses::select(
+            'master_pekerjaan.Pekerjaan as pekerjaan',
+            DB::raw('COUNT(*) as total')
+        )
+        ->join('master_pekerjaan', 'master_pekerjaan.id', '=', 'memberguesses.Profesi_id')
+        ->whereYear('memberguesses.CreateDate', $year);
 
-        // filter lokasi jika dipilih
         if (!empty($location_id)) {
-            $query->where('memberguesses.Location_id', $location_id);
+            $memberQuery->where('memberguesses.Location_id', $location_id);
         }
 
-        $jobs = $query
+        $memberJobs = $memberQuery
             ->groupBy('memberguesses.Profesi_id', 'master_pekerjaan.Pekerjaan')
             ->orderBy('total', 'DESC')
             ->get();
 
+        // ==================== DARI GROUP GUESTS ====================
+        // Mapping kolom GroupGuesses ke nama profesi
+        $groupJobsMapping = [
+            'CountPNS' => 'PNS',
+            'CountPSwasta' => 'Pegawai Swasta',
+            'CountPeneliti' => 'Peneliti',
+            'CountGuru' => 'Guru',
+            'CountDosen' => 'Dosen',
+            'CountPensiunan' => 'Pensiunan',
+            'CountTNI' => 'TNI',
+            'CountWiraswasta' => 'Wiraswasta',
+            'CountPelajar' => 'Pelajar',
+            'CountMahasiswa' => 'Mahasiswa',
+            'CountLainnya' => 'Lainnya',
+        ];
+
+        $groupQuery = GroupGuesses::whereYear('CreateDate', $year);
+
+        if (!empty($location_id)) {
+            $groupQuery->where('Location_id', $location_id);
+        }
+
+        // Build selectRaw untuk sum semua kolom
+        $selectParts = [];
+        foreach (array_keys($groupJobsMapping) as $column) {
+            $selectParts[] = "SUM(`$column`) as `$column`";
+        }
+
+        $groupData = $groupQuery->selectRaw(implode(', ', $selectParts))->first();
+
+        // ==================== GABUNGKAN HASIL ====================
+        // Convert member jobs ke array
+        $jobsArray = [];
+        foreach ($memberJobs as $job) {
+            $jobsArray[$job->pekerjaan] = $job->total;
+        }
+
+        // Tambahkan data dari group
+        if ($groupData) {
+            foreach ($groupJobsMapping as $column => $jobName) {
+                $count = $groupData->{$column} ?? 0;
+                if ($count > 0) {
+                    if (isset($jobsArray[$jobName])) {
+                        $jobsArray[$jobName] += $count;
+                    } else {
+                        $jobsArray[$jobName] = $count;
+                    }
+                }
+            }
+        }
+
+        // Sort descending
+        arsort($jobsArray);
+
         return response()->json([
             'year' => $year,
             'location_id' => $location_id,
-            'categories' => $jobs->pluck('pekerjaan'),
-            'values' => $jobs->pluck('total'),
+            'categories' => array_keys($jobsArray),
+            'values' => array_values($jobsArray),
         ]);
     }
 
@@ -614,24 +676,42 @@ class ChartController extends Controller
             7 => 'Minggu',
         ];
 
-        // Query dasar
-        $query = MemberGuesses::whereYear('CreateDate', $year)
+        // Query MEMBER GUESTS (termasuk anggota dan non-anggota)
+        $queryMember = MemberGuesses::whereYear('CreateDate', $year)
             ->whereMonth('CreateDate', $month);
 
-        // Filter lokasi jika ada
         if (!empty($location_id)) {
-            $query->where('Location_id', $location_id);
+            $queryMember->where('Location_id', $location_id);
         }
 
-        // Ambil data mentah
-        $visitors = $query
+        $memberVisitors = $queryMember
             ->selectRaw('
-                DAYOFWEEK(CreateDate) as day,
-                HOUR(CreateDate) as hour,
-                COUNT(*) as total
-            ')
+            DAYOFWEEK(CreateDate) as day,
+            HOUR(CreateDate) as hour,
+            COUNT(*) as total
+        ')
             ->groupBy('day', 'hour')
             ->get();
+
+        // Query GROUP GUESTS (rombongan)
+        $queryGroup = GroupGuesses::whereYear('CreateDate', $year)
+            ->whereMonth('CreateDate', $month);
+
+        if (!empty($location_id)) {
+            $queryGroup->where('Location_id', $location_id);
+        }
+
+        $groupVisitors = $queryGroup
+            ->selectRaw('
+            DAYOFWEEK(CreateDate) as day,
+            HOUR(CreateDate) as hour,
+            SUM(CountPersonel) as total
+        ')
+            ->groupBy('day', 'hour')
+            ->get();
+
+        // Gabungkan kedua hasil
+        $allVisitors = $memberVisitors->concat($groupVisitors);
 
         $series = [];
 
@@ -644,7 +724,7 @@ class ChartController extends Controller
                 // MySQL DAYOFWEEK: Minggu = 1, Senin = 2, ... Sabtu = 7
                 $mysqlDay = $dayNumber == 7 ? 1 : $dayNumber + 1;
 
-                $count = $visitors
+                $count = $allVisitors
                     ->where('day', $mysqlDay)
                     ->where('hour', '>=', $start)
                     ->where('hour', '<', $end)

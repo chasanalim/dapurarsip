@@ -603,7 +603,7 @@
     <!-- ============================ Jenis Kelamin Pengunjung ===================================== -->
     <div class="col-md-12 col-xl-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0">Distribusi Jenis Kelamin: Anggota & Non-Anggota</h5>
+            <h5 class="mb-0">Distribusi Jenis Kelamin</h5>
         </div>
 
         <div class="card">
@@ -628,7 +628,7 @@
                         type: 'bar',
                         height: 340,
                         stacked: true,
-                        toolbar: { show: false } // hilangkan tombol download
+                        toolbar: { show: false }
                     },
                     plotOptions: {
                         bar: {
@@ -647,10 +647,10 @@
                     },
                     series: [
                         { name: "Anggota", data: [] },
-                        { name: "Non Anggota", data: [] }
+                        { name: "Non Anggota", data: [] },
+                        { name: "Rombongan", data: [] }
                     ],
-                    colors: ['#1976D2', '#D81B60'], 
-                    // colors: ['#4CAF50', '#FF5722'],
+                    colors: ['#1976D2', '#D81B60', '#43A047'], 
                     legend: {
                         position: 'top'
                     }
@@ -677,9 +677,15 @@
                         g.female.non_member
                     ];
 
+                    let groupData = [
+                        g.male.group,
+                        g.female.group
+                    ];
+
                     genderMembershipChart.updateSeries([
                         { name: "Anggota", data: memberData },
-                        { name: "Non Anggota", data: nonMemberData }
+                        { name: "Non Anggota", data: nonMemberData },
+                        { name: "Rombongan", data: groupData }
                     ]);
                 });
             }
@@ -687,6 +693,7 @@
             loadGenderMembership();
 
             $("#visit-trend-year-select").on("change", loadGenderMembership);
+
         });
     </script>
     @endpush
