@@ -412,14 +412,14 @@ class ChartController extends Controller
         // Non Anggota
         $nonanggota = (clone $memberQuery)->whereNull('NoAnggota')->count();
 
-        // Rombongan
+        // Rombongan - HITUNG DARI SUM COUNTPERSONEL
         $groupQuery = GroupGuesses::whereYear('CreateDate', $year);
 
         if (!empty($location_id)) {
             $groupQuery->where('Location_id', $location_id);
         }
 
-        $rombongan = $groupQuery->count();
+        $rombongan = (int) $groupQuery->sum('CountPersonel');
 
         // Response
         return response()->json([
