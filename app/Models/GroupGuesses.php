@@ -91,8 +91,8 @@ class GroupGuesses extends Model
         $today = now()->toDateString();
         $yesterday = now()->subDay()->toDateString();
 
-        $total = self::whereDate('CreateDate', $today)->count();
-        $total_yesterday = self::whereDate('CreateDate', $yesterday)->count();
+        $total = self::whereDate('CreateDate', $today)->sum('CountPersonel');
+        $total_yesterday = self::whereDate('CreateDate', $yesterday)->sum('CountPersonel');
 
         $increase_count = $total - $total_yesterday;
         $increase_percentage = $total_yesterday > 0
@@ -111,11 +111,11 @@ class GroupGuesses extends Model
     {
         $total = self::whereYear('CreateDate', now()->year)
             ->whereMonth('CreateDate', now()->month)
-            ->count();
+            ->sum('CountPersonel');
 
         $total_last_month = self::whereYear('CreateDate', now()->subMonth()->year)
             ->whereMonth('CreateDate', now()->subMonth()->month)
-            ->count();
+            ->sum('CountPersonel');
 
         $increase_count = $total - $total_last_month;
         $increase_percentage = $total_last_month > 0
@@ -132,8 +132,8 @@ class GroupGuesses extends Model
 
     public static function getYearlySummary()
     {
-        $total = self::whereYear('CreateDate', now()->year)->count();
-        $total_last_year = self::whereYear('CreateDate', now()->subYear()->year)->count();
+        $total = self::whereYear('CreateDate', now()->year)->sum('CountPersonel');
+        $total_last_year = self::whereYear('CreateDate', now()->subYear()->year)->sum('CountPersonel');
 
         $increase_count = $total - $total_last_year;
         $increase_percentage = $total_last_year > 0
