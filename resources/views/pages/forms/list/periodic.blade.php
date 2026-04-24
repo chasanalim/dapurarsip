@@ -163,6 +163,12 @@
 @endpush
 
 @section('content')
+    @php
+        $response = $response ?? null;
+        $is_view_only = $is_view_only ?? false;
+        $location_library = $location_library ?? null;
+    @endphp
+
     <form action="{{ route('survey.responses.store') }}" method="POST" id="surveyForm">
         @csrf
         <input type="hidden" name="survey_id" value="{{ $survey->id ?? ($form->id ?? 0) }}">
@@ -172,7 +178,7 @@
                 @php
                     $title = $form->name ?? ($survey->name ?? '-');
                     $subtitle = $form->description ?? ($survey->description ?? null);
-                    $frequency = $form->frequency_code ?? ($survey->frequency->Name ?? '-');
+                    $frequency = $form->frequency_code ?? ($survey->frequency?->Name ?? '-');
                     $periode = $form->periode ?? ($survey->periode ?? '-');
                     $openDate = $form->open_date ?? ($survey->open_date ?? null);
                     $closeDate = $form->close_date ?? ($survey->close_date ?? null);
@@ -212,11 +218,11 @@
                                 </div>
                             </div>
 
-                            @if (isset($response) && $response?->is_submitted)
+                            @if ($response?->is_submitted)
                                 <div class="text-start text-md-end">
                                     <small class="text-muted d-block">Submit</small>
                                     <div class="fw-bold">
-                                        {{ $response->submitted_at ? \Carbon\Carbon::parse($response->submitted_at)->locale('id')->translatedFormat('d F Y H:i') : '-' }}
+                                        {{ $response?->submitted_at ? \Carbon\Carbon::parse($response->submitted_at)->locale('id')->translatedFormat('d F Y H:i') : '-' }}
                                     </div>
                                 </div>
                             @endif
@@ -237,8 +243,8 @@
                             <p class="section-subtitle">Biodata Instansi & Responden</p>
                         </div>
                         <div class="ms-auto text-end">
-                            <h5>{{ auth()->user()->Fullname }}</h5>
-                            <p class="text-muted">{{ auth()->user()->role->Name }}</p>
+                            <h5>{{ auth()->user()->Fullname ?? auth()->user()->name ?? '-' }}</h5>
+                            <p class="text-muted">{{ auth()->user()->role?->Name ?? '-' }}</p>
                         </div>
                     </div>
 
@@ -247,7 +253,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Nama Instansi</label>
                                 @if ($is_view_only)
-                                    <p>{{ $location_library->Name ?? '-' }}</p>
+                                    <p>{{ $location_library?->Name ?? '-' }}</p>
                                 @else
                                     <select name="location_library_id" id="location_library"
                                         class="form-select form-select-sm">
@@ -260,7 +266,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Code / NPP</label>
                                 <p class="form-control-plaintext form-control-sm fw-bold" id="code_npp">
-                                    {{ $location_library->Code ?? '-' }}</p>
+                                    {{ $location_library?->Code ?? '-' }}</p>
                             </div>
                         </div>
                     </div>
@@ -280,7 +286,7 @@
                     </div>
 
                     @php
-                        $activity = $response->activity()->first();
+                        $activity = $response?->activity()?->first();
                     @endphp
 
                     <div class="card-body row">
@@ -288,7 +294,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Peserta Kegiatan</label>
                                 @if ($is_view_only)
-                                    <p>{{ $activity->jumlah_peserta_kegiatan ?? '-' }}</p>
+                                    <p>{{ $activity?->jumlah_peserta_kegiatan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="jumlah_peserta_kegiatan"
                                         class="form-control form-control-sm" min="0">
@@ -299,7 +305,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Luring/Daring</label>
                                 @if ($is_view_only)
-                                    <p>{{ $activity->jumlah_pemustaka_luring_daring ?? '-' }}</p>
+                                    <p>{{ $activity?->jumlah_pemustaka_luring_daring ?? '-' }}</p>
                                 @else
                                     <input type="number" name="jumlah_pemustaka_luring_daring"
                                         class="form-control form-control-sm" min="0">
@@ -310,7 +316,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Pemustaka Fasilitas TIK</label>
                                 @if ($is_view_only)
-                                    <p>{{ $activity->jumlah_pemustaka_fasilitas_tik ?? '-' }}</p>
+                                    <p>{{ $activity?->jumlah_pemustaka_fasilitas_tik ?? '-' }}</p>
                                 @else
                                     <input type="number" name="jumlah_pemustaka_fasilitas_tik"
                                         class="form-control form-control-sm" min="0">
@@ -334,7 +340,7 @@
                     </div>
 
                     @php
-                        $incremental = $response->incremental()->first();
+                        $incremental = $response?->incremental()?->first();
                     @endphp
 
                     <div class="card-body row">
@@ -342,7 +348,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
                                 @if ($is_view_only)
-                                    <p>{{ $incremental->penambahan_judul_tercetak ?? '-' }}</p>
+                                    <p>{{ $incremental?->penambahan_judul_tercetak ?? '-' }}</p>
                                 @else
                                     <input type="number" name="penambahan_judul_tercetak"
                                         class="form-control form-control-sm" min="0">
@@ -353,7 +359,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
                                 @if ($is_view_only)
-                                    <p>{{ $incremental->penambahan_eksemplar_tercetak ?? '-' }}</p>
+                                    <p>{{ $incremental?->penambahan_eksemplar_tercetak ?? '-' }}</p>
                                 @else
                                     <input type="number" name="penambahan_eksemplar_tercetak"
                                         class="form-control form-control-sm" min="0">
@@ -364,7 +370,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
                                 @if ($is_view_only)
-                                    <p>{{ $incremental->penambahan_judul_digital ?? '-' }}</p>
+                                    <p>{{ $incremental?->penambahan_judul_digital ?? '-' }}</p>
                                 @else
                                     <input type="number" name="penambahan_judul_digital"
                                         class="form-control form-control-sm" min="0">
@@ -375,7 +381,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
                                 @if ($is_view_only)
-                                    <p>{{ $incremental->penambahan_eksemplar_digital ?? '-' }}</p>
+                                    <p>{{ $incremental?->penambahan_eksemplar_digital ?? '-' }}</p>
                                 @else
                                     <input type="number" name="penambahan_eksemplar_digital"
                                         class="form-control form-control-sm" min="0">
@@ -399,7 +405,7 @@
                     </div>
 
                     @php
-                        $usage = $response->usage()->first();
+                        $usage = $response?->usage()?->first();
                     @endphp
 
                     <div class="card-body row">
@@ -407,7 +413,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Katalog Cetak</label>
                                 @if ($is_view_only)
-                                    <p>{{ $usage->judul_tercetak_dimanfaatkan ?? '-' }}</p>
+                                    <p>{{ $usage?->judul_tercetak_dimanfaatkan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="judul_tercetak_dimanfaatkan"
                                         class="form-control form-control-sm" min="0">
@@ -418,7 +424,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Cetak</label>
                                 @if ($is_view_only)
-                                    <p>{{ $usage->eksemplar_tercetak_dimanfaatkan ?? '-' }}</p>
+                                    <p>{{ $usage?->eksemplar_tercetak_dimanfaatkan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="eksemplar_tercetak_dimanfaatkan"
                                         class="form-control form-control-sm" min="0">
@@ -429,7 +435,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Katalog Digital</label>
                                 @if ($is_view_only)
-                                    <p>{{ $usage->judul_digital_dimanfaatkan ?? '-' }}</p>
+                                    <p>{{ $usage?->judul_digital_dimanfaatkan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="judul_digital_dimanfaatkan"
                                         class="form-control form-control-sm" min="0">
@@ -440,7 +446,7 @@
                             <div class="mb-3">
                                 <label class="form-label">Eksemplar Digital</label>
                                 @if ($is_view_only)
-                                    <p>{{ $usage->eksemplar_digital_dimanfaatkan ?? '-' }}</p>
+                                    <p>{{ $usage?->eksemplar_digital_dimanfaatkan ?? '-' }}</p>
                                 @else
                                     <input type="number" name="eksemplar_digital_dimanfaatkan"
                                         class="form-control form-control-sm" min="0">
@@ -460,7 +466,7 @@
                     <a href="{{ url()->previous() }}" class="btn btn-secondary">
                         <i class="ti ti-arrow-left me-1"></i>Kembali
                     </a>
-                    @if (!isset($is_view_only) || !$is_view_only)
+                        @if (! $is_view_only)
                         <div class="d-flex gap-2">
                             <button type="submit" name="is_submitted" value="1" class="btn btn-primary">
                                 <i class="ti ti-send me-1"></i>Kirim Survei

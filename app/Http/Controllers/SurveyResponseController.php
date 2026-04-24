@@ -7,6 +7,7 @@ use App\Models\SurveyActivity;
 use App\Models\SurveyIncrement;
 use App\Models\SurveyResponse;
 use App\Models\SurveyUsage;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -83,9 +84,9 @@ class SurveyResponseController extends Controller
         return DataTables::of($query)
             ->addIndexColumn()
             ->addColumn('survey_status', function ($response) {
-                $openDate = \Carbon\Carbon::parse($response->open_date);
-                $closeDate = \Carbon\Carbon::parse($response->close_date);
-                $now = \Carbon\Carbon::now();
+                $openDate = Carbon::parse($response->open_date);
+                $closeDate = Carbon::parse($response->close_date);
+                $now = Carbon::now();
 
                 if ($now->lt($openDate)) {
                     return '<span class="badge bg-secondary">Belum Dibuka</span>';
@@ -107,33 +108,33 @@ class SurveyResponseController extends Controller
             })
             ->editColumn('survey_name', function ($response) {
                 $data = '<div>';
-                $data .= '<strong>' . e($response->survey_name) . '</strong>';
+                $data .= '<strong>'.e($response->survey_name).'</strong>';
                 if ($response->description) {
-                    $data .= '<br/><small class="text-muted">' . e($response->description) . '</small>';
+                    $data .= '<br/><small class="text-muted">'.e($response->description).'</small>';
                 }
-                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: ' . e($response->periode) . '</small>';
-                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> ' . \Carbon\Carbon::parse($response->open_date)->format('d M Y') . ' - ' . \Carbon\Carbon::parse($response->close_date)->format('d M Y') . '</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-calendar"></i> Periode: '.e($response->periode).'</small>';
+                $data .= '<br/><small class="text-muted"><i class="ti ti-clock"></i> '.Carbon::parse($response->open_date)->format('d M Y').' - '.Carbon::parse($response->close_date)->format('d M Y').'</small>';
                 $data .= '</div>';
 
                 return $data;
             })
             ->editColumn('response_date', function ($response) {
                 if ($response->response_date) {
-                    return \Carbon\Carbon::parse($response->response_date)->format('d M Y H:i');
+                    return Carbon::parse($response->response_date)->format('d M Y H:i');
                 }
 
                 return '<span class="text-muted">-</span>';
             })
             ->editColumn('open_date', function ($response) {
                 if ($response->open_date) {
-                    return \Carbon\Carbon::parse($response->open_date)->format('d M Y');
+                    return Carbon::parse($response->open_date)->format('d M Y');
                 }
 
                 return '<span class="text-muted">-</span>';
             })
             ->editColumn('close_date', function ($response) {
                 if ($response->close_date) {
-                    return \Carbon\Carbon::parse($response->close_date)->format('d M Y');
+                    return Carbon::parse($response->close_date)->format('d M Y');
                 }
 
                 return '<span class="text-muted">-</span>';
@@ -164,7 +165,11 @@ class SurveyResponseController extends Controller
                 ->with('info', 'Anda sudah mengisi survei ini. Silakan edit jika perlu.');
         }
 
-        return view('pages.forms.list.' . $survey->form->path, ['survey' => $survey]);
+        return view('pages.forms.list.'.$survey->form->path, [
+            'survey' => $survey,
+            'response' => null,
+            'is_view_only' => false,
+        ]);
     }
 
     public function store(Request $request)
@@ -254,20 +259,20 @@ class SurveyResponseController extends Controller
             return redirect()->route('survey.responses.index')
                 ->with('success', 'Survei berhasil dikirim!');
         } catch (\Exception $e) {
-            Log::error('Error storing survey response: ' . $e->getMessage());
+            Log::error('Error storing survey response: '.$e->getMessage());
             DB::rollBack();
 
             // Check if request is AJAX
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                    'message' => 'Terjadi kesalahan: '.$e->getMessage(),
                 ], 500);
             }
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -282,7 +287,7 @@ class SurveyResponseController extends Controller
         //     abort(403, 'Anda tidak memiliki akses ke response ini');
         // }
 
-        return view('pages.forms.list.' . $form->path, ['is_view_only' => true, 'survey' => $response->survey, 'location_library' => $response->locationLibrary()->first(), 'response' => $response]);
+        return view('pages.forms.list.'.$form->path, ['is_view_only' => true, 'survey' => $response->survey, 'location_library' => $response->locationLibrary()->first(), 'response' => $response]);
     }
 
     public function edit($id)
@@ -339,7 +344,7 @@ class SurveyResponseController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
             ], 500);
         }
     }
