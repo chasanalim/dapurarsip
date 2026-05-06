@@ -244,7 +244,7 @@
                                     <i class="ti ti-book-2 me-2"></i>Platform Baca Digital
                                 </p>
                                 <div class="d-flex flex-column gap-2">
-                                    <a href="https://ipusnas2.perpusnas.go.id/login" target="_blank"
+                                    <a href="https://ipusnas.perpusnas.go.id/login" target="_blank"
                                         rel="noopener noreferrer"
                                         class="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center">
                                         <i class="ti ti-world me-2"></i>
