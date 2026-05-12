@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\ChartController;
 use App\Http\Controllers\Api\V1\DataController;
 use App\Http\Controllers\GuestBookController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('/user', function (Request $request) {
@@ -12,6 +13,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     // Define your API v1 routes here
+    Route::get('/berita', function () {
+        $berita = Http::get('https://kedirikota.go.id/api/berita')->json();
+
+        return response()->json($berita);
+    });
+
     Route::prefix('charts')->group(function () {
         Route::get('/catalog-growth-monthly', [ChartController::class, 'catalogGrowthMonthly']);
         Route::get('/collection-growth-monthly', [ChartController::class, 'collectionGrowthMonthly']);
