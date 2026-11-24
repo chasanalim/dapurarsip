@@ -48,10 +48,9 @@ class SurveyResponseController extends Controller
                 $join->on('s.frequency_code', '=', 'freq.Code')
                     ->where('freq.Refference_id', 151);
             })
-            ->leftJoin('survey_responses as sr', function ($join) {
+            ->leftJoin('survey_responses as sr', function ($join) use ($user) {
                 $join->on('s.id', '=', 'sr.survey_id')
-                    ->join('userloclibforcol as ull', 'sr.location_library_id', '=', 'ull.LocLib_id')
-                    ->where('ull.User_id', '=', Auth::id());
+                    ->whereIn('sr.location_library_id', $user->accessibleLibraryIds());
             })
             ->where('s.is_active', 1)
             ->where('s.deleted_at', null);
@@ -301,7 +300,7 @@ class SurveyResponseController extends Controller
 
         // Check authorization
         $user = Auth::user();
-        if (($response->location_library_id !== $user->location_library_id) || $user->is_admin == 1) {
+        if (! $user->is_admin && ! $user->hasAccessToLibrary($response->location_library_id)) {
             abort(403, 'Anda tidak memiliki akses ke response ini');
         }
 
@@ -316,7 +315,7 @@ class SurveyResponseController extends Controller
 
         // Check authorization
         $user = Auth::user();
-        if ($response->location_library_id !== $user->location_library_id) {
+        if (! $user->is_admin && ! $user->hasAccessToLibrary($response->location_library_id)) {
             abort(403, 'Anda tidak memiliki akses ke response ini');
         }
 
@@ -332,7 +331,7 @@ class SurveyResponseController extends Controller
 
             // Check authorization
             $user = Auth::user();
-            if ($response->location_library_id !== $user->location_library_id) {
+            if (! $user->is_admin && ! $user->hasAccessToLibrary($response->location_library_id)) {
                 abort(403, 'Anda tidak memiliki akses ke response ini');
             }
 

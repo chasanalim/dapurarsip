@@ -11,6 +11,12 @@ beforeEach(function () {
         'Name' => 'Admin Location',
         'Address' => 'Admin Address',
     ]);
+
+    DB::table('auth_groups')->insertOrIgnore([
+        'id' => 1,
+        'name' => 'admin',
+        'description' => 'Admin Pusat',
+    ]);
 });
 
 it('redirects non-authenticated users to login', function () {
@@ -19,7 +25,7 @@ it('redirects non-authenticated users to login', function () {
 });
 
 it('denies access to non-admin users', function () {
-    // Create a non-admin user (without LocLib_id 3)
+    // Create a non-admin user (tidak masuk group admin)
     DB::table('location_library')->insertOrIgnore([
         'ID' => 1,
         'Code' => 'LIB001',
@@ -28,12 +34,7 @@ it('denies access to non-admin users', function () {
     ]);
 
     $user = User::factory()->create();
-
-    // Assign non-admin location
-    DB::table('userloclibforcol')->insert([
-        'User_id' => $user->ID,
-        'LocLib_id' => 1,
-    ]);
+    $user->update(['location_ids' => '1']);
 
     $this->actingAs($user)
         ->get(route('dashboard.catalogs-acquisition'))
@@ -42,11 +43,11 @@ it('denies access to non-admin users', function () {
 
 it('allows access to admin users', function () {
     $user = User::factory()->create();
+    $user->update(['location_ids' => '3']);
 
-    // Assign admin location (LocLib_id 3)
-    DB::table('userloclibforcol')->insert([
-        'User_id' => $user->ID,
-        'LocLib_id' => 3,
+    DB::table('auth_groups_users')->insert([
+        'group_id' => 1,
+        'user_id' => $user->id,
     ]);
 
     $this->actingAs($user)
@@ -65,10 +66,7 @@ it('blocks access to all dashboard routes for non-admin', function () {
         'Address' => 'Address 2',
     ]);
 
-    DB::table('userloclibforcol')->insert([
-        'User_id' => $user->ID,
-        'LocLib_id' => 2,
-    ]);
+    $user->update(['location_ids' => '2']);
 
     $this->actingAs($user)
         ->get(route('dashboard.index'))
@@ -86,9 +84,11 @@ it('blocks access to all dashboard routes for non-admin', function () {
 it('allows admin to access all dashboard routes', function () {
     $user = User::factory()->create();
 
-    DB::table('userloclibforcol')->insert([
-        'User_id' => $user->ID,
-        'LocLib_id' => 3,
+    $user->update(['location_ids' => '3']);
+
+    DB::table('auth_groups_users')->insert([
+        'group_id' => 1,
+        'user_id' => $user->id,
     ]);
 
     $this->actingAs($user)

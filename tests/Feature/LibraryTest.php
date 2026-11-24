@@ -44,10 +44,7 @@ it('displays library list page for authenticated users', function () {
     $user = User::factory()->create();
 
     // Associate user with libraries
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-        ['User_id' => $user->ID, 'LocLib_id' => 2],
-    ]);
+    $user->update(['location_ids' => '1,2']);
 
     $this->actingAs($user)
         ->get(route('library.index'))
@@ -60,10 +57,7 @@ it('shows all libraries with location count', function () {
     $user = User::factory()->create();
 
     // Associate user with libraries
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-        ['User_id' => $user->ID, 'LocLib_id' => 2],
-    ]);
+    $user->update(['location_ids' => '1,2']);
 
     $response = $this->actingAs($user)->get(route('library.index'));
 
@@ -78,9 +72,7 @@ it('only shows libraries associated with the user', function () {
     $user = User::factory()->create();
 
     // Associate user with only library 1
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-    ]);
+    $user->update(['location_ids' => '1']);
 
     $response = $this->actingAs($user)->get(route('library.index'));
 
@@ -96,9 +88,7 @@ it('displays library detail page with locations', function () {
     $user = User::factory()->create();
 
     // Associate user with library
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-    ]);
+    $user->update(['location_ids' => '1']);
 
     $this->actingAs($user)
         ->get(route('library.show', 1))
@@ -114,9 +104,7 @@ it('returns 404 when library not found', function () {
     $user = User::factory()->create();
 
     // Associate user with library
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-    ]);
+    $user->update(['location_ids' => '1']);
 
     $this->actingAs($user)
         ->get(route('library.show', 99999))
@@ -127,9 +115,7 @@ it('returns 404 when user tries to access library they are not associated with',
     $user = User::factory()->create();
 
     // Associate user with only library 1
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-    ]);
+    $user->update(['location_ids' => '1']);
 
     // Try to access library 2
     $this->actingAs($user)

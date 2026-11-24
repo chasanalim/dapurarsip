@@ -43,18 +43,20 @@ class LocationLibrary extends Model
         return $this->hasMany(Location::class, 'LocationLibrary_id', 'ID');
     }
 
-    public function userLocLibForCols(): HasMany
+    /**
+     * Filter hanya perpustakaan yang bisa diakses user.
+     * Menggantikan whereHas('userLocLibForCols').
+     */
+    public function scopeAccessibleBy($query, User $user)
     {
-        return $this->hasMany(UserLocLibForCol::class, 'LocLib_id', 'ID');
+        return $query->whereIn($this->getTable().'.ID', $user->accessibleLibraryIds());
     }
 
-    public function users()
+    /**
+     * User yang memiliki akses ke perpustakaan ini (dari users.location_ids).
+     */
+    public function allowedUsers()
     {
-        return $this->belongsToMany(
-            User::class,
-            'userloclibforcol',
-            'LocLib_id',
-            'User_id'
-        );
+        return User::whereRaw('FIND_IN_SET(?, location_ids)', [$this->ID])->get();
     }
 }

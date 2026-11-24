@@ -6,26 +6,27 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'users'; // atau tabel anda
+    protected $table = 'users';
 
-    protected $primaryKey = 'ID'; // GANTI dengan kolom PK sebenarnya
+    // Kolom asli di tabel users adalah `id` (huruf kecil), auto-increment
+    protected $primaryKey = 'id';
 
-    public $incrementing = false; // jika PK bukan auto-increment
+    public $incrementing = true;
 
-    protected $keyType = 'string'; // jika PK bukan integer
+    protected $keyType = 'int';
 
     protected $fillable = [
         'username',
-        'password', // SHA1 dari Yii
+        'password',
         'email',
         'name',
         'Role_id',
+        'location_ids',
     ];
 
     protected $hidden = [
@@ -43,35 +44,74 @@ class User extends Authenticatable
         ];
     }
 
-    public function role()
+    /**
+     * Daftar ID location_library yang bisa diakses user.
+     * Menggantikan tabel pivot lama `userloclibforcol`.
+     */
+    public function accessibleLibraryIds(): array
     {
-        return $this->belongsTo(Role::class, 'Role_id', 'ID');
+        if (empty($this->location_ids)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_map('intval', explode(',', (string) $this->location_ids))
+        ));
     }
 
-    public function userLocLibForCols()
+    public function hasAccessToLibrary($libraryId): bool
     {
-        return $this->hasMany(UserLocLibForCol::class, 'User_id', 'ID');
+        return in_array((int) $libraryId, $this->accessibleLibraryIds(), true);
     }
 
-    public function locationLibraries()
+    /**
+     * Group/role CI4 Shield (auth_groups + auth_groups_users).
+     */
+    public function groups()
     {
-        return $this->belongsToMany(
-            LocationLibrary::class,
-            'userloclibforcol',
-            'User_id',
-            'LocLib_id'
+        return $this->belongsToMany(Role::class, 'auth_groups_users', 'user_id', 'group_id');
+    }
+
+    /**
+     * Alias untuk kode lama yang memakai $user->ID (kolom aslinya `id`).
+     */
+    protected function ID(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->attributes['id'] ?? null
+        );
+    }
+
+    /**
+     * Role tunggal untuk kompatibilitas view lama: Auth::user()->role->Name
+     */
+    protected function role(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if ($this->relationLoaded('role')) {
+                    return $this->getRelation('role');
+                }
+
+                return $this->groups()->first();
+            }
+        );
+    }
+
+    /**
+     * Perpustakaan yang bisa diakses user (dulu lewat relasi belongsToMany).
+     */
+    protected function locationLibraries(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => LocationLibrary::whereIn('ID', $this->accessibleLibraryIds())->get()
         );
     }
 
     protected function isAdmin(): Attribute
     {
         return Attribute::make(
-            get: function () {
-                return DB::table('userloclibforcol')
-                    ->where('User_id', $this->ID)
-                    ->where('LocLib_id', 3)
-                    ->exists();
-            }
+            get: fn () => $this->groups->contains(fn ($group) => $group->name === 'admin')
         );
     }
 }

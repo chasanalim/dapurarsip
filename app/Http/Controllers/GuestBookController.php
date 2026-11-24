@@ -130,10 +130,7 @@ class GuestBookController extends Controller
 
         // Verify user has access to this library
         $user = Auth::user();
-        $hasAccess = DB::table('userloclibforcol')
-            ->where('User_id', $user->ID)
-            ->where('LocLib_id', $location->LocationLibrary_id)
-            ->exists();
+        $hasAccess = $user->hasAccessToLibrary($location->LocationLibrary_id);
 
         if (! $hasAccess) {
             abort(403, 'Anda tidak memiliki akses ke perpustakaan ini');

@@ -28,15 +28,6 @@ beforeEach(function () {
         });
     }
 
-    if (! Schema::hasTable('userloclibforcol')) {
-        Schema::create('userloclibforcol', function (Blueprint $table) {
-            $table->id();
-            $table->string('User_id');
-            $table->unsignedBigInteger('LocLib_id');
-            $table->timestamps();
-        });
-    }
-
     DB::table('refferenceitems')->updateOrInsert(
         ['Code' => 'MONTHLY', 'Refference_id' => 151],
         ['Name' => 'Bulanan']

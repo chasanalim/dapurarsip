@@ -21,10 +21,9 @@ class DataController extends Controller
     {
         $user = $request->user();
 
-        $locationLibraries = DB::table('userloclibforcol as ulc')
-            ->join('location_library as ll', 'ulc.LocLib_id', '=', 'll.ID')
+        $locationLibraries = DB::table('location_library as ll')
             ->select('ll.ID', 'll.Code', 'll.Name')
-            ->where('ulc.User_id', $user->ID);
+            ->whereIn('ll.ID', $user->accessibleLibraryIds());
 
         if ($request->has('survey_id')) {
             $surveyId = $request->input('survey_id');

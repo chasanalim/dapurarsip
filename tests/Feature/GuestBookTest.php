@@ -38,9 +38,7 @@ it('generates valid token for location', function () {
     $user = User::factory()->create();
 
     // Associate user with library
-    DB::table('userloclibforcol')->insert([
-        ['User_id' => $user->ID, 'LocLib_id' => 1],
-    ]);
+    $user->update(['location_ids' => '1']);
 
     $response = $this->actingAs($user)
         ->get('/library/location/1/guestbook/generate-token');

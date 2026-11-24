@@ -37,14 +37,24 @@ class YiiUserProvider implements UserProvider
 
     public function validateCredentials(Authenticatable $user, array $credentials)
     {
-        $inputPassword = bcrypt($credentials['password']);
-
-        // Cocokkan dengan kolom password Yii (SHA1)
-        return $user->password_hash === $inputPassword;
+        // password_hash di tabel users berupa bcrypt CI4 ($2y$10$...)
+        return password_verify(
+            (string) ($credentials['password'] ?? ''),
+            (string) $user->password_hash
+        );
     }
 
     public function rehashPasswordIfRequired(Authenticatable $user, array $credentials, bool $force = false)
     {
-        return null; // SHA1 tidak di-rehash
+        if (! isset($credentials['password'])) {
+            return;
+        }
+
+        $rounds = (int) config('hashing.bcrypt.rounds', 12);
+
+        if ($force || password_needs_rehash($user->password_hash, PASSWORD_BCRYPT, ['cost' => $rounds])) {
+            $user->password_hash = bcrypt($credentials['password']);
+            $user->save();
+        }
     }
 }

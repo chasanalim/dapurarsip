@@ -11,11 +11,9 @@ class LibraryController extends Controller
     {
         $user = Auth::user();
 
-        // Filter libraries based on user's association in userloclibforcol table
+        // Filter berdasarkan users.location_ids (menggantikan userloclibforcol)
         $libraries = LocationLibrary::withCount('locations')
-            ->whereHas('userLocLibForCols', function ($query) use ($user) {
-                $query->where('User_id', $user->ID);
-            })
+            ->accessibleBy($user)
             ->orderBy('Name')
             ->get();
 
@@ -26,11 +24,9 @@ class LibraryController extends Controller
     {
         $user = Auth::user();
 
-        // Ensure the library is associated with the current user
+        // Pastikan user memiliki akses ke perpustakaan ini
         $library = LocationLibrary::with('locations')
-            ->whereHas('userLocLibForCols', function ($query) use ($user) {
-                $query->where('User_id', $user->ID);
-            })
+            ->accessibleBy($user)
             ->findOrFail($id);
 
         return view('pages.library.show', compact('library'));
