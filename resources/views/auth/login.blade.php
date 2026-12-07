@@ -53,8 +53,15 @@
                             <br>
                             <div class="form-group mb-3">
                                 <label class="form-label">Password</label>
-                                <input type="password" name="password" class="form-control" placeholder="Password"
-                                    required>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="password" class="form-control"
+                                        placeholder="Password" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggle-password"
+                                        onclick="toggleLoginPassword(this)" aria-label="Tampilkan password"
+                                        aria-pressed="false">
+                                        <i class="ti ti-eye" id="password-icon"></i>
+                                    </button>
+                                </div>
                             </div>
                             <br>
                             <div class="d-grid mt-4">
@@ -90,6 +97,21 @@
     {{-- <script src="{{ asset('assets/js/fonts/custom-font.js') }}"></script> --}}
     <script src="{{ asset('assets/js/pcoded.js') }}"></script>
     <script src="{{ asset('assets/js/plugins/feather.min.js') }}"></script>
+
+    <script>
+        function toggleLoginPassword(button) {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('password-icon');
+            const show = input.type === 'password';
+
+            input.type = show ? 'text' : 'password';
+            icon.classList.toggle('ti-eye', !show);
+            icon.classList.toggle('ti-eye-off', show);
+            button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+            button.setAttribute('aria-pressed', String(show));
+            input.focus();
+        }
+    </script>
 
 </body>
 

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\InlislitePassword;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -40,29 +40,11 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
-        // // $user = \App\Models\User::where('username', $this->username)->first();
-
-        // $this->ensureIsNotRateLimited();
-
-        // $user = \App\Models\User::where('username', $this->username)-> first();
-
-        // if (! $user || $user->password !== sha1($this->password)) {
-        //     RateLimiter::hit($this->throttleKey());
-
-        //     throw ValidationException::withMessages([
-        //         'username' => 'Username atau password salah.',
-        //     ]);
-        // }
-
-        // \Illuminate\Support\Facades\Auth::login($user);
-
-        // RateLimiter::clear($this->throttleKey());
-
         $user = \App\Models\User::where('username', $this->username)->first();
 
-        Log::info('Attempting login for user: '.$user);
+        Log::info('Attempting login for username: '.$this->username);
 
-        if (! $user || ! Hash::check($this->password, $user->password_hash)) {
+        if (! $user || ! InlislitePassword::check($this->password, $user->password_hash)) {
             Log::warning('Failed login attempt for username: '.$this->username);
             throw ValidationException::withMessages([
                 'username' => 'Username atau password salah.',

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\CurrentInlislitePassword;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
 
 class UpdatePasswordRequest extends FormRequest
 {
@@ -23,14 +23,7 @@ class UpdatePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_password' => [
-                'required',
-                function ($attribute, $value, $fail) {
-                    if (sha1($value) !== Auth::user()->password) {
-                        $fail('Password saat ini tidak sesuai.');
-                    }
-                },
-            ],
+            'current_password' => ['required', new CurrentInlislitePassword],
             'password' => ['required', 'min:8', 'confirmed'],
         ];
     }

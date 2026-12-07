@@ -3,6 +3,7 @@
 namespace App\Auth;
 
 use App\Models\User;
+use App\Support\InlislitePassword;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\UserProvider;
 
@@ -28,17 +29,22 @@ class YiiUserProvider implements UserProvider
 
     public function retrieveByCredentials(array $credentials)
     {
-        if (! isset($credentials['username'])) {
-            return null;
+        if (isset($credentials['username'])) {
+            return User::where('username', $credentials['username'])->first();
         }
 
-        return User::where('username', $credentials['username'])->first();
+        // Dipakai antara lain oleh ConfirmablePasswordController.
+        if (isset($credentials['email'])) {
+            return User::where('email', $credentials['email'])->first();
+        }
+
+        return null;
     }
 
     public function validateCredentials(Authenticatable $user, array $credentials)
     {
-        // password_hash di tabel users berupa bcrypt CI4 ($2y$10$...)
-        return password_verify(
+        // password_hash di INLISLite berupa bcrypt(base64(sha384(password))).
+        return InlislitePassword::check(
             (string) ($credentials['password'] ?? ''),
             (string) $user->password_hash
         );
@@ -50,11 +56,15 @@ class YiiUserProvider implements UserProvider
             return;
         }
 
-        $rounds = (int) config('hashing.bcrypt.rounds', 12);
+        $password = (string) $credentials['password'];
 
-        if ($force || password_needs_rehash($user->password_hash, PASSWORD_BCRYPT, ['cost' => $rounds])) {
-            $user->password_hash = bcrypt($credentials['password']);
-            $user->save();
+        // Jangan timpa hash INLISLite yang sudah kompatibel: INLISLite juga
+        // harus tetap bisa membaca password yang sama.
+        if (! $force && InlislitePassword::isInlisliteHash($password, $user->password_hash)) {
+            return;
         }
+
+        $user->password_hash = InlislitePassword::make($password);
+        $user->save();
     }
 }

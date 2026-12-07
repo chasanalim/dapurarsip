@@ -22,17 +22,23 @@ class User extends Authenticatable
 
     protected $fillable = [
         'username',
-        'password',
+        'password_hash',
         'email',
-        'name',
+        'first_name',
+        'last_name',
         'Role_id',
         'location_ids',
     ];
 
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
+
+    /**
+     * Kolom yang dipakai Laravel sebagai password (skema CI4 Shield/INLISLite).
+     */
+    protected $authPasswordName = 'password_hash';
 
     protected $appends = ['is_admin'];
 

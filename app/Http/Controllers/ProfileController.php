@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdatePasswordRequest;
+use App\Rules\CurrentInlislitePassword;
+use App\Support\InlislitePassword;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -38,7 +40,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         $user->update([
-            'password' => sha1($request->password),
+            'password_hash' => InlislitePassword::make($request->password),
         ]);
 
         return back()->with('success', 'Password berhasil diubah.');
@@ -66,7 +68,7 @@ class ProfileController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+            'password' => ['required', new CurrentInlislitePassword],
         ]);
 
         $user = $request->user();
